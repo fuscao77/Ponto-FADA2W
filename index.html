@@ -1371,8 +1371,8 @@ var K={cfg:"fada2w_cfg_v1",funcs:"fada2w_funcs_v1",marks:"fada2w_marks_v1",fila:
 var cfg=loadJSON(K.cfg,{url:"",key:"",bucket:"",email:"",senha:"",mode:"sb"});
 var funcs=loadJSON(K.funcs,null);
 if(!funcs){funcs=[
-{id:"MARCO_ANTONIO_SILVA_MATA",nome:"Marco Antonio Silva Mata",cargo:"Auxiliar Admnistrativo",adm:"2023-06-12"},
-{id:"STEFANY_VITORIA_SANTOS_DIAS",nome:"Stefany Vitoria Santos Dias",cargo:"Auxiliar Admnistrativo",adm:"2026-06-18"}];}
+{id:"MARCO_ANTONIO_SILVA_MATA",nome:"Marco Antonio Silva Mata",cargo:"Auxiliar Administrativo",adm:"2023-06-12"},
+{id:"STEFANY_VITORIA_SANTOS_DIAS",nome:"Stefany Vitoria Santos Dias",cargo:"Auxiliar Administrativo",adm:"2026-06-18"}];}
 var limpouSenhas=false;
 funcs.forEach(function(f){if(f.senha!==undefined){delete f.senha;limpouSenhas=true}});
 if(limpouSenhas)saveJSON(K.funcs,funcs);
@@ -1390,7 +1390,6 @@ var currentFunc=null;
 var pinFails=0;
 var adFails=0,adLockUntil=0;
 var syncState={status:"nao",msg:"Não verificado"};
-var syncTimer=null;
 var adminCache=null;
 
 function persistAll(){saveJSON(K.funcs,funcs);saveJSON(K.marks,marks);saveJSON(K.fila,fila);saveJSON(K.hash,hashes);saveJSON(K.audit,audit);saveJSON(K.holidays,holidays);saveJSON(K.jornada,jornada);saveJSON(K.cfg,cfg)}
@@ -1538,7 +1537,7 @@ marks[currentFunc.id]=marks[currentFunc.id]||{};
 var m=marks[currentFunc.id][iso]||{};
 if(proximoPasso(m)!==tipo){toast("Marcação fora da ordem.");return}
 var ultimo=null;ORDEM.forEach(function(t){if(m[t])ultimo=m[t]});
-if(ultimo&&ultimo===hora&&(function(){return true})()){
+if(ultimo&&ultimo===hora){
 var todas=ORDEM.filter(function(t){return m[t]});
 for(var i=0;i<todas.length;i++){if(m[todas[i]]===hora){toast("Já existe marcação neste minuto.");return}}
 }
@@ -1554,10 +1553,8 @@ toast("Ponto registrado.");
 
 // ================= CSV =================
 var DIAS_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
-function feriadoSet(ano){return holidays.map(function(h){return h.d})}
 function csvMes(fid,ano,mes){
 var lin=[];var n=new Date(ano,mes,0).getDate();
-var hs=holidays.map(function(h){return h.d});
 for(var d=1;d<=n;d++){
 var dt=new Date(ano,mes-1,d);var iso=ano+"-"+pad(mes)+"-"+pad(d);
 var m=diaMarks(fid,iso);
@@ -1944,7 +1941,6 @@ if(!nome){$("ffAlert").textContent="Informe o nome.";return}
 var id=normId(nome);
 if(!id){$("ffAlert").textContent="Nome inválido.";return}
 if(!editFuncId&&funcs.some(function(x){return x.id===id})){$("ffAlert").textContent="Já existe funcionário com este ID.";return}
-if(!editFuncId&&!/^\d{4,6}$/.test(senha)){$("ffAlert").textContent="Senha com 4 a 6 dígitos.";return}
 var precisaSenha=!editFuncId||!!senha;
 if(precisaSenha&&!/^\d{4,6}$/.test(senha)){$("ffAlert").textContent="Senha com 4 a 6 dígitos.";return}
 function salvarLocal(){
@@ -2017,7 +2013,8 @@ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=na
 setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
 }
 $("btnCsvMes").addEventListener("click",function(){
-var fid=$("repFunc").value==="ALL"?funcs[0].id:$("repFunc").value;
+var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
+if(!fid){toast("Nenhum funcionário cadastrado.");return}
 var ano=+$("repAno").value,mes=+$("repMes").value;
 downloadBlob(nomeArquivo(fid,ano,mes),csvMes(fid,ano,mes));toast("CSV baixado.");
 });
@@ -2038,7 +2035,8 @@ downloadBlob("FADA2W_Ponto_Consolidado_"+ano+"-"+pad(mes)+".csv","\uFEFF"+lin.jo
 });
 $("btnDownServidor").addEventListener("click",function(){
 if(!cfgOk()){toast("Supabase não configurado.");return}
-var fid=$("repFunc").value==="ALL"?funcs[0].id:$("repFunc").value;
+var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
+if(!fid){toast("Nenhum funcionário cadastrado.");return}
 var ano=+$("repAno").value,mes=+$("repMes").value;
 downloadObj(caminhoObj(fid,ano,mes)).then(function(t){downloadBlob(nomeArquivo(fid,ano,mes),t);toast("Arquivo do servidor baixado.")}).catch(function(err){toast(err.msg||"Falha.")});
 });
@@ -2161,7 +2159,6 @@ cfg.email=$(pref+"Email").value.trim();cfg.senha=$(pref+"Senha").value;persistAl
 var msg=$(pref+"SessMsg");msg.textContent="Entrando...";
 deviceLogin().then(function(){msg.textContent="Sessão ativa.";logAudit("Sessão do aparelho","entrou");renderConfig(currentConfigMode())}).catch(function(err){msg.textContent=err.message||"Falha no login.";logAudit("Sessão do aparelho","falha")});
 }
-function setStep(id,ok,txt){var el=$(id);if(!el)return;el.innerHTML='<div class="step"><span>'+txt+'</span><span class="'+(ok?"ok":"bad")+'">'+(ok?"OK":"Falha")+'</span></div>'}
 function testarConexao(pref){
 var v=lerFormSb(pref);var box=$(pref+"Teste");
 var lines=[];

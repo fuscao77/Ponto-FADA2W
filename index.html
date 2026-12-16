@@ -1055,8 +1055,7 @@ body{min-height:100vh;overflow-x:hidden}
 .btn-small{min-height:36px;width:auto;font-size:13px;padding:6px 10px;background:#fff;border-color:#cbd5e1;color:#1e3a5f;border-radius:8px}
 .btn-danger{background:#dc2626;color:#fff}
 .btn-stack{display:flex;flex-direction:column;gap:12px}
-.btn-ghost:hover,.btn-link:hover,.btn-secondary:hover,.btn-small:hover{background:#e2e8f0;color:#1e3a5f;border-color:#cbd5e1}
-.btn-danger:hover{background:#b91c1c;color:#fff}
+
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;font-weight:600;color:#1e293b}
 .input{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1e293b}
@@ -1366,41 +1365,66 @@ function sha(str){var h=0;for(var i=0;i<str.length;i++){h=((h<<5)-h)+str.charCod
 function loadJSON(key,fb){try{var r=localStorage.getItem(key);if(r==null)return fb;return JSON.parse(r)}catch(e){return fb}}
 function saveJSON(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}}
 
-// ================= STORAGE KEYS =================
-var K={cfg:"fada2w_cfg_v1",funcs:"fada2w_funcs_v1",marks:"fada2w_marks_v1",fila:"fada2w_fila_v1",hash:"fada2w_hash_v1",audit:"fada2w_audit_v1",holidays:"fada2w_hol_v1",jornada:"fada2w_jornada_v1",sessFunc:"fada2w_sessfunc_v1",authDev:"fada2w_authdev_v1"};
+// ================= CONFIG FIXA =================
+var SB_URL="https://cyrxsjzwyummxoerhphq.supabase.co";
+var SB_KEY="sb_publishable_2BFbE6QU1CQwvqyVNO1hxA_Y7GMdX-q";
+var SB_BUCKET="ponto-fada2w";
 
-// ================= STATE =================
-var cfg=loadJSON(K.cfg,{url:"",key:"",bucket:"",email:"",senha:"",mode:"sb"});
-var funcs=loadJSON(K.funcs,null);
-if(!funcs){funcs=[
-{id:"MARCO_ANTONIO_SILVA_MATA",nome:"Marco Antonio Silva Mata",cargo:"Auxiliar Administrativo",adm:"2023-06-12"},
-{id:"STEFANY_VITORIA_SANTOS_DIAS",nome:"Stefany Vitoria Santos Dias",cargo:"Auxiliar Administrativo",adm:"2026-06-18"}];}
-var limpouSenhas=false;
-funcs.forEach(function(f){if(f.senha!==undefined){delete f.senha;limpouSenhas=true}});
-if(limpouSenhas)saveJSON(K.funcs,funcs);
-var marks=loadJSON(K.marks,{}); // {funcId:{"AAAA-MM-DD":{entrada,saidaIntervalo,retornoIntervalo,saida}}}
-var fila=loadJSON(K.fila,[]);
-var hashes=loadJSON(K.hash,{});
-var audit=loadJSON(K.audit,[]);
-var holidays=loadJSON(K.holidays,[{d:"01/01",n:"Confraternização Universal"},{d:"21/04",n:"Tiradentes"},{d:"01/05",n:"Dia do Trabalho"},{d:"07/09",n:"Independência"},{d:"12/10",n:"Nossa Senhora Aparecida"},{d:"02/11",n:"Finados"},{d:"15/11",n:"Proclamação da República"},{d:"25/12",n:"Natal"}]);
-var jornada=loadJSON(K.jornada,{modo:"horarios",minutos:480});
-var sessFunc=loadJSON(K.sessFunc,null);
-var authDev=loadJSON(K.authDev,null);
-var adminSession={id:null,nome:null,cpf:null,lastActivity:0};
-var adminPasswordMem=null; // memória apenas, nunca persistida
+// ================= ESTADO EM MEMORIA =================
+var cfg={url:SB_URL,key:SB_KEY,bucket:SB_BUCKET,email:"",senha:""};
+var funcs=[];
+var marks={};
+var fila=[];
+var hashes={};
+var audit=[];
+var holidays=[];
+var jornada={modo:"horarios",minutos:480};
+var sessFunc=null;
+var authDev=null;
 var currentFunc=null;
+var adminSession={id:null,nome:null,cpf:null,lastActivity:0};
+var adminPasswordMem=null;
+var adminCache=null;
 var pinFails=0;
 var adFails=0,adLockUntil=0;
-var syncState={status:"nao",msg:"Não verificado"};
-var adminCache=null;
+var syncState={status:"nao",msg:"Nao verificado"};
 
-function persistAll(){saveJSON(K.funcs,funcs);saveJSON(K.marks,marks);saveJSON(K.fila,fila);saveJSON(K.hash,hashes);saveJSON(K.audit,audit);saveJSON(K.holidays,holidays);saveJSON(K.jornada,jornada);saveJSON(K.cfg,cfg)}
+function persistAll(){}
 
 function logAudit(acao,detalhe){
 var resp=adminSession.nome?adminSession.nome:(currentFunc?currentFunc.nome:"Sistema");
 audit.unshift({data:nowStamp(),resp:resp,acao:acao,detalhe:String(detalhe||"")});
 if(audit.length>1000)audit.length=1000;
-saveJSON(K.audit,audit);
+rpc("audit_adicionar",{p_resp:resp,p_acao:acao,p_detalhe:String(detalhe||"")}).catch(function(){});
+}
+
+function carregarBase(){
+return Promise.all([
+rpc("func_listar",{}),
+rpc("cfg_publico",{})
+]).then(function(r){
+var lista=r[0]||[];
+funcs=lista.map(function(f){return {id:f.id,nome:f.nome}});
+var c=r[1]||{};
+if(c.jornada)jornada=c.jornada;
+holidays=c.feriados||[];
+});
+}
+
+function carregarMes(fid,ano,mes){
+if(!fid)return Promise.resolve({});
+return rpc("ponto_mes",{p_id:fid,p_ano:ano,p_mes:mes}).then(function(linhas){
+marks[fid]=marks[fid]||{};
+(linhas||[]).forEach(function(l){
+marks[fid][l.data]={
+entrada:l.entrada||"",
+saidaIntervalo:l.saidaIntervalo||"",
+retornoIntervalo:l.retornoIntervalo||"",
+saida:l.saida||""
+};
+});
+return marks[fid];
+});
 }
 
 // ================= SCREENS =================
@@ -2197,10 +2221,13 @@ else if(!lines.some(function(l){return l.indexOf("2. Sessão")>=0}))line("2. Ses
 document.addEventListener("DOMContentLoaded",function(){
 refreshSupabaseUI();
 renderSyncLine();
+carregarBase().then(function(){
 renderIdentificacao();
-if(sessFunc){var f=funcs.find(function(x){return x.id===sessFunc.id});if(f){currentFunc=f;go("registro")}}
 if(cfgOk())checkBootstrap();
 if(cfgOk())tentarFila();
+}).catch(function(){
+renderIdentificacao();
+});
 });
 refreshSupabaseUI();
 })();

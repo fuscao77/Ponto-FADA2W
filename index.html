@@ -1377,6 +1377,7 @@ var fila=[];
 var audit=[];
 var holidays=[];
 var jornada={modo:"horarios",minutos:480};
+var horariosPadrao={entrada:"08:00",saidaIntervalo:"12:00",retornoIntervalo:"13:00",saida:"17:00"};
 var currentFunc=null;
 var adminSession={id:null,nome:null,cpf:null,lastActivity:0};
 var adminPasswordMem=null;
@@ -1395,13 +1396,20 @@ rpc("audit_adicionar",{p_resp:resp,p_acao:acao,p_detalhe:String(detalhe||"")}).c
 function carregarBase(){
 return Promise.all([
 rpc("func_listar",{}),
-rpc("cfg_publico",{})
+rpc("cfg_publico",{}),
+rpc("cfg_horarios",{})
 ]).then(function(r){
 var lista=r[0]||[];
-funcs=lista.map(function(f){return {id:f.id,nome:f.nome}});
+funcs=lista.map(function(f){return {
+id:f.id,nome:f.nome,
+jornadaModo:f.jornadaModo||null,jornadaMinutos:f.jornadaMinutos||null,
+prevEntrada:f.prevEntrada||null,prevSaidaIntervalo:f.prevSaidaIntervalo||null,
+prevRetornoIntervalo:f.prevRetornoIntervalo||null,prevSaida:f.prevSaida||null
+}});
 var c=r[1]||{};
 if(c.jornada)jornada=c.jornada;
 holidays=c.feriados||[];
+if(r[2])horariosPadrao=r[2];
 });
 }
 

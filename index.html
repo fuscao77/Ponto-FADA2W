@@ -1058,6 +1058,7 @@ body{min-height:100vh;overflow-x:hidden}
 .btn.btn-ghost:hover,.btn.btn-link:hover,.btn.btn-secondary:hover,.btn.btn-small:hover{background:#e2e8f0;color:#1e3a5f;border-color:#cbd5e1}
 .btn.btn-danger:hover{background:#b91c1c;color:#fff}
 .btn .prev{margin-left:auto;font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
+.resumo-prev{margin-top:10px;display:flex;flex-direction:column;gap:4px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;font-weight:600;color:#1e293b}
 .input{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1e293b}
@@ -1528,6 +1529,28 @@ var diaCarregado={};
 function hojeIso(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())}
 function diaMarks(fid,iso){return (marks[fid]&&marks[fid][iso])||{}}
+function renderResumoPrev(m,prev){
+var g=$("marcasDia");
+if(!g)return;
+var box=$("resumoPrev");
+if(!box){
+box=document.createElement("div");
+box.id="resumoPrev";
+box.className="resumo-prev";
+g.parentNode.insertBefore(box,g.nextSibling);
+}
+var lin=ORDEM.map(function(t){
+var d=difMin(prev[t],m[t]);
+var txt;
+if(!prev[t])txt="sem previsão";
+else if(d==null)txt="pendente";
+else if(d===0)txt="no horário";
+else if(d>0)txt=d+" min de atraso";
+else txt=Math.abs(d)+" min de antecedência";
+return '<div class="row small"><span>'+ROTULO[t]+'</span><span>prev. '+esc(prev[t]||"--:--")+' · real. '+esc(m[t]||"--:--")+' · '+esc(txt)+'</span></div>';
+}).join("");
+box.innerHTML='<div class="small" style="font-weight:600">Previsto x realizado</div>'+lin;
+}
 function proximoPasso(m){for(var i=0;i<ORDEM.length;i++){if(!m[ORDEM[i]])return ORDEM[i]}return null}
 function toMin(h){if(!h)return null;var p=h.split(":");return +p[0]*60+ +p[1]}
 function calcTotal(m){
@@ -1576,10 +1599,14 @@ $("regNome").textContent=currentFunc.nome;
 $("regId").textContent=currentFunc.id;
 var m=diaMarks(currentFunc.id,iso);
 var prox=proximoPasso(m);
+var prev=horariosDe(currentFunc);
 var btns=document.querySelectorAll("#botoesPonto [data-tipo]");
 btns.forEach(function(b){
 var t=b.getAttribute("data-tipo");
 b.disabled=t!==prox;
+var s=b.querySelector("[data-prev]");
+if(!s){s=document.createElement("span");s.setAttribute("data-prev","");s.className="prev";b.appendChild(s)}
+s.textContent=prev[t]?prev[t]:"";
 });
 var motivo="";
 if(!prox)motivo="Todas as marcações do dia já foram registradas.";
@@ -1590,6 +1617,7 @@ grid.innerHTML=ORDEM.map(function(t){return '<div class="mark"><b>'+ROTULO[t]+'<
 var tot=calcTotal(m);
 $("totalDia").textContent=hm(tot);
 $("saldoDia").textContent=signHm(tot-jornadaPrevista());
+renderResumoPrev(m,prev);
 renderSyncLine();
 }
 

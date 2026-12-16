@@ -1487,21 +1487,24 @@ $("txtSync").textContent="Não verificado";
 }
 
 // ================= FUNCIONARIOS (identificacao) =================
+var currentFuncPin=null;
+
 function renderIdentificacao(){
 var s=$("selFunc");
 s.innerHTML=funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome)+'</option>'}).join("");
 $("pinAlert").textContent="";
 $("pinFunc").value="";
 }
+
 $("btnEntrarFunc").addEventListener("click",function(){
 var id=$("selFunc").value;var pin=$("pinFunc").value;var f=funcs.find(function(x){return x.id===id});
 if(pinFails>=5){$("pinAlert").textContent="Bloqueado nesta sessão após 5 tentativas erradas.";return}
 if(!f||!/^\d{4,6}$/.test(pin)){$("pinAlert").textContent="Digite a senha com 4 a 6 dígitos.";return}
-if(!cfgOk()){$("pinAlert").textContent="Supabase não configurado neste aparelho.";return}
+if(!cfgOk()){$("pinAlert").textContent="Sem conexão com o servidor.";return}
 $("pinAlert").textContent="Verificando...";
 rpc("func_login",{p_id:id,p_senha:pin}).then(function(j){
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Senha incorreta."};
-pinFails=0;currentFunc=f;sessFunc={id:f.id};saveJSON(K.sessFunc,sessFunc);
+pinFails=0;currentFunc=f;currentFuncPin=pin;diaCarregado={};
 logAudit("Login funcionário aprovado",f.nome);
 $("pinFunc").value="";$("pinAlert").textContent="";
 go("registro");
@@ -1511,12 +1514,16 @@ logAudit("Login funcionário negado",f.nome+" (tentativa "+pinFails+")");
 $("pinAlert").textContent=pinFails>=5?"Bloqueado nesta sessão após 5 tentativas erradas.":(err.msg||"Senha incorreta.");
 });
 });
-$("btnSairFunc").addEventListener("click",function(){currentFunc=null;sessFunc=null;saveJSON(K.sessFunc,null);go("inicio")});
+
+$("btnSairFunc").addEventListener("click",function(){currentFunc=null;currentFuncPin=null;diaCarregado={};go("inicio")});
 $("pinFunc").addEventListener("input",function(){this.value=digits(this.value).slice(0,6)});
 
 // ================= REGISTRO DE PONTO =================
 var ORDEM=["entrada","saidaIntervalo","retornoIntervalo","saida"];
 var ROTULO={entrada:"Entrada",saidaIntervalo:"Saída intervalo",retornoIntervalo:"Retorno intervalo",saida:"Saída"};
+var TIPO_SQL={entrada:"entrada",saidaIntervalo:"saida_intervalo",retornoIntervalo:"retorno_intervalo",saida:"saida"};
+var diaCarregado={};
+
 function hojeIso(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())}
 function diaMarks(fid,iso){return (marks[fid]&&marks[fid][iso])||{}}
@@ -1531,11 +1538,18 @@ if(e!=null&&s!=null&&si==null&&ri==null)t=s-e;
 return t;
 }
 function jornadaPrevista(){return jornada.modo==="horarios"?480:jornada.minutos}
+
 function renderRegistro(){
 if(!currentFunc){go("identificacao");return}
+var iso=hojeIso();
+var chave=currentFunc.id+"|"+iso;
+if(!diaCarregado[chave]){
+diaCarregado[chave]=true;
+carregarMes(currentFunc.id,+iso.slice(0,4),+iso.slice(5,7)).then(function(){renderRegistro()});
+}
 $("regNome").textContent=currentFunc.nome;
 $("regId").textContent=currentFunc.id;
-var iso=hojeIso();var m=diaMarks(currentFunc.id,iso);
+var m=diaMarks(currentFunc.id,iso);
 var prox=proximoPasso(m);
 var btns=document.querySelectorAll("#botoesPonto [data-tipo]");
 btns.forEach(function(b){
@@ -1553,28 +1567,32 @@ $("totalDia").textContent=hm(tot);
 $("saldoDia").textContent=signHm(tot-jornadaPrevista());
 renderSyncLine();
 }
+
 document.querySelectorAll("#botoesPonto [data-tipo]").forEach(function(b){
 b.addEventListener("click",function(){registrarPonto(b.getAttribute("data-tipo"))})
 });
+
 function registrarPonto(tipo){
-if(!currentFunc)return;
+if(!currentFunc||!currentFuncPin){toast("Entre novamente.");go("identificacao");return}
 var iso=hojeIso();var hora=nowHM();
-marks[currentFunc.id]=marks[currentFunc.id]||{};
-var m=marks[currentFunc.id][iso]||{};
+var m=diaMarks(currentFunc.id,iso);
 if(proximoPasso(m)!==tipo){toast("Marcação fora da ordem.");return}
-var ultimo=null;ORDEM.forEach(function(t){if(m[t])ultimo=m[t]});
-if(ultimo&&ultimo===hora){
-var todas=ORDEM.filter(function(t){return m[t]});
-for(var i=0;i<todas.length;i++){if(m[todas[i]]===hora){toast("Já existe marcação neste minuto.");return}}
-}
-m[tipo]=hora;marks[currentFunc.id][iso]=m;
-saveJSON(K.marks,marks);
+rpc("ponto_marcar",{p_id:currentFunc.id,p_senha:currentFuncPin,p_data:iso,p_tipo:TIPO_SQL[tipo],p_hora:hora}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível registrar."};
+marks[currentFunc.id]=marks[currentFunc.id]||{};
+marks[currentFunc.id][iso]={
+entrada:(j.dia&&j.dia.entrada)||"",
+saidaIntervalo:(j.dia&&j.dia.saidaIntervalo)||"",
+retornoIntervalo:(j.dia&&j.dia.retornoIntervalo)||"",
+saida:(j.dia&&j.dia.saida)||""
+};
 logAudit("Batida de ponto",currentFunc.nome+" - "+ROTULO[tipo]+" "+hora);
 var faixa=$("faixaOk");faixa.textContent=ROTULO[tipo]+" registrada às "+hora;faixa.classList.remove("hidden");
 setTimeout(function(){faixa.classList.add("hidden")},4000);
-enfileirarMes(currentFunc.id,iso.slice(0,7));
 renderRegistro();
+enfileirarMes(currentFunc.id,iso.slice(0,7));
 toast("Ponto registrado.");
+}).catch(function(err){toast(err.msg||"Falha ao registrar.")});
 }
 
 // ================= CSV =================

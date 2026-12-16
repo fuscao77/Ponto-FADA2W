@@ -1055,8 +1055,7 @@ body{min-height:100vh;overflow-x:hidden}
 .btn-small{min-height:36px;width:auto;font-size:13px;padding:6px 10px;background:#fff;border-color:#cbd5e1;color:#1e3a5f;border-radius:8px}
 .btn-danger{background:#dc2626;color:#fff}
 .btn-stack{display:flex;flex-direction:column;gap:12px}
-.btn-ghost:hover,.btn-link:hover,.btn-secondary:hover,.btn-small:hover{background:#e2e8f0;color:#1e3a5f;border-color:#cbd5e1}
-.btn-danger:hover{background:#b91c1c;color:#fff}
+
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;font-weight:600;color:#1e293b}
 .input{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1e293b}
@@ -1476,10 +1475,9 @@ setInterval(tick,1000);tick();
 // ================= CONFIG =================
 function cfgOk(){return !!(cfg.url&&cfg.key&&cfg.bucket&&/^https:\/\//i.test(cfg.url))}
 function refreshSupabaseUI(){
-var ok=cfgOk();
-$("btnConfigurar").classList.toggle("hidden",ok);
-$("supabaseAviso").classList.toggle("hidden",ok);
-$("btnAdEntrar").disabled=!ok;
+$("btnConfigurar").classList.add("hidden");
+$("supabaseAviso").classList.add("hidden");
+$("btnAdEntrar").disabled=!cfgOk();
 }
 function renderInicio(){
 refreshSupabaseUI();
@@ -2160,154 +2158,142 @@ downloadObj(caminhoObj(fid,ano,mes)).then(function(t){downloadBlob(nomeArquivo(f
 });
 
 // ================= CONFIGURACOES (cartoes) =================
-function cartaoSupabase(pref){
-return '<div class="card" style="display:flex;flex-direction:column;gap:10px">'+
-'<h3 class="h-card">Supabase</h3><p class="small" style="margin:0">Endereço, chave pública e bucket de armazenamento.</p>'+
-'<div class="field"><label>URL do projeto</label><input class="input" id="'+pref+'Url" value="'+esc(cfg.url)+'" placeholder="https://xxxx.supabase.co"></div>'+
-'<div class="field"><label>Chave pública</label><div class="row" style="gap:8px"><input class="input" id="'+pref+'Key" type="password" value="'+esc(cfg.key)+'" style="flex:1"><button class="btn btn-small" data-mostra="'+pref+'Key" type="button">Mostrar</button></div></div>'+
-'<div class="field"><label>Nome do bucket</label><input class="input" id="'+pref+'Bucket" value="'+esc(cfg.bucket)+'"><span class="small">A chave fica visível no código. Proteja o acesso pelas políticas RLS.</span></div>'+
-'<div class="alert" id="'+pref+'Teste"></div>'+
-'<div class="grid2"><button class="btn btn-small" data-testar="'+pref+'">Testar conexão</button><button class="btn btn-small" data-salvar-sb="'+pref+'">Salvar</button></div>'+
-'</div>';
-}
-function cartaoSessao(pref){
-var estado="sem sessão";
-if(authDev&&authDev.access)estado="ativa até "+pad(new Date(authDev.expires_at).getHours())+":"+pad(new Date(authDev.expires_at).getMinutes());
-return '<div class="card" style="display:flex;flex-direction:column;gap:10px">'+
-'<h3 class="h-card">Sessão do aparelho</h3><p class="small" style="margin:0">Conta usada para gravar os CSVs no Storage.</p>'+
-'<div class="field"><label>E-mail</label><input class="input" id="'+pref+'Email" type="email" autocomplete="username" value="'+esc(cfg.email)+'"></div>'+
-'<div class="field"><label>Senha</label><input class="input" id="'+pref+'Senha" type="password" autocomplete="current-password" value="'+esc(cfg.senha)+'"></div>'+
-'<div class="small">Estado: '+esc(estado)+'</div>'+
-'<div class="grid2"><button class="btn btn-small" data-entrar-dev="'+pref+'">Entrar no aparelho</button><button class="btn btn-small" data-sair-dev="'+pref+'">Sair do aparelho</button></div>'+
-'<div class="alert" id="'+pref+'SessMsg"></div></div>';
-}
 function cartaoJornada(){
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Jornada padrão</h3><p class="small" style="margin:0">Carga horária prevista para o saldo.</p>'+
 '<div class="field"><label>Modo</label><select class="input" id="jdModo"><option value="horarios"'+(jornada.modo==="horarios"?" selected":"")+'>Horários (08:00–12:00 e 13:00–17:00)</option><option value="total"'+(jornada.modo==="total"?" selected":"")+'>Total em minutos</option></select></div>'+
 '<div class="field"><label>Minutos</label><input class="input" id="jdMin" inputmode="numeric" value="'+jornada.minutos+'"></div>'+
 '<button class="btn btn-small" id="jdSalvar">Salvar</button></div>';
 }
+
 function cartaoFeriados(){
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Feriados</h3><p class="small" style="margin:0">Dias destacados nos relatórios.</p>'+
 '<div class="grid2"><input class="input" id="hData" type="date"><input class="input" id="hNome" placeholder="Nome"></div>'+
 '<button class="btn btn-small" id="hAdd">Adicionar</button>'+
 '<div class="list">'+holidays.map(function(h,i){return '<div class="row small"><span>'+esc(h.d)+' - '+esc(h.n)+'</span><button class="btn btn-small" data-hrem="'+i+'">Remover</button></div>'}).join("")+'</div></div>';
 }
+
 function cartaoAjuste(){
-var opts=funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome)+'</option>'}).join("");
+var opts=funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome||f.id)+'</option>'}).join("");
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Ajuste manual de marcações</h3><p class="small" style="margin:0">Corrige uma marcação do dia. Registrado no log.</p>'+
 '<div class="field"><label>Funcionário</label><select class="input" id="ajFunc">'+opts+'</select></div>'+
 '<div class="field"><label>Data</label><input class="input" id="ajData" type="date"></div>'+
-'<div class="field"><label>Tipo</label><select class="input" id="ajTipo"><option value="entrada">Entrada</option><option value="saidaIntervalo">Saída intervalo</option><option value="retornoIntervalo">Retorno intervalo</option><option value="saida">Saída</option></select></div>'+
+'<div class="field"><label>Tipo</label><select class="input" id="ajTipo"><option value="entrada">Entrada</option><option value="saida_intervalo">Saída intervalo</option><option value="retorno_intervalo">Retorno intervalo</option><option value="saida">Saída</option></select></div>'+
 '<div class="field"><label>Horário</label><input class="input" id="ajHora" placeholder="HH:MM"></div>'+
 '<button class="btn btn-small" id="ajAplicar">Aplicar</button></div>';
 }
+
 function cartaoAuditoria(){
-var linhas=audit.slice(0,200).map(function(a){return '<tr><td>'+esc(a.data)+'</td><td>'+esc(a.resp)+'</td><td>'+esc(a.acao)+'</td><td>'+esc(a.detalhe)+'</td></tr>'}).join("");
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Log de auditoria</h3><p class="small" style="margin:0">Últimos registros, até 200 linhas.</p>'+
 '<div class="field"><label>Filtro</label><input class="input" id="auFiltro" placeholder="Digite parte da ação"></div>'+
 '<button class="btn btn-small" id="auExp">Exportar CSV</button>'+
-'<div style="overflow-x:auto"><table class="lite"><tbody id="auBody">'+linhas+'</tbody></table></div></div>';
+'<div style="overflow-x:auto"><table class="lite"><tbody id="auBody"><tr><td class="small">Carregando...</td></tr></tbody></table></div></div>';
 }
+
 function cartaoRisco(){
-return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Zona de risco</h3><p class="small" style="margin:0">Remove todos os dados deste aparelho.</p>'+
-'<button class="btn btn-danger" id="riscoBtn">Apagar todos os dados</button></div>';
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Zona de risco</h3><p class="small" style="margin:0">Recarrega o aplicativo e descarta o estado desta aba.</p>'+
+'<button class="btn btn-danger" id="riscoBtn">Recarregar aplicativo</button></div>';
 }
+
 function renderConfig(modo){
 if(modo==="instal"){
-$("cfgCartoesInstal").innerHTML=cartaoSupabase("ins")+cartaoSessao("ins");
+$("cfgCartoesInstal").innerHTML='<div class="card small">O endereço do servidor está definido no código da página. Não há o que configurar neste aparelho.</div>';
 return;
 }
-$("cfgCartoesAdmin").innerHTML=cartaoSupabase("adm")+cartaoSessao("adm")+cartaoJornada()+cartaoFeriados()+cartaoAjuste()+cartaoAuditoria()+cartaoRisco();
+$("cfgCartoesAdmin").innerHTML=cartaoJornada()+cartaoFeriados()+cartaoAjuste()+cartaoAuditoria()+cartaoRisco();
+carregarAuditoria();
 }
-document.addEventListener("click",function(e){
-var t=e.target;
-var m=t.closest("[data-mostra]");if(m){var i=$(m.getAttribute("data-mostra"));i.type=i.type==="password"?"text":"password";m.textContent=i.type==="password"?"Mostrar":"Ocultar";return}
-var tb=t.closest("[data-testar]");if(tb){testarConexao(tb.getAttribute("data-testar"));return}
-var sb=t.closest("[data-salvar-sb]");if(sb){salvarSupabase(sb.getAttribute("data-salvar-sb"));return}
-var ed=t.closest("[data-entrar-dev]");if(ed){entrarDev(ed.getAttribute("data-entrar-dev"));return}
-var sd=t.closest("[data-sair-dev]");if(sd){authDev=null;saveJSON(K.authDev,null);toast("Sessão do aparelho encerrada.");renderConfig(currentConfigMode());return}
-var hr=t.closest("[data-hrem]");if(hr){holidays.splice(+hr.getAttribute("data-hrem"),1);persistAll();renderConfig("admin");return}
+
+function carregarAuditoria(){
+if(!adminAtivo())return;
+rpc("audit_listar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_limite:200}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao carregar."};
+audit=(j.lista||[]).map(function(a){return {data:a.data,resp:a.resp,acao:a.acao,detalhe:a.detalhe}});
+desenharAuditoria("");
+}).catch(function(err){
+var b=$("auBody");
+if(b)b.innerHTML='<tr><td class="small">'+esc(err.msg||"Falha ao carregar.")+'</td></tr>';
 });
+}
+
+function desenharAuditoria(filtro){
+var b=$("auBody");if(!b)return;
+var f=(filtro||"").toLowerCase();
+var linhas=audit.filter(function(a){
+return !f||((a.acao||"")+" "+(a.detalhe||"")).toLowerCase().indexOf(f)>=0;
+}).slice(0,200).map(function(a){
+return '<tr><td>'+esc(a.data)+'</td><td>'+esc(a.resp)+'</td><td>'+esc(a.acao)+'</td><td>'+esc(a.detalhe)+'</td></tr>';
+}).join("");
+b.innerHTML=linhas||'<tr><td class="small">Nenhum registro.</td></tr>';
+}
+
 function currentConfigMode(){return $("configuracao-inicial").classList.contains("on")?"instal":"admin"}
+
+document.addEventListener("click",function(e){
+var hr=e.target.closest("[data-hrem]");
+if(!hr)return;
+var i=+hr.getAttribute("data-hrem");
+var novo=holidays.slice();
+novo.splice(i,1);
+rpc("cfg_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_chave:"feriados",p_valor:novo}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao salvar."};
+holidays=novo;
+logAudit("Feriado removido","");
+renderConfig("admin");
+toast("Feriado removido.");
+}).catch(function(err){toast(err.msg||"Falha ao salvar.")});
+});
+
 document.addEventListener("click",function(e){
 var t=e.target;
-if(t.id==="hAdd"){var d=$("hData").value,n=$("hNome").value.trim();if(!d||!n){toast("Informe data e nome.");return}var p=d.split("-");holidays.push({d:p[2]+"/"+p[1],n:n});persistAll();renderConfig("admin");toast("Feriado adicionado.")}
-if(t.id==="jdSalvar"){jornada.modo=$("jdModo").value;jornada.minutos=+$("jdMin").value||480;persistAll();toast("Jornada salva.")}
+if(t.id==="hAdd"){
+var d=$("hData").value,n=$("hNome").value.trim();
+if(!d||!n){toast("Informe data e nome.");return}
+var p=d.split("-");
+var novo=holidays.concat([{d:p[2]+"/"+p[1],n:n}]);
+rpc("cfg_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_chave:"feriados",p_valor:novo}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao salvar."};
+holidays=novo;
+logAudit("Feriado adicionado",n);
+renderConfig("admin");
+toast("Feriado adicionado.");
+}).catch(function(err){toast(err.msg||"Falha ao salvar.")});
+}
+if(t.id==="jdSalvar"){
+var nova={modo:$("jdModo").value,minutos:+$("jdMin").value||480};
+rpc("cfg_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_chave:"jornada",p_valor:nova}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao salvar."};
+jornada=nova;
+logAudit("Jornada alterada",nova.modo+" "+nova.minutos);
+toast("Jornada salva.");
+}).catch(function(err){toast(err.msg||"Falha ao salvar.")});
+}
 if(t.id==="ajAplicar"){
 var fid=$("ajFunc").value,iso=$("ajData").value,tipo=$("ajTipo").value,hora=$("ajHora").value.trim();
 if(!iso||!/^\d{2}:\d{2}$/.test(hora)){toast("Informe data e horário HH:MM.");return}
-marks[fid]=marks[fid]||{};marks[fid][iso]=marks[fid][iso]||{};marks[fid][iso][tipo]=hora;persistAll();
-logAudit("Ajuste manual",fid+" "+iso+" "+tipo+" "+hora);enfileirarMes(fid,iso.slice(0,7));toast("Ajuste aplicado.");
+rpc("admin_ajuste",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:fid,p_data:iso,p_tipo:tipo,p_hora:hora}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha no ajuste."};
+diaCarregado={};
+logAudit("Ajuste manual",fid+" "+iso+" "+tipo+" "+hora);
+enfileirarMes(fid,iso.slice(0,7));
+toast("Ajuste aplicado.");
+}).catch(function(err){toast(err.msg||"Falha no ajuste.")});
 }
 if(t.id==="auExp"){
 var lin=["Data;Responsavel;Acao;Detalhe"].concat(audit.map(function(a){return [a.data,a.resp,a.acao,a.detalhe].join(";")}));
 downloadBlob("FADA2W_Auditoria.csv","\uFEFF"+lin.join("\r\n"));
 }
 if(t.id==="riscoBtn"){$("riscoInput").value="";$("dlgRiscoConfirm").showModal()}
-if(t.id==="btnSalvarContinuar"){
-if(!cfgOk()){toast("Preencha URL, chave e bucket.");return}
-go("inicio");
-}
-});
-document.addEventListener("input",function(e){
-if(e.target.id==="auFiltro"){
-var f=e.target.value.toLowerCase();
-$("auBody").innerHTML=audit.filter(function(a){return !f||(a.acao+" "+a.detalhe).toLowerCase().indexOf(f)>=0}).slice(0,200).map(function(a){return '<tr><td>'+esc(a.data)+'</td><td>'+esc(a.resp)+'</td><td>'+esc(a.acao)+'</td><td>'+esc(a.detalhe)+'</td></tr>'}).join("");
-}
-});
-$("riscoOk").addEventListener("click",function(){
-if($("riscoInput").value!=="APAGAR"){toast("Digite APAGAR para confirmar.");return}
-localStorage.clear();location.reload();
+if(t.id==="btnSalvarContinuar"){go("inicio")}
 });
 
-function lerFormSb(pref){return {url:$(pref+"Url").value.trim().replace(/\/+$/,""),key:$(pref+"Key").value.trim(),bucket:$(pref+"Bucket").value.trim()}}
-function salvarSupabase(pref){
-var v=lerFormSb(pref);
-if(!v.url||!v.key||!v.bucket){toast("Preencha URL, chave e bucket.");return}
-if(!/^https:\/\//i.test(v.url)){toast("A URL precisa começar com https.");return}
-cfg.url=v.url;cfg.key=v.key;cfg.bucket=v.bucket;
-if($(pref+"Email"))cfg.email=$(pref+"Email").value.trim();
-if($(pref+"Senha"))cfg.senha=$(pref+"Senha").value;
-persistAll();logAudit("Configuração alterada","Supabase");refreshSupabaseUI();toast("Configuração salva.");
-}
-function entrarDev(pref){
-if(!cfgOk()){toast("Salve a configuração do Supabase primeiro.");return}
-cfg.email=$(pref+"Email").value.trim();cfg.senha=$(pref+"Senha").value;persistAll();
-var msg=$(pref+"SessMsg");msg.textContent="Entrando...";
-deviceLogin().then(function(){msg.textContent="Sessão ativa.";logAudit("Sessão do aparelho","entrou");renderConfig(currentConfigMode())}).catch(function(err){msg.textContent=err.message||"Falha no login.";logAudit("Sessão do aparelho","falha")});
-}
-function testarConexao(pref){
-var v=lerFormSb(pref);var box=$(pref+"Teste");
-var lines=[];
-function put(){box.innerHTML='<div class="stepbox">'+lines.join("")+'</div>'}
-function line(txt,ok,det){lines.push('<div class="step"><span>'+txt+'</span><span class="'+(ok?"ok":"bad")+'">'+(ok?"OK":"Falha")+'</span></div>'+(det?'<div class="small">'+esc(det)+'</div>':""));put()}
-if(!v.url||!v.key||!v.bucket){line("1. Configuração",false,"Preencha URL, chave e bucket.");return}
-if(!/^https:\/\//i.test(v.url)){line("1. Configuração",false,"URL precisa ser https.");return}
-line("1. Configuração",true);
-cfg.url=v.url;cfg.key=v.key;cfg.bucket=v.bucket;
-if($(pref+"Email"))cfg.email=$(pref+"Email").value.trim();
-if($(pref+"Senha"))cfg.senha=$(pref+"Senha").value;
-persistAll();
-ensureToken().then(function(){
-line("2. Sessão do aparelho",true);
-var bom="\uFEFF";var csv=bom+"teste;"+nowStamp()+"\r\n";
-return uploadObj("Ponto_FADA2W/_diagnostico/conexao.csv",csv).then(function(){
-line("3. Escrita",true);
-return downloadObj("Ponto_FADA2W/_diagnostico/conexao.csv").then(function(t){
-line("4. Leitura",t.indexOf("teste")>=0,t.indexOf("teste")>=0?"Conteúdo confirmado.":"Conteúdo inesperado.");
-}).catch(function(e){line("4. Leitura",false,e.msg)});
-}).catch(function(e){line("3. Escrita",false,e.msg)});
-}).then(function(){
-return rpc("admin_login",{p_cpf:"00000000000",p_senha:"x"}).then(function(){line("5. Administradores",true,"Resposta recebida.")}).catch(function(e){
-if(e.http===404)line("5. Administradores",false,"SQL dos administradores não executado.");
-else line("5. Administradores",true,"Servidor respondeu.");
+document.addEventListener("input",function(e){
+if(e.target.id==="auFiltro")desenharAuditoria(e.target.value);
 });
-}).catch(function(e){
-if(e.pendente)line("2. Sessão do aparelho",false,e.msg);
-else if(!lines.some(function(l){return l.indexOf("2. Sessão")>=0}))line("2. Sessão do aparelho",false,e.message||e.msg||"Falha no login.");
+
+$("riscoOk").addEventListener("click",function(){
+if($("riscoInput").value!=="APAGAR"){toast("Digite APAGAR para confirmar.");return}
+location.reload();
 });
-}
 
 // ================= INIT =================
 document.addEventListener("DOMContentLoaded",function(){

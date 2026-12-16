@@ -1610,17 +1610,15 @@ return txt;
 function nomeArquivo(fid,ano,mes){return "FADA2W_Ponto_"+fid+"_"+ano+"-"+pad(mes)+".csv"}
 function caminhoObj(fid,ano,mes){return "Ponto_FADA2W/"+ano+"/"+pad(mes)+"/"+nomeArquivo(fid,ano,mes)}
 function enfileirarMes(fid,ym){
-var p=ym.split("-");var ano=+p[0],mes=+p[1];
-var caminho=caminhoObj(fid,ano,mes);
-var csv=csvMes(fid,ano,mes);
-var h=sha(csv);
-var item=fila.find(function(x){return x.key===caminho&&(x.status==="pendente"||x.status==="erro")});
-if(item){item.csv=csv;item.hash=h;item.status="pendente";item.erro="";}
-else{
-if(hashes[caminho]===h){return}
-fila.push({key:caminho,funcId:fid,funcNome:(funcs.find(function(f){return f.id===fid})||{}).nome||fid,mes:ym,csv:csv,hash:h,criacao:nowStamp(),ultima:"",tentativas:0,status:"pendente",erro:""});
+if(!cfgOk()||!fid||!ym)return;
+var p=ym.split("-");
+var caminho=caminhoObj(fid,+p[0],+p[1]);
+var item=fila.filter(function(x){return x.key===caminho})[0];
+if(item){
+item.status="pendente";item.erro="";item.tentativas=0;
+}else{
+fila.push({key:caminho,funcId:fid,funcNome:(funcs.find(function(f){return f.id===fid})||{}).nome||fid,mes:ym,tentativas:0,status:"pendente",erro:""});
 }
-saveJSON(K.fila,fila);
 tentarFila();
 }
 
@@ -1658,118 +1656,166 @@ throw {http:200,msg:(j&&j.mensagem)||(j&&j.message)||"Operação recusada."};
 }
 function adminLogin(cpf,senha){return rpc("admin_login",{p_cpf:digits(cpf),p_senha:senha})}
 
-function deviceLogin(){
-return fetch(sbUrl("/auth/v1/token?grant_type=password"),{method:"POST",headers:{apikey:cfg.key,"Content-Type":"application/json"},body:JSON.stringify({email:cfg.email,password:cfg.senha})})
-.then(function(r){if(!r.ok)throw new Error("Login da sessão recusado ("+r.status+").");return r.json()})
-.then(function(j){authDev={access:j.access_token,refresh:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,email:cfg.email};saveJSON(K.authDev,authDev);return authDev});
-}
-function deviceRefresh(){
-return fetch(sbUrl("/auth/v1/token?grant_type=refresh_token"),{method:"POST",headers:{apikey:cfg.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:authDev.refresh})})
-.then(function(r){
-if(r.status===400||r.status===401){authDev=null;saveJSON(K.authDev,null);throw {pendente:true,msg:"Sessão do aparelho pendente."}}
-if(!r.ok)throw new Error("Falha ao renovar sessão ("+r.status+").");
-return r.json();
-}).then(function(j){authDev={access:j.access_token,refresh:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,email:cfg.email};saveJSON(K.authDev,authDev);return authDev});
-}
-function ensureToken(){
-if(!cfgOk())return Promise.reject({msg:"Configuração do Supabase incompleta."});
-if(!authDev||!authDev.access)return deviceLogin();
-if(authDev.expires_at-Date.now()<60000)return deviceRefresh();
-return Promise.resolve(authDev);
-}
 function uploadObj(caminho,csv){
-return ensureToken().then(function(s){
+if(!cfgOk())return Promise.reject({msg:"Configuração do Supabase incompleta."});
 var bytes=new TextEncoder().encode(csv);
-return fetch(sbUrl("/storage/v1/object/"+encodeURIComponent(cfg.bucket).replace(/%2F/g,"/")+"/"+caminho),{method:"POST",headers:{apikey:cfg.key,Authorization:"Bearer "+s.access,"Content-Type":"text/csv;charset=utf-8","x-upsert":"true"},body:bytes}).then(function(r){
+var url=cfg.url.replace(/\/+$/,"")+"/storage/v1/object/"+encodeURIComponent(cfg.bucket).replace(/%2F/g,"/")+"/"+caminho;
+return fetch(url,{
+method:"POST",
+headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"text/csv;charset=utf-8","x-upsert":"true"},
+body:bytes
+}).then(function(r){
 if(r.status===200||r.status===201)return true;
-if(r.status===404)throw {msg:"Bucket "+cfg.bucket+" não existe. Crie-o no Storage do Supabase com o nome exato."};
-if(r.status===401||r.status===403)throw {msg:"Políticas RLS negam escrita: SELECT, INSERT e UPDATE para o papel authenticated no bucket."};
-throw {msg:"Erro no envio ("+r.status+")."};
+if(r.status===404)throw {msg:"Bucket "+cfg.bucket+" não encontrado. Confira o nome exato no Storage."};
+if(r.status===401||r.status===403)throw {msg:"As políticas do bucket negaram a escrita para anon."};
+return r.text().then(function(t){
+throw {msg:"Erro no envio (HTTP "+r.status+"). "+String(t||"").slice(0,120)};
+});
 },function(){throw {msg:"Problema de conexão."}});
-});
 }
+
 function downloadObj(caminho){
-return ensureToken().then(function(s){
-return fetch(sbUrl("/storage/v1/object/"+encodeURIComponent(cfg.bucket).replace(/%2F/g,"/")+"/"+caminho),{headers:{apikey:cfg.key,Authorization:"Bearer "+s.access}}).then(function(r){
-if(!r.ok){if(r.status===404)throw {msg:"Arquivo não encontrado."};throw {msg:"Falha no download ("+r.status+")."}}
-var ct=r.headers.get("content-type")||"";
-if(ct.indexOf("csv")<0)throw {msg:"Conteúdo recebido não é CSV."};
+if(!cfgOk())return Promise.reject({msg:"Configuração do Supabase incompleta."});
+var url=cfg.url.replace(/\/+$/,"")+"/storage/v1/object/"+encodeURIComponent(cfg.bucket).replace(/%2F/g,"/")+"/"+caminho;
+return fetch(url,{
+headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}
+}).then(function(r){
+if(!r.ok){
+if(r.status===404)throw {msg:"Arquivo não encontrado no Storage."};
+if(r.status===401||r.status===403)throw {msg:"As políticas do bucket negaram a leitura para anon."};
+throw {msg:"Falha no download (HTTP "+r.status+")."};
+}
 return r.text();
-});
-});
+},function(){throw {msg:"Problema de conexão."}});
 }
 
 // ================= FILA =================
 var BACKOFF=[5,15,30,60];
+var filaTimer=null;
+var descartarIdx=-1;
+
+function gerarCsvDoServidor(fid,ano,mes){
+return rpc("ponto_mes",{p_id:fid,p_ano:ano,p_mes:mes}).then(function(linhas){
+var mapa={};
+(linhas||[]).forEach(function(l){mapa[l.data]=l});
+var out=[];
+var n=new Date(ano,mes,0).getDate();
+for(var d=1;d<=n;d++){
+var iso=ano+"-"+pad(mes)+"-"+pad(d);
+var dt=new Date(ano,mes-1,d);
+var m=mapa[iso]||{};
+out.push([pad(d)+"/"+pad(mes)+"/"+ano,DIAS_SEM[dt.getDay()],m.entrada||"",m.saidaIntervalo||"",m.retornoIntervalo||"",m.saida||""].join(";"));
+}
+return "\uFEFF"+out.join("\r\n")+"\r\n";
+});
+}
+
 function tentarFila(){
 if(!cfgOk()){syncState={status:"nao-cfg",msg:"Sem conexão"};renderSyncLine();return}
 var pend=fila.filter(function(x){return x.status==="pendente"||x.status==="erro"});
-if(!pend.length){syncState={status:"ok",msg:"Conectado"};renderSyncLine();return}
-pend.reduce(function(p,item){
-return p.then(function(){
-if(item.tentativas>0&&item.ultima){
-var esp=BACKOFF[Math.min(item.tentativas-1,BACKOFF.length-1)]*1000;
-var passou=Date.now()-(item.ultimaMs||0);
-if(passou<esp)return;
-}
-item.ultima=nowStamp();item.ultimaMs=Date.now();item.tentativas++;
-return uploadObj(item.key,item.csv).then(function(){
-hashes[item.key]=item.hash;fila=fila.filter(function(x){return x!==item});
-logAudit("Sincronização",item.key);
-saveJSON(K.hash,hashes);saveJSON(K.fila,fila);
-syncState={status:"ok",msg:"Conectado"};
-},function(err){
-item.status="erro";item.erro=err.msg||"Erro";
-if(err.pendente){syncState={status:"pend",msg:"Sessão do aparelho pendente"}}
-else if(/RLS|Bucket/.test(item.erro)){syncState={status:"perm",msg:"Sem permissão no Storage"}}
-else syncState={status:"off",msg:"Sem conexão"};
-saveJSON(K.fila,fila);
-});
-});
-},Promise.resolve()).then(function(){
-var n=fila.filter(function(x){return x.status!=="ok"}).length;
-if(syncState.status==="ok"&&n>0)syncState={status:"pend-n",msg:n+" pendências"};
+if(!pend.length){syncState={status:"ok",msg:"Conectado"};renderSyncLine();renderFilaIfOpen();return}
+syncState={status:"ok",msg:"Enviando "+pend.length+" arquivo(s)"};
 renderSyncLine();
+var idx=0;
+function proximo(){
+if(idx>=pend.length){
+var comErro=fila.filter(function(x){return x.status==="erro"});
+if(comErro.length){
+var maior=comErro.reduce(function(a,b){return Math.max(a,b.tentativas||1)},1);
+var espera=BACKOFF[Math.min(maior-1,BACKOFF.length-1)]*1000;
+clearTimeout(filaTimer);
+filaTimer=setTimeout(tentarFila,espera);
+}else{
+syncState={status:"ok",msg:"Conectado"};
+renderSyncLine();
+}
 renderFilaIfOpen();
+return;
+}
+var item=pend[idx++];
+if(item.status==="ok"){proximo();return}
+var p=item.mes.split("-");
+gerarCsvDoServidor(item.funcId,+p[0],+p[1]).then(function(csv){
+return uploadObj(item.key,csv);
+}).then(function(){
+fila=fila.filter(function(x){return x!==item});
+syncState={status:"ok",msg:"Conectado"};
+renderSyncLine();renderFilaIfOpen();
+proximo();
+}).catch(function(err){
+item.status="erro";
+item.erro=(err&&err.msg)||"Erro no envio";
+item.tentativas=(item.tentativas||0)+1;
+if(/pol[íi]ticas|negou|anon/i.test(item.erro))syncState={status:"perm",msg:"Sem permissão no Storage"};
+else if(!cfgOk())syncState={status:"nao-cfg",msg:"Sem conexão"};
+else syncState={status:"off",msg:"Sem conexão"};
+renderSyncLine();renderFilaIfOpen();
+proximo();
 });
 }
-function renderSyncLine(){
-var map={nao:["#2563eb","Não verificado"],off:["#dc2626","Sem conexão"],pend:["#dc2626","Sessão do aparelho pendente"],perm:["#dc2626","Sem permissão no Storage"],"pend-n":["#d97706",""],ok:["#16a34a","Conectado"],"nao-cfg":["#dc2626","Sem conexão"]};
-var st=syncState.status;var c=map[st]||map.nao;
-var txt=st==="pend-n"?syncState.msg:c[1];
-if(!cfgOk())txt="Sem conexão";
-$("dotSync").style.background=c[0];
-$("txtSync").textContent=txt;
+proximo();
 }
+
+function renderSyncLine(){
+var map={nao:["#2563eb","Não verificado"],ok:["#16a34a","Conectado"],off:["#dc2626","Sem conexão"],perm:["#dc2626","Sem permissão no Storage"],"nao-cfg":["#dc2626","Sem conexão"]};
+var st=syncState.status;var c=map[st]||map.nao;
+if($("dotSync"))$("dotSync").style.background=c[0];
+if($("txtSync"))$("txtSync").textContent=syncState.msg||c[1];
+}
+
 function renderFilaIfOpen(){if($("fila").classList.contains("on"))renderFila()}
+
 function renderFila(){
 var l=$("listaFila");
-if(!fila.length){l.innerHTML='<div class="card small">Nenhum item pendente. Todas as sincronizações foram concluídas.</div>';return}
+if(!l)return;
+if(!fila.length){
+l.innerHTML='<div class="card small">Nenhum envio pendente. Os CSV já foram gravados no servidor.</div>';
+return;
+}
 l.innerHTML=fila.map(function(x,i){
 return '<div class="item"><div class="row"><b>'+esc(x.funcNome)+'</b><span class="pill">'+esc(x.mes)+'</span></div>'+
 '<div class="mono">'+esc(x.key)+'</div>'+
-'<div class="small">Status: '+esc(x.status)+' • Tentativas: '+x.tentativas+'</div>'+
+'<div class="small">Status: '+esc(x.status)+' • Tentativas: '+(x.tentativas||0)+'</div>'+
 '<div class="small">Último erro: '+esc(x.erro||"nenhum")+'</div>'+
-'<div class="small">Última tentativa: '+esc(x.ultima||"nunca")+'</div>'+
-'<div class="grid2"><button class="btn btn-small" data-ret="'+i+'">Tentar novamente</button><button class="btn btn-small" data-desc="'+i+'">Descartar</button></div></div>';
+'<div class="grid2"><button class="btn btn-small" data-ret="'+i+'">Tentar novamente</button>'+
+'<button class="btn btn-small" data-desc="'+i+'">Descartar</button></div></div>';
 }).join("");
 }
+
 $("listaFila").addEventListener("click",function(e){
 var r=e.target.closest("[data-ret]");
-if(r){var it=fila[+r.getAttribute("data-ret")];it.status="pendente";it.tentativas=0;it.ultimaMs=0;saveJSON(K.fila,fila);tentarFila();return}
+if(r){
+var it=fila[+r.getAttribute("data-ret")];
+if(it){it.status="pendente";it.tentativas=0;it.erro="";tentarFila()}
+return;
+}
 var d=e.target.closest("[data-desc]");
-if(d){descartarIdx=+d.getAttribute("data-desc");$("dsTitulo").textContent="Descartar item";$("dsTexto").textContent="Etapa 1 de 2: confirme o descarte.";$("dsOk").textContent="Continuar";dsEtapa=1;$("dlgDescarte").showModal()}
+if(d){
+descartarIdx=+d.getAttribute("data-desc");
+$("dsTitulo").textContent="Descartar envio";
+$("dsTexto").textContent="O CSV deixa de ser enviado. As marcações continuam no banco e o arquivo pode ser gerado de novo depois.";
+$("dsOk").textContent="Descartar";
+$("dlgDescarte").showModal();
+}
 });
-var descartarIdx=-1,dsEtapa=0;
+
 $("dsOk").addEventListener("click",function(){
-if(dsEtapa===1){dsEtapa=2;$("dsTexto").textContent="Etapa 2 de 2: o arquivo será removido da fila. Confirme novamente.";$("dsOk").textContent="Descartar definitivamente";return}
 var it=fila[descartarIdx];
-if(it){fila.splice(descartarIdx,1);saveJSON(K.fila,fila);logAudit("Descarte de fila",it.key)}
-$("dlgDescarte").close();renderFila();toast("Item descartado.");
+if(it)fila=fila.filter(function(x){return x!==it});
+descartarIdx=-1;
+$("dlgDescarte").close();
+renderFila();
+toast("Envio descartado.");
 });
+
 $("btnSyncAgora").addEventListener("click",function(){toast("Sincronizando...");tentarFila()});
-$("btnReprocessar").addEventListener("click",function(){fila.forEach(function(x){x.status="pendente";x.tentativas=0;x.ultimaMs=0});saveJSON(K.fila,fila);tentarFila();toast("Reprocessando tudo.")});
-setInterval(function(){if(fila.length)tentarFila()},30000);
+$("btnReprocessar").addEventListener("click",function(){
+fila.forEach(function(x){x.status="pendente";x.tentativas=0;x.erro=""});
+tentarFila();
+toast("Reprocessando tudo.");
+});
+
+setInterval(function(){if(fila.filter(function(x){return x.status!=="ok"}).length)tentarFila()},60000);
 window.addEventListener("online",function(){tentarFila()});
 window.addEventListener("offline",function(){syncState={status:"off",msg:"Sem conexão"};renderSyncLine()});
 
@@ -2104,12 +2150,26 @@ function renderRelatorios(){
 fillSelectors();
 var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
 var ano=+$("repAno").value,mes=+$("repMes").value;
+if(!fid){
+$("repLista").innerHTML='<div class="small">Nenhum funcionário cadastrado.</div>';
+$("stDias").textContent="0";$("stHoras").textContent="0h00";
+$("stSaldo").textContent="0h00";$("stIncomp").textContent="0";
+$("repCaminho").textContent="";
+return;
+}
+$("repLista").innerHTML='<div class="small">Carregando...</div>';
+$("repCaminho").textContent=caminhoObj(fid,ano,mes);
+rpc("ponto_mes",{p_id:fid,p_ano:ano,p_mes:mes}).then(function(linhas){
+var mapa={};
+(linhas||[]).forEach(function(l){mapa[l.data]=l});
 var n=new Date(ano,mes,0).getDate();
 var diasM=0,minTot=0,incomp=0,saldo=0,rows="";
 var hs=holidays.map(function(h){return h.d});
 for(var d=1;d<=n;d++){
-var dt=new Date(ano,mes-1,d);var iso=ano+"-"+pad(mes)+"-"+pad(d);
-var m=diaMarks(fid,iso);var has=ORDEM.some(function(t){return m[t]});
+var dt=new Date(ano,mes-1,d);
+var iso=ano+"-"+pad(mes)+"-"+pad(d);
+var m=mapa[iso]||{};
+var has=ORDEM.some(function(t){return m[t]});
 var dd=pad(d)+"/"+pad(mes);
 var hol=hs.indexOf(dd)>=0;var wk=dt.getDay()===0||dt.getDay()===6;
 var cls="day";
@@ -2118,9 +2178,12 @@ if(has){diasM++;var t=calcTotal(m);minTot+=t;saldo+=t-jornadaPrevista();if(comp)
 if(wk)cls+=" weekend";if(hol)cls+=" holiday";
 rows+='<div class="'+cls+'"><span>'+dd+' '+DIAS_SEM[dt.getDay()]+'</span><span>'+ORDEM.map(function(t){return esc(m[t]?m[t].slice(0,5):"--:--")}).join(" · ")+'</span></div>';
 }
-$("stDias").textContent=diasM;$("stHoras").textContent=hm(minTot);$("stSaldo").textContent=signHm(saldo);$("stIncomp").textContent=incomp;
-$("repCaminho").textContent=caminhoObj(fid,ano,mes);
+$("stDias").textContent=diasM;$("stHoras").textContent=hm(minTot);
+$("stSaldo").textContent=signHm(saldo);$("stIncomp").textContent=incomp;
 $("repLista").innerHTML=rows;
+}).catch(function(err){
+$("repLista").innerHTML='<div class="small">'+esc(err.msg||"Falha ao carregar.")+'</div>';
+});
 }
 ["repFunc","repMes","repAno"].forEach(function(i){$(i).addEventListener("change",renderRelatorios)});
 function downloadBlob(name,txt){
@@ -2132,29 +2195,64 @@ $("btnCsvMes").addEventListener("click",function(){
 var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
 if(!fid){toast("Nenhum funcionário cadastrado.");return}
 var ano=+$("repAno").value,mes=+$("repMes").value;
-downloadBlob(nomeArquivo(fid,ano,mes),csvMes(fid,ano,mes));toast("CSV baixado.");
+toast("Gerando CSV...");
+gerarCsvDoServidor(fid,ano,mes).then(function(txt){
+downloadBlob(nomeArquivo(fid,ano,mes),txt);
+toast("CSV baixado.");
+}).catch(function(err){toast(err.msg||"Falha ao gerar.")});
 });
+
 $("btnCsvTodos").addEventListener("click",function(){
 var ano=+$("repAno").value,mes=+$("repMes").value;
-funcs.forEach(function(f,i){setTimeout(function(){downloadBlob(nomeArquivo(f.id,ano,mes),csvMes(f.id,ano,mes))},i*300)});
-toast("Baixando CSVs do mês.");
+if(!funcs.length){toast("Nenhum funcionário cadastrado.");return}
+toast("Gerando CSVs do mês...");
+var seq=Promise.resolve();
+funcs.forEach(function(f){
+seq=seq.then(function(){
+return gerarCsvDoServidor(f.id,ano,mes).then(function(txt){
+downloadBlob(nomeArquivo(f.id,ano,mes),txt);
 });
+});
+});
+seq.then(function(){toast("CSVs gerados.")}).catch(function(err){toast(err.msg||"Falha ao gerar.")});
+});
+
 $("btnConsolidado").addEventListener("click",function(){
 var ano=+$("repAno").value,mes=+$("repMes").value;
+if(!funcs.length){toast("Nenhum funcionário cadastrado.");return}
+toast("Gerando consolidado...");
 var lin=["Funcionario;Data;DiaSemana;Entrada;Intervalo;Retorno;Saida"];
+var seq=Promise.resolve();
 funcs.forEach(function(f){
+seq=seq.then(function(){
+return rpc("ponto_mes",{p_id:f.id,p_ano:ano,p_mes:mes}).then(function(linhas){
+var mapa={};
+(linhas||[]).forEach(function(l){mapa[l.data]=l});
 var n=new Date(ano,mes,0).getDate();
-for(var d=1;d<=n;d++){var iso=ano+"-"+pad(mes)+"-"+pad(d);var m=diaMarks(f.id,iso);
-lin.push([f.nome,pad(d)+"/"+pad(mes)+"/"+ano,DIAS_SEM[new Date(ano,mes-1,d).getDay()],m.entrada||"",m.saidaIntervalo||"",m.retornoIntervalo||"",m.saida||""].join(";"));}
+for(var d=1;d<=n;d++){
+var iso=ano+"-"+pad(mes)+"-"+pad(d);
+var dt=new Date(ano,mes-1,d);
+var m=mapa[iso]||{};
+lin.push([f.nome||f.id,pad(d)+"/"+pad(mes)+"/"+ano,DIAS_SEM[dt.getDay()],m.entrada||"",m.saidaIntervalo||"",m.retornoIntervalo||"",m.saida||""].join(";"));
+}
 });
-downloadBlob("FADA2W_Ponto_Consolidado_"+ano+"-"+pad(mes)+".csv","\uFEFF"+lin.join("\r\n"));toast("Consolidado baixado.");
 });
+});
+seq.then(function(){
+downloadBlob("FADA2W_Ponto_Consolidado_"+ano+"-"+pad(mes)+".csv","\uFEFF"+lin.join("\r\n"));
+toast("Consolidado baixado.");
+}).catch(function(err){toast(err.msg||"Falha ao gerar.")});
+});
+
 $("btnDownServidor").addEventListener("click",function(){
-if(!cfgOk()){toast("Supabase não configurado.");return}
+if(!cfgOk()){toast("Sem conexão com o servidor.");return}
 var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
 if(!fid){toast("Nenhum funcionário cadastrado.");return}
 var ano=+$("repAno").value,mes=+$("repMes").value;
-downloadObj(caminhoObj(fid,ano,mes)).then(function(t){downloadBlob(nomeArquivo(fid,ano,mes),t);toast("Arquivo do servidor baixado.")}).catch(function(err){toast(err.msg||"Falha.")});
+downloadObj(caminhoObj(fid,ano,mes)).then(function(t){
+downloadBlob(nomeArquivo(fid,ano,mes),t);
+toast("Arquivo do servidor baixado.");
+}).catch(function(err){toast(err.msg||"Falha.")});
 });
 
 // ================= CONFIGURACOES (cartoes) =================

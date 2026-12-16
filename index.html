@@ -1538,7 +1538,31 @@ if(ri!=null&&s!=null)t+=s-ri;
 if(e!=null&&s!=null&&si==null&&ri==null)t=s-e;
 return t;
 }
-function jornadaPrevista(){return jornada.modo==="horarios"?480:jornada.minutos}
+function jornadaDe(f){
+var modo=(f&&f.jornadaModo)||jornada.modo;
+if(modo==="total")return (f&&f.jornadaMinutos)||jornada.minutos||480;
+return 480;
+}
+function jornadaPrevista(){return jornadaDe(currentFunc)}
+function rotuloJornada(f){
+if(!f||!f.jornadaModo)return "padrão do sistema";
+return f.jornadaModo==="total"?(hm(jornadaDe(f))):"horários fixos";
+}
+function horariosDe(f){
+var d=(typeof horariosPadrao!=="undefined"&&horariosPadrao)||{};
+return {
+entrada:(f&&f.prevEntrada)||d.entrada||"",
+saidaIntervalo:(f&&f.prevSaidaIntervalo)||d.saidaIntervalo||"",
+retornoIntervalo:(f&&f.prevRetornoIntervalo)||d.retornoIntervalo||"",
+saida:(f&&f.prevSaida)||d.saida||""
+};
+}
+function difMin(prev,real){
+if(!prev||!real)return null;
+var a=prev.split(":"),b=real.split(":");
+if(a.length<2||b.length<2)return null;
+return (+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);
+}
 
 function renderRegistro(){
 if(!currentFunc){go("identificacao");return}

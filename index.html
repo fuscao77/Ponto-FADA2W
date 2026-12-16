@@ -1255,6 +1255,12 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 <div class="field"><label for="ffNome">Nome completo</label><input class="input" id="ffNome"></div>
 <div class="field"><label for="ffCargo">Cargo</label><input class="input" id="ffCargo"></div>
 <div class="field"><label for="ffAdm">Data de admissão</label><input class="input" id="ffAdm" type="date"></div>
+<div class="field"><label>Jornada</label><select class="input" id="ffJorModo"><option value="">Usar jornada padrão</option><option value="horarios">Horários fixos (8h)</option><option value="total">Total em minutos</option></select></div>
+<div class="field"><label>Minutos por dia</label><input class="input" id="ffJorMin" inputmode="numeric" placeholder="Ex.: 360"></div>
+<div class="field"><label>Previsto entrada</label><input class="input" id="ffPrevEnt" type="time"></div>
+<div class="field"><label>Previsto saída intervalo</label><input class="input" id="ffPrevSi" type="time"></div>
+<div class="field"><label>Previsto retorno intervalo</label><input class="input" id="ffPrevRi" type="time"></div>
+<div class="field"><label>Previsto saída</label><input class="input" id="ffPrevSa" type="time"></div>
 <div class="field"><label for="ffSenha">Senha numérica</label><input class="input" id="ffSenha" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos"></div>
 <div class="stat"><b>Prévia do ID</b><span id="ffPreviaId" style="font-size:12px;word-break:break-all"></span></div>
 <div class="stat"><b>Prévia do arquivo</b><span id="ffPreviaArq" style="font-size:12px;word-break:break-all"></span></div>
@@ -1545,8 +1551,8 @@ var txt;
 if(!prev[t])txt="sem previsão";
 else if(d==null)txt="pendente";
 else if(d===0)txt="no horário";
-else if(d>0)txt=d+" min de atraso";
-else txt=Math.abs(d)+" min de antecedência";
+else if(d>0)txt=hm(d)+" de atraso";
+else txt=hm(Math.abs(d))+" de antecedência";
 return '<div class="row small"><span>'+ROTULO[t]+'</span><span>prev. '+esc(prev[t]||"--:--")+' · real. '+esc(m[t]||"--:--")+' · '+esc(txt)+'</span></div>';
 }).join("");
 box.innerHTML='<div class="small" style="font-weight:600">Previsto x realizado</div>'+lin;
@@ -2086,6 +2092,12 @@ $("formFuncTitulo").textContent="Editar funcionário";
 $("ffNome").value=f&&f.nome?f.nome:"";
 $("ffCargo").value=f&&f.cargo?f.cargo:"";
 $("ffAdm").value=f&&f.adm?f.adm:"";
+$("ffJorModo").value=f&&f.jornadaModo?f.jornadaModo:"";
+$("ffJorMin").value=f&&f.jornadaModo==="total"&&f.jornadaMinutos?f.jornadaMinutos:"";
+$("ffPrevEnt").value=f&&f.prevEntrada?f.prevEntrada:"";
+$("ffPrevSi").value=f&&f.prevSaidaIntervalo?f.prevSaidaIntervalo:"";
+$("ffPrevRi").value=f&&f.prevRetornoIntervalo?f.prevRetornoIntervalo:"";
+$("ffPrevSa").value=f&&f.prevSaida?f.prevSaida:"";
 $("ffSenha").value="";
 $("ffAlert").textContent="";
 atualizaPreviaFunc();
@@ -2106,7 +2118,7 @@ $("dlgExcluirFunc").showModal();
 $("btnNovoFunc").addEventListener("click",function(){
 editFuncId=null;
 $("formFuncTitulo").textContent="Novo funcionário";
-["ffNome","ffCargo","ffAdm","ffSenha"].forEach(function(i){$(i).value=""});
+["ffNome","ffCargo","ffAdm","ffSenha","ffJorModo","ffJorMin","ffPrevEnt","ffPrevSi","ffPrevRi","ffPrevSa"].forEach(function(i){$(i).value=""});
 $("ffAlert").textContent="";
 atualizaPreviaFunc();
 $("formFunc").classList.remove("hidden");
@@ -2125,6 +2137,8 @@ $("ffSenha").addEventListener("input",function(){this.value=digits(this.value).s
 
 $("btnFfSalvar").addEventListener("click",function(){
 var nome=$("ffNome").value.trim(),cargo=$("ffCargo").value.trim(),adm=$("ffAdm").value||null,senha=$("ffSenha").value;
+var jmodo=$("ffJorModo").value,jmin=$("ffJorMin").value?+$("ffJorMin").value:null;
+var pent=$("ffPrevEnt").value,psi=$("ffPrevSi").value,pri=$("ffPrevRi").value,psa=$("ffPrevSa").value;
 if(!nome){$("ffAlert").textContent="Informe o nome.";return}
 var id=editFuncId||normId(nome);
 if(!id){$("ffAlert").textContent="Nome inválido.";return}
@@ -2137,6 +2151,16 @@ if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível salvar."};
 if(!senha)return true;
 return rpc("func_senha",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id,p_senha_nova:senha}).then(function(k){
 if(!k||k.ok!==true)throw {msg:(k&&k.mensagem)||"Funcionário salvo, mas a senha não foi definida."};
+return true;
+});
+}).then(function(){
+return rpc("admin_func_jornada",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id,p_modo:jmodo||null,p_minutos:jmin}).then(function(k){
+if(!k||k.ok!==true)throw {msg:(k&&k.mensagem)||"Funcionário salvo, mas a jornada não foi aplicada."};
+return true;
+});
+}).then(function(){
+return rpc("admin_func_horarios",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id,p_entrada:pent||null,p_saida_intervalo:psi||null,p_retorno_intervalo:pri||null,p_saida:psa||null}).then(function(k){
+if(!k||k.ok!==true)throw {msg:(k&&k.mensagem)||"Funcionário salvo, mas os horários não foram aplicados."};
 return true;
 });
 }).then(function(){

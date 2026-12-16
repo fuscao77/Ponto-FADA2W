@@ -1959,65 +1959,138 @@ pedirSenhaAdmin(function(s){return rpcResult("admin_excluir",{p_cpf_ator:adminSe
 });
 
 // ================= FUNCIONARIOS (admin) =================
-function renderFuncs(){
-$("listaFuncs").innerHTML=funcs.map(function(f){
-return '<div class="item"><b>'+esc(f.nome)+'</b><div class="mono">'+esc(f.id)+'</div><div class="small">'+esc(f.cargo)+' • Admissão '+esc(fmtData(f.adm))+'</div>'+
-'<div class="grid2"><button class="btn btn-small" data-fa="editar" data-id="'+esc(f.id)+'">Editar</button><button class="btn btn-small" data-fa="senha" data-id="'+esc(f.id)+'">Redefinir senha</button><button class="btn btn-small" data-fa="excluir" data-id="'+esc(f.id)+'">Excluir</button></div></div>';
-}).join("");
+var editFuncId=null,resetFuncId=null,exFuncId=null,funcCache=[];
+
+function carregarFuncsAdmin(){
+return rpc("admin_func_listar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível listar."};
+funcCache=j.lista||[];
+return funcCache;
+});
 }
-var editFuncId=null,resetFuncId=null,exFuncId=null;
+
+function renderFuncs(){
+if(!adminAtivo()){go("login-admin");return}
+$("listaFuncs").innerHTML='<div class="card small">Carregando...</div>';
+carregarFuncsAdmin().then(function(lista){
+if(!lista.length){$("listaFuncs").innerHTML='<div class="card small">Nenhum funcionário cadastrado.</div>';return}
+$("listaFuncs").innerHTML=lista.map(function(f){
+var ativo=f.ativo!==false;
+var extra=f.tem_senha===false?" • sem senha":"";
+return '<div class="item"><b>'+esc(f.nome||f.id)+'</b><div class="mono">'+esc(f.id)+'</div>'+
+'<div class="small">'+esc(f.cargo||"—")+' • Admissão '+esc(f.adm?fmtData(f.adm):"—")+' • '+(ativo?"Ativo":"Inativo")+extra+'</div>'+
+'<div class="grid2"><button class="btn btn-small" data-fa="editar" data-id="'+esc(f.id)+'">Editar</button>'+
+'<button class="btn btn-small" data-fa="senha" data-id="'+esc(f.id)+'">Redefinir senha</button>'+
+'<button class="btn btn-small" data-fa="excluir" data-id="'+esc(f.id)+'">Excluir</button></div></div>';
+}).join("");
+}).catch(function(err){
+$("listaFuncs").innerHTML='<div class="card small">'+esc(err.msg||"Falha ao carregar.")+'</div>';
+});
+}
+
 $("listaFuncs").addEventListener("click",function(e){
 var b=e.target.closest("[data-fa]");if(!b)return;
 var id=b.getAttribute("data-id"),act=b.getAttribute("data-fa");
-var f=funcs.find(function(x){return x.id===id});
-if(act==="editar"){editFuncId=id;$("formFuncTitulo").textContent="Editar funcionário";$("ffNome").value=f.nome;$("ffCargo").value=f.cargo;$("ffAdm").value=f.adm;$("ffSenha").value="";$("ffAlert").textContent="";atualizaPreviaFunc();$("formFunc").classList.remove("hidden")}
-if(act==="senha"){resetFuncId=id;$("rfNova").value="";$("rfNova2").value="";$("rfAlert").textContent="";$("dlgResetFunc").showModal()}
-if(act==="excluir"){exFuncId=id;$("exFuncTitulo").textContent="Excluir "+f.nome;$("dlgExcluirFunc").showModal()}
+var f=(funcCache||[]).find(function(x){return x.id===id});
+if(act==="editar"){
+editFuncId=id;
+$("formFuncTitulo").textContent="Editar funcionário";
+$("ffNome").value=f&&f.nome?f.nome:"";
+$("ffCargo").value=f&&f.cargo?f.cargo:"";
+$("ffAdm").value=f&&f.adm?f.adm:"";
+$("ffSenha").value="";
+$("ffAlert").textContent="";
+atualizaPreviaFunc();
+$("formFunc").classList.remove("hidden");
+}
+if(act==="senha"){
+resetFuncId=id;
+$("rfNova").value="";$("rfNova2").value="";$("rfAlert").textContent="";
+$("dlgResetFunc").showModal();
+}
+if(act==="excluir"){
+exFuncId=id;
+$("exFuncTitulo").textContent="Excluir "+(f&&f.nome?f.nome:id);
+$("dlgExcluirFunc").showModal();
+}
 });
-$("btnNovoFunc").addEventListener("click",function(){editFuncId=null;$("formFuncTitulo").textContent="Novo funcionário";["ffNome","ffCargo","ffAdm","ffSenha"].forEach(function(i){$(i).value=""});$("ffAlert").textContent="";atualizaPreviaFunc();$("formFunc").classList.remove("hidden")});
+
+$("btnNovoFunc").addEventListener("click",function(){
+editFuncId=null;
+$("formFuncTitulo").textContent="Novo funcionário";
+["ffNome","ffCargo","ffAdm","ffSenha"].forEach(function(i){$(i).value=""});
+$("ffAlert").textContent="";
+atualizaPreviaFunc();
+$("formFunc").classList.remove("hidden");
+});
+
 $("btnFfCancelar").addEventListener("click",function(){$("formFunc").classList.add("hidden")});
-function atualizaPreviaFunc(){var id=normId($("ffNome").value);$("ffPreviaId").textContent=id||"-";$("ffPreviaArq").textContent=id?"FADA2W_Ponto_"+id+"_AAAA-MM.csv":"-"}
+
+function atualizaPreviaFunc(){
+var id=normId($("ffNome").value);
+$("ffPreviaId").textContent=editFuncId||id||"-";
+$("ffPreviaArq").textContent=(editFuncId||id)?("FADA2W_Ponto_"+(editFuncId||id)+"_AAAA-MM.csv"):"-";
+}
+
 $("ffNome").addEventListener("input",atualizaPreviaFunc);
 $("ffSenha").addEventListener("input",function(){this.value=digits(this.value).slice(0,6)});
+
 $("btnFfSalvar").addEventListener("click",function(){
-var nome=$("ffNome").value.trim(),cargo=$("ffCargo").value.trim(),adm=$("ffAdm").value,senha=$("ffSenha").value;
+var nome=$("ffNome").value.trim(),cargo=$("ffCargo").value.trim(),adm=$("ffAdm").value||null,senha=$("ffSenha").value;
 if(!nome){$("ffAlert").textContent="Informe o nome.";return}
-var id=normId(nome);
+var id=editFuncId||normId(nome);
 if(!id){$("ffAlert").textContent="Nome inválido.";return}
-if(!editFuncId&&funcs.some(function(x){return x.id===id})){$("ffAlert").textContent="Já existe funcionário com este ID.";return}
-var precisaSenha=!editFuncId||!!senha;
-if(precisaSenha&&!/^\d{4,6}$/.test(senha)){$("ffAlert").textContent="Senha com 4 a 6 dígitos.";return}
-function salvarLocal(){
-if(editFuncId){var f=funcs.find(function(x){return x.id===editFuncId});f.nome=nome;f.cargo=cargo;f.adm=adm}
-else funcs.push({id:id,nome:nome,cargo:cargo,adm:adm});
-persistAll();logAudit("Cadastro de funcionário",nome);
-$("ffAlert").textContent="";$("formFunc").classList.add("hidden");renderFuncs();toast("Funcionário salvo.");
-}
-if(!precisaSenha){salvarLocal();return}
-if(!cfgOk()){$("ffAlert").textContent="Supabase não configurado neste aparelho.";return}
+if(senha&&!/^\d{4,6}$/.test(senha)){$("ffAlert").textContent="Senha com 4 a 6 dígitos.";return}
+if(!editFuncId&&!senha){$("ffAlert").textContent="Defina a senha do novo funcionário.";return}
+if(!cfgOk()){$("ffAlert").textContent="Sem conexão com o servidor.";return}
 $("ffAlert").textContent="Salvando...";
-rpc("func_senha",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id,p_senha_nova:senha}).then(function(j){
+rpc("admin_func_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id,p_nome:nome,p_cargo:cargo,p_adm:adm,p_ativo:true}).then(function(j){
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível salvar."};
-salvarLocal();
-}).catch(function(err){$("ffAlert").textContent=err.msg||"Falha ao salvar.";});
+if(!senha)return true;
+return rpc("func_senha",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id,p_senha_nova:senha}).then(function(k){
+if(!k||k.ok!==true)throw {msg:(k&&k.mensagem)||"Funcionário salvo, mas a senha não foi definida."};
+return true;
 });
+}).then(function(){
+return carregarBase();
+}).then(function(){
+logAudit("Cadastro de funcionário",nome);
+$("ffAlert").textContent="";
+$("formFunc").classList.add("hidden");
+renderFuncs();
+renderIdentificacao();
+toast("Funcionário salvo.");
+}).catch(function(err){$("ffAlert").textContent=err.msg||"Falha ao salvar."});
+});
+
 $("rfOk").addEventListener("click",function(){
 var a=$("rfNova").value,b=$("rfNova2").value;
 if(!/^\d{4,6}$/.test(a)){$("rfAlert").textContent="Senha com 4 a 6 dígitos.";return}
 if(a!==b){$("rfAlert").textContent="As senhas não coincidem.";return}
-if(!cfgOk()){$("rfAlert").textContent="Supabase não configurado neste aparelho.";return}
+if(!cfgOk()){$("rfAlert").textContent="Sem conexão com o servidor.";return}
 $("rfAlert").textContent="Salvando...";
 rpc("func_senha",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:resetFuncId,p_senha_nova:a}).then(function(j){
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível redefinir."};
-var f=funcs.find(function(x){return x.id===resetFuncId});
-logAudit("Senha de funcionário redefinida",f.nome);
-$("rfAlert").textContent="";$("dlgResetFunc").close();toast("Senha redefinida.");
-}).catch(function(err){$("rfAlert").textContent=err.msg||"Falha ao redefinir.";});
+logAudit("Senha de funcionário redefinida",resetFuncId);
+$("rfAlert").textContent="";
+$("dlgResetFunc").close();
+renderFuncs();
+toast("Senha redefinida.");
+}).catch(function(err){$("rfAlert").textContent=err.msg||"Falha ao redefinir."});
 });
+
 $("exFuncOk").addEventListener("click",function(){
-var f=funcs.find(function(x){return x.id===exFuncId});
-funcs=funcs.filter(function(x){return x.id!==exFuncId});persistAll();logAudit("Funcionário excluído",f.nome);
-$("dlgExcluirFunc").close();renderFuncs();toast("Funcionário excluído.");
+var id=exFuncId;
+$("dlgExcluirFunc").close();
+rpc("admin_func_excluir",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível excluir."};
+return carregarBase().then(function(){
+logAudit("Funcionário excluído",id);
+renderFuncs();
+renderIdentificacao();
+toast("Funcionário excluído.");
+});
+}).catch(function(err){toast(err.msg||"Falha ao excluir.")});
 });
 
 // ================= RELATORIOS =================

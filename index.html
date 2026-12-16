@@ -1055,7 +1055,8 @@ body{min-height:100vh;overflow-x:hidden}
 .btn-small{min-height:36px;width:auto;font-size:13px;padding:6px 10px;background:#fff;border-color:#cbd5e1;color:#1e3a5f;border-radius:8px}
 .btn-danger{background:#dc2626;color:#fff}
 .btn-stack{display:flex;flex-direction:column;gap:12px}
-
+.btn.btn-ghost:hover,.btn.btn-link:hover,.btn.btn-secondary:hover,.btn.btn-small:hover{background:#e2e8f0;color:#1e3a5f;border-color:#cbd5e1}
+.btn.btn-danger:hover{background:#b91c1c;color:#fff}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;font-weight:600;color:#1e293b}
 .input{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1e293b}
@@ -1114,7 +1115,7 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 <button class="btn btn-primary" data-go="identificacao">Registrar Ponto</button>
 <button class="btn btn-secondary" data-go="login-admin">Login</button>
 <button class="btn btn-link hidden" id="btnConfigurar" data-go="configuracao-inicial">Configurar</button>
-<div class="foot">Dados salvos neste aparelho e enviados ao armazenamento configurado.</div>
+<div class="foot">Dados gravados no servidor.</div>
 </section>
 
 <!-- IDENTIFICACAO -->
@@ -1361,9 +1362,6 @@ function maskCpf(v){var d=digits(v).slice(0,11);return d.replace(/^(\d{3})(\d)/,
 function cpfValido(c){c=digits(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;var s=0,i;for(i=0;i<9;i++)s+=+c[i]*(10-i);var d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+c[9])return false;s=0;for(i=0;i<10;i++)s+=+c[i]*(11-i);var d2=(s*10)%11;if(d2===10)d2=0;return d2===+c[10]}
 function cpfMascarado(c){c=digits(c);return "***.***."+c.slice(6,9)+"-"+c.slice(9,11)}
 function fmtData(iso){if(!iso)return "";var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
-function sha(str){var h=0;for(var i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}return "h"+(h>>>0).toString(16)}
-function loadJSON(key,fb){try{var r=localStorage.getItem(key);if(r==null)return fb;return JSON.parse(r)}catch(e){return fb}}
-function saveJSON(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}}
 
 // ================= CONFIG FIXA =================
 var SB_URL="https://cyrxsjzwyummxoerhphq.supabase.co";
@@ -1375,12 +1373,9 @@ var cfg={url:SB_URL,key:SB_KEY,bucket:SB_BUCKET,email:"",senha:""};
 var funcs=[];
 var marks={};
 var fila=[];
-var hashes={};
 var audit=[];
 var holidays=[];
 var jornada={modo:"horarios",minutos:480};
-var sessFunc=null;
-var authDev=null;
 var currentFunc=null;
 var adminSession={id:null,nome:null,cpf:null,lastActivity:0};
 var adminPasswordMem=null;
@@ -1388,8 +1383,6 @@ var adminCache=null;
 var pinFails=0;
 var adFails=0,adLockUntil=0;
 var syncState={status:"nao",msg:"Nao verificado"};
-
-function persistAll(){}
 
 function logAudit(acao,detalhe){
 var resp=adminSession.nome?adminSession.nome:(currentFunc?currentFunc.nome:"Sistema");
@@ -1596,17 +1589,6 @@ toast("Ponto registrado.");
 
 // ================= CSV =================
 var DIAS_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
-function csvMes(fid,ano,mes){
-var lin=[];var n=new Date(ano,mes,0).getDate();
-for(var d=1;d<=n;d++){
-var dt=new Date(ano,mes-1,d);var iso=ano+"-"+pad(mes)+"-"+pad(d);
-var m=diaMarks(fid,iso);
-var ds=pad(d)+"/"+pad(mes)+"/"+ano;
-lin.push([ds,DIAS_SEM[dt.getDay()],m.entrada||"",m.saidaIntervalo||"",m.retornoIntervalo||"",m.saida||""].join(";"));
-}
-var txt="\uFEFF"+lin.join("\r\n")+"\r\n";
-return txt;
-}
 function nomeArquivo(fid,ano,mes){return "FADA2W_Ponto_"+fid+"_"+ano+"-"+pad(mes)+".csv"}
 function caminhoObj(fid,ano,mes){return "Ponto_FADA2W/"+ano+"/"+pad(mes)+"/"+nomeArquivo(fid,ano,mes)}
 function enfileirarMes(fid,ym){
@@ -2324,8 +2306,6 @@ return '<tr><td>'+esc(a.data)+'</td><td>'+esc(a.resp)+'</td><td>'+esc(a.acao)+'<
 b.innerHTML=linhas||'<tr><td class="small">Nenhum registro.</td></tr>';
 }
 
-function currentConfigMode(){return $("configuracao-inicial").classList.contains("on")?"instal":"admin"}
-
 document.addEventListener("click",function(e){
 var hr=e.target.closest("[data-hrem]");
 if(!hr)return;
@@ -2409,7 +2389,7 @@ refreshSupabaseUI();
 })();
 </script>
 <script>
-// Nota: o relógio e a fila usam apenas dados locais; a tela inicial aparece sem login.
+// Nota: a tela inicial aparece sem login; os dados vêm do Supabase.
 </script>
 </body>
 </html>

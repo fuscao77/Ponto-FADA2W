@@ -1199,6 +1199,11 @@ background: linear-gradient(135deg, #e8eef7 0%, #ffffff 70%);
 body { background: #fff; }
 .ponto-card { box-shadow: none; border: 1px solid #ccc; }
 }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.wrap { flex-wrap: wrap; }
+.uppercase { text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -1222,7 +1227,7 @@ Sem conexão. Os registros estão salvos no aparelho e serão enviados quando a 
 </div>
 <div class="row items-center gap-3">
 <div class="text-sm" id="syncIndicator" role="status" aria-live="polite">
-<span class="status-dot dot-ok"></span><span id="syncIndicatorText">Conectado</span>
+<span class="status-dot dot-pending"></span><span id="syncIndicatorText">Não verificado</span>
 </div>
 <div class="text-sm muted" id="whoami">Nenhum funcionário logado</div>
 <button class="btn" data-variant="outline" data-size="sm" id="btnLogout" hidden>Sair</button>
@@ -1775,64 +1780,67 @@ A verificação facial é local e demonstrativa. Não há prova de vivacidade e 
 (function () {
 "use strict";
 
-// ---------- constants ----------
+// ---------- constantes ----------
 var COMPANY = "FADA2W";
 var VER = "v1";
 var K = {
-employees: "fada2w_v1_employees",
-punches: "fada2w_v1_punches",
-queue: "fada2w_v1_queue",
-audit: "fada2w_v1_audit",
-config: "fada2w_v1_config",
-holidays: "fada2w_v1_holidays",
-session: "fada2w_v1_session"
+  employees: "fada2w_v1_employees",
+  punches: "fada2w_v1_punches",
+  queue: "fada2w_v1_queue",
+  audit: "fada2w_v1_audit",
+  config: "fada2w_v1_config",
+  holidays: "fada2w_v1_holidays",
+  session: "fada2w_v1_session",
+  sent: "fada2w_v1_sent"
 };
 var DAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 var TYPES = ["entrada", "saidaIntervalo", "retornoIntervalo", "saida"];
 var TYPE_LABEL = {
-entrada: "Entrada",
-saidaIntervalo: "Saída intervalo",
-retornoIntervalo: "Retorno intervalo",
-saida: "Saída"
+  entrada: "Entrada",
+  saidaIntervalo: "Saída intervalo",
+  retornoIntervalo: "Retorno intervalo",
+  saida: "Saída"
 };
 var BACKOFF = [5, 15, 30, 60];
 var MAX_TRIES_LOCK = 5;
 var MAX_BIO_TRIES = 3;
 
-// ---------- safe storage ----------
+// ---------- armazenamento seguro ----------
 function readJSON(key, fallback) {
-try {
-var raw = localStorage.getItem(key);
-if (raw === null) return fallback;
-var v = JSON.parse(raw);
-if (v === null || typeof v !== "object") return fallback;
-return v;
-} catch (e) {
-return fallback;
-}
+  try {
+    var raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    var v = JSON.parse(raw);
+    if (v === null || typeof v !== "object") return fallback;
+    return v;
+  } catch (e) {
+    return fallback;
+  }
 }
 function writeJSON(key, value) {
-try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
 }
 
-// ---------- state ----------
+// ---------- estado ----------
 var state = {
-employees: readJSON(K.employees, null),
-punches: readJSON(K.punches, null),
-queue: readJSON(K.queue, null),
-audit: readJSON(K.audit, null),
-config: readJSON(K.config, null),
-holidays: readJSON(K.holidays, null),
-session: readJSON(K.session, null)
+  employees: readJSON(K.employees, null),
+  punches: readJSON(K.punches, null),
+  queue: readJSON(K.queue, null),
+  audit: readJSON(K.audit, null),
+  config: readJSON(K.config, null),
+  holidays: readJSON(K.holidays, null),
+  session: readJSON(K.session, null)
 };
+
 if (!Array.isArray(state.employees)) state.employees = [
-{ id: "MARCO_ANTONIO_SILVA_MATA", name: "Marco Antonio Silva Mata", pwd: "1234", cargo: "", admissao: "", bio: null },
-{ id: "STEFANY_VITORIA_SANTOS_DIAS", name: "Stefany Vitoria Santos Dias", pwd: "1234", cargo: "", admissao: "", bio: null }
+  { id: "MARCO_ANTONIO_SILVA_MATA", name: "Marco Antonio Silva Mata", pwd: "1234", cargo: "", admissao: "", bio: null },
+  { id: "STEFANY_VITORIA_SANTOS_DIAS", name: "Stefany Vitoria Santos Dias", pwd: "1234", cargo: "", admissao: "", bio: null }
 ];
 if (!state.punches || typeof state.punches !== "object") state.punches = {};
 if (!Array.isArray(state.queue)) state.queue = [];
 if (!Array.isArray(state.audit)) state.audit = [];
 if (!state.config || typeof state.config !== "object") state.config = {};
+
 var cfg = state.config;
 if (typeof cfg.endpoint !== "string") cfg.endpoint = "/api/ponto";
 if (typeof cfg.token !== "string") cfg.token = "";
@@ -1856,1283 +1864,1478 @@ var adminView = {};
 var syncing = false;
 var syncTimer = null;
 var online = navigator.onLine;
-var connState = "unknown";
+var connState = "unverified";
 
-// ---------- utils ----------
+// ---------- utilitários ----------
 function esc(s) {
-return String(s === null || s === undefined ? "" : s);
+  var str = s === null || s === undefined ? "" : String(s);
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
 function fmtMinutesHM(min) {
-var neg = min < 0;
-var a = Math.abs(Math.round(min));
-var h = Math.floor(a / 60), m = a % 60;
-return (neg ? "-" : "") + h + "h" + pad2(m);
+  var neg = min < 0;
+  var a = Math.abs(Math.round(min));
+  var h = Math.floor(a / 60), m = a % 60;
+  return (neg ? "-" : "") + h + "h" + pad2(m);
 }
 function fmtSigned(min) {
-var a = Math.round(min);
-var sign = a > 0 ? "+" : a < 0 ? "-" : "";
-var b = Math.abs(a);
-return sign + Math.floor(b / 60) + "h" + pad2(b % 60);
+  var a = Math.round(min);
+  var sign = a > 0 ? "+" : a < 0 ? "-" : "";
+  var b = Math.abs(a);
+  return sign + Math.floor(b / 60) + "h" + pad2(b % 60);
 }
 function hmToMin(hm) {
-if (!hm || !/^\d{2}:\d{2}$/.test(hm)) return null;
-var p = hm.split(":");
-return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+  if (!hm || !/^\d{2}:\d{2}$/.test(hm)) return null;
+  var p = hm.split(":");
+  return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
 }
 function minToHM(m) {
-if (m === null || m === undefined) return "";
-return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
+  if (m === null || m === undefined) return "";
+  return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
 }
 function nowHM(d) {
-d = d || new Date();
-return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  d = d || new Date();
+  return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
 }
 function todayISO(d) {
-d = d || new Date();
-return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  d = d || new Date();
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
 }
 function dateLong(d) {
-var meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-var dias = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
-return dias[d.getDay()] + ", " + d.getDate() + " de " + meses[d.getMonth()] + " de " + d.getFullYear();
+  var meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  var dias = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  return dias[d.getDay()] + ", " + d.getDate() + " de " + meses[d.getMonth()] + " de " + d.getFullYear();
 }
 function nowStamp() {
-var d = new Date();
-return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+  var d = new Date();
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " +
+    pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
 }
 function persistAll() {
-writeJSON(K.employees, state.employees);
-writeJSON(K.punches, state.punches);
-writeJSON(K.queue, state.queue);
-writeJSON(K.audit, state.audit);
-writeJSON(K.config, state.config);
-writeJSON(K.holidays, state.holidays);
-writeJSON(K.session, { employeeId: session.employeeId });
+  writeJSON(K.employees, state.employees);
+  writeJSON(K.punches, state.punches);
+  writeJSON(K.queue, state.queue);
+  writeJSON(K.audit, state.audit);
+  writeJSON(K.config, state.config);
+  writeJSON(K.holidays, state.holidays);
+  writeJSON(K.session, { employeeId: session.employeeId });
 }
 function persist(key) {
-writeJSON(K[key], state[key]);
+  writeJSON(K[key], state[key]);
 }
 function audit(who, action, detail) {
-state.audit.unshift({ at: nowStamp(), who: esc(who), action: action, detail: esc(detail) });
-if (state.audit.length > 1000) state.audit.length = 1000;
-persist("audit");
+  state.audit.unshift({
+    at: nowStamp(),
+    who: String(who === null || who === undefined ? "" : who),
+    action: action,
+    detail: String(detail === null || detail === undefined ? "" : detail)
+  });
+  if (state.audit.length > 1000) state.audit.length = 1000;
+  persist("audit");
 }
 function toast(msg, type) {
-if (window.skipUI && window.skipUI.toast) window.skipUI.toast(msg, type ? { type: type } : undefined);
+  if (window.skipUI && window.skipUI.toast) window.skipUI.toast(msg, type ? { type: type } : undefined);
 }
 function $(id) { return document.getElementById(id); }
 function findEmp(id) {
-for (var i = 0; i < state.employees.length; i++) if (state.employees[i].id === id) return state.employees[i];
-return null;
+  for (var i = 0; i < state.employees.length; i++) if (state.employees[i].id === id) return state.employees[i];
+  return null;
 }
 
-// ---------- ID normalization ----------
+// ---------- normalização de ID ----------
 function normalizeId(name) {
-var s = String(name || "");
-s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-s = s.replace(/ç/gi, "c").replace(/Ç/g, "C");
-s = s.toUpperCase();
-s = s.replace(/[^A-Z0-9]/g, "_");
-s = s.replace(/_+/g, "_");
-s = s.replace(/^_+|_+$/g, "");
-return s;
+  var s = String(name || "");
+  s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  s = s.replace(/ç/gi, "c").replace(/Ç/g, "C");
+  s = s.toUpperCase();
+  s = s.replace(/[^A-Z0-9]/g, "_");
+  s = s.replace(/_+/g, "_");
+  s = s.replace(/^_+|_+$/g, "");
+  return s;
 }
 function fileName(empId, year, month) {
-return "FADA2W_Ponto_" + empId + "_" + year + "-" + pad2(month) + ".csv";
+  return "FADA2W_Ponto_" + empId + "_" + year + "-" + pad2(month) + ".csv";
 }
 function objectKey(empId, year, month) {
-return cfg.prefix.replace(/\/+$/, "") + "/" + year + "/" + pad2(month) + "/" + fileName(empId, year, month);
+  return cfg.prefix.replace(/\/+$/, "") + "/" + year + "/" + pad2(month) + "/" + fileName(empId, year, month);
 }
 
 // ---------- jornada ----------
 function jornadaPlanMin() {
-if (cfg.jornadaModo === "minutos") return cfg.jornadaMinutos;
-return (12 * 60 - 8 * 60) + (17 * 60 - 13 * 60);
+  if (cfg.jornadaModo === "minutos") return cfg.jornadaMinutos;
+  return (12 * 60 - 8 * 60) + (17 * 60 - 13 * 60);
 }
 function isHoliday(iso) {
-for (var i = 0; i < state.holidays.length; i++) if (state.holidays[i].date === iso) return state.holidays[i];
-return null;
+  for (var i = 0; i < state.holidays.length; i++) if (state.holidays[i].date === iso) return state.holidays[i];
+  return null;
 }
-
-// Computes worked minutes from the four marks (only completed pairs count).
 function workedMinutes(day) {
-if (!day) return 0;
-var ent = hmToMin(day.entrada), si = hmToMin(day.saidaIntervalo), ri = hmToMin(day.retornoIntervalo), sai = hmToMin(day.saida);
-var total = 0;
-if (ent !== null && si !== null && si >= ent) total += si - ent;
-if (ri !== null && sai !== null && sai >= ri) total += sai - ri;
-if (ent !== null && si === null && sai !== null && sai >= ent && ri === null) total += sai - ent;
-return total;
+  if (!day) return 0;
+  var ent = hmToMin(day.entrada), si = hmToMin(day.saidaIntervalo),
+      ri = hmToMin(day.retornoIntervalo), sai = hmToMin(day.saida);
+  var total = 0;
+  if (ent !== null && si !== null && si >= ent) total += si - ent;
+  if (ri !== null && sai !== null && sai >= ri) total += sai - ri;
+  if (ent !== null && si === null && sai !== null && sai >= ent && ri === null) total += sai - ent;
+  return total;
 }
 function dayIsComplete(day) {
-return !!(day && day.entrada && day.saidaIntervalo && day.retornoIntervalo && day.saida);
+  return !!(day && day.entrada && day.saidaIntervalo && day.retornoIntervalo && day.saida);
 }
 function dayHasAny(day) {
-return !!(day && (day.entrada || day.saidaIntervalo || day.retornoIntervalo || day.saida));
+  return !!(day && (day.entrada || day.saidaIntervalo || day.retornoIntervalo || day.saida));
 }
 function dayBalance(day) {
-if (!dayHasAny(day)) return 0;
-return workedMinutes(day) - jornadaPlanMin();
+  if (!dayHasAny(day)) return 0;
+  return workedMinutes(day) - jornadaPlanMin();
 }
-
 function getDay(empId, iso) {
-var m = state.punches[empId];
-if (!m) return null;
-return m[iso] || null;
+  var m = state.punches[empId];
+  if (!m) return null;
+  return m[iso] || null;
 }
 function setMark(empId, iso, type, hm) {
-if (!state.punches[empId]) state.punches[empId] = {};
-if (!state.punches[empId][iso]) state.punches[empId][iso] = { entrada: "", saidaIntervalo: "", retornoIntervalo: "", saida: "" };
-state.punches[empId][iso][type] = hm;
-persist("punches");
+  if (!state.punches[empId]) state.punches[empId] = {};
+  if (!state.punches[empId][iso]) {
+    state.punches[empId][iso] = { entrada: "", saidaIntervalo: "", retornoIntervalo: "", saida: "" };
+  }
+  state.punches[empId][iso][type] = hm;
+  persist("punches");
 }
 
 // ---------- CSV ----------
 function monthDays(year, month) {
-var n = new Date(year, month, 0).getDate();
-var out = [];
-for (var d = 1; d <= n; d++) out.push({ day: d, iso: year + "-" + pad2(month) + "-" + pad2(d), date: new Date(year, month - 1, d) });
-return out;
+  var n = new Date(year, month, 0).getDate();
+  var out = [];
+  for (var d = 1; d <= n; d++) {
+    out.push({ day: d, iso: year + "-" + pad2(month) + "-" + pad2(d), date: new Date(year, month - 1, d) });
+  }
+  return out;
 }
 function buildCsvRows(empId, year, month) {
-var rows = [];
-monthDays(year, month).forEach(function (md) {
-var dt = md.date;
-var iso = md.iso;
-var day = getDay(empId, iso) || {};
-var dd = pad2(md.day) + "/" + pad2(month) + "/" + year;
-var dw = DAYS[dt.getDay()];
-var ent = day.entrada || "", inte = day.saidaIntervalo || "", ret = day.retornoIntervalo || "", sai = day.saida || "";
-rows.push([dd, dw, ent, inte, ret, sai].join(";"));
-});
-return rows;
+  var rows = [];
+  monthDays(year, month).forEach(function (md) {
+    var dt = md.date;
+    var iso = md.iso;
+    var day = getDay(empId, iso) || {};
+    var dd = pad2(md.day) + "/" + pad2(month) + "/" + year;
+    var dw = DAYS[dt.getDay()];
+    var ent = day.entrada || "", inte = day.saidaIntervalo || "",
+        ret = day.retornoIntervalo || "", sai = day.saida || "";
+    rows.push([dd, dw, ent, inte, ret, sai].join(";"));
+  });
+  return rows;
 }
 function buildCsv(empId, year, month) {
-return "\uFEFF" + buildCsvRows(empId, year, month).join("\r\n") + "\r\n";
+  return "\uFEFF" + buildCsvRows(empId, year, month).join("\r\n") + "\r\n";
 }
 function csvBlob(text) {
-return new Blob([text], { type: "text/csv;charset=utf-8" });
+  return new Blob([text], { type: "text/csv;charset=utf-8" });
 }
 function downloadText(text, name) {
-var blob = csvBlob(text);
-var a = document.createElement("a");
-a.href = URL.createObjectURL(blob);
-a.download = name;
-document.body.appendChild(a);
-a.click();
-setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  var blob = csvBlob(text);
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
-// ---------- queue ----------
+// ---------- controle de conteúdo já enviado ----------
+function csvHash(text) {
+  var sum = 0;
+  for (var i = 0; i < text.length; i++) sum = (sum * 31 + text.charCodeAt(i)) % 2147483647;
+  return sum + ":" + text.length;
+}
+function sentHashes() {
+  var m = readJSON(K.sent, null);
+  return (m && typeof m === "object") ? m : {};
+}
+function rememberSent(key, hash) {
+  var m = sentHashes();
+  m[key] = hash;
+  writeJSON(K.sent, m);
+}
+
+// ---------- fila ----------
 function enqueue(empId, year, month) {
-var key = objectKey(empId, year, month);
-var csv = buildCsv(empId, year, month);
-var now = nowStamp();
-var existing = null;
-for (var i = 0; i < state.queue.length; i++) {
-var q = state.queue[i];
-if (q.key === key && q.status !== "concluido") { existing = q; break; }
-}
-if (existing) {
-existing.csv = csv;
-existing.status = "pendente";
-existing.errorMsg = "";
-existing.createdAt = existing.createdAt || now;
-} else {
-state.queue.push({
-key: key,
-employeeId: empId,
-employeeName: (findEmp(empId) || {}).name || empId,
-year: year,
-month: month,
-csv: csv,
-createdAt: now,
-lastAttempt: "",
-tries: 0,
-status: "pendente",
-errorMsg: "",
-nextAt: 0
-});
-}
-persist("queue");
-renderPendencias();
+  var key = objectKey(empId, year, month);
+  var csv = buildCsv(empId, year, month);
+  var now = nowStamp();
+  var hash = csvHash(csv);
+
+  if (sentHashes()[key] === hash) {
+    for (var r = state.queue.length - 1; r >= 0; r--) {
+      if (state.queue[r].key === key && state.queue[r].status !== "enviando") state.queue.splice(r, 1);
+    }
+    persist("queue");
+    renderPendencias();
+    return;
+  }
+
+  var existing = null;
+  for (var i = 0; i < state.queue.length; i++) {
+    var q = state.queue[i];
+    if (q.key === key && q.status !== "concluido" && q.status !== "enviando") { existing = q; break; }
+  }
+
+  if (existing) {
+    existing.csv = csv;
+    existing.hash = hash;
+    existing.status = "pendente";
+    existing.errorMsg = "";
+    existing.createdAt = existing.createdAt || now;
+    existing.nextAt = 0;
+  } else {
+    state.queue.push({
+      key: key,
+      employeeId: empId,
+      employeeName: (findEmp(empId) || {}).name || empId,
+      year: year,
+      month: month,
+      csv: csv,
+      hash: hash,
+      createdAt: now,
+      lastAttempt: "",
+      tries: 0,
+      status: "pendente",
+      errorMsg: "",
+      nextAt: 0
+    });
+  }
+  persist("queue");
+  renderPendencias();
 }
 function pendingCount() {
-var n = 0;
-state.queue.forEach(function (q) { if (q.status === "pendente" || q.status === "enviando" || q.status === "erro") n++; });
-return n;
+  var n = 0;
+  state.queue.forEach(function (q) {
+    if (q.status === "pendente" || q.status === "enviando" || q.status === "erro") n++;
+  });
+  return n;
 }
-
 function refreshCurrentMonthQueues() {
-var now = new Date();
-state.employees.forEach(function (e) {
-if (state.punches[e.id]) enqueue(e.id, now.getFullYear(), now.getMonth() + 1);
-});
+  var now = new Date();
+  state.employees.forEach(function (e) {
+    if (state.punches[e.id]) enqueue(e.id, now.getFullYear(), now.getMonth() + 1);
+  });
 }
 
-// ---------- network ----------
+// ---------- rede ----------
 function buildUrl(base) {
-if (/^https?:\/\//i.test(base)) return base;
-return base;
+  if (/^https?:\/\//i.test(base)) return base;
+  return base;
 }
 function sendItem(item) {
-var url = buildUrl(cfg.endpoint || "/api/ponto");
-var headers = { "Content-Type": "application/json", "X-Ponto-Token": cfg.token || "" };
-item.status = "enviando";
-item.lastAttempt = nowStamp();
-item.tries = (item.tries || 0) + 1;
-persist("queue");
-renderPendencias();
-return fetch(url, {
-method: "POST",
-headers: headers,
-body: JSON.stringify({ key: item.key, csv: item.csv })
-}).then(function (res) {
-if (res.status === 401) {
-throw { kind: "token", msg: "Token inválido (401). Verifique as configurações." };
-}
-if (!res.ok) {
-throw { kind: "http", msg: "Servidor respondeu " + res.status + " " + res.statusText };
-}
-return res.text();
-}).then(function () {
-item.status = "concluido";
-item.errorMsg = "";
-item.nextAt = 0;
-connState = "ok";
-audit("sistema", "Sincronização concluída", item.key);
-}, function (err) {
-if (err && err.kind === "token") {
-connState = "token";
-} else if (err && err.kind === "http") {
-connState = "http";
-} else {
-connState = "offline";
-}
-item.status = "erro";
-item.errorMsg = (err && err.msg) ? err.msg : "Sem conexão com o servidor.";
-var wait = BACKOFF[Math.min(item.tries - 1, BACKOFF.length - 1)];
-item.nextAt = Date.now() + wait * 1000;
-audit("sistema", "Sincronização falha", item.key + " - " + item.errorMsg);
-}).then(function () {
-// remove concluded items only after successful server response
-state.queue = state.queue.filter(function (q) { return q.status !== "concluido"; });
-persist("queue");
-persist("audit");
-renderPendencias();
-updateIndicator();
-});
-}
+  var url = buildUrl(cfg.endpoint || "/api/ponto");
+  var headers = { "Content-Type": "application/json", "X-Ponto-Token": cfg.token || "" };
+  item.status = "enviando";
+  item.lastAttempt = nowStamp();
+  item.tries = (item.tries || 0) + 1;
+  persist("queue");
+  renderPendencias();
 
+  return fetch(url, {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify({ key: item.key, csv: item.csv })
+  }).then(function (res) {
+    if (res.status === 401) {
+      throw { kind: "token", msg: "Token inválido (401). Verifique as configurações." };
+    }
+    if (!res.ok) {
+      throw { kind: "http", msg: "Servidor respondeu " + res.status + " " + res.statusText };
+    }
+    return res.text();
+  }).then(function () {
+    item.status = "concluido";
+    item.errorMsg = "";
+    item.nextAt = 0;
+    connState = "ok";
+    rememberSent(item.key, item.hash || csvHash(item.csv));
+    audit("sistema", "Sincronização concluída", item.key);
+  }, function (err) {
+    if (err && err.kind === "token") {
+      connState = "token";
+    } else if (err && err.kind === "http") {
+      connState = "http";
+    } else {
+      connState = "offline";
+    }
+    item.status = "erro";
+    item.errorMsg = (err && err.msg) ? err.msg : "Sem conexão com o servidor.";
+    var wait = BACKOFF[Math.min(item.tries - 1, BACKOFF.length - 1)];
+    item.nextAt = Date.now() + wait * 1000;
+    audit("sistema", "Sincronização falha", item.key + " - " + item.errorMsg);
+  }).then(function () {
+    state.queue = state.queue.filter(function (q) { return q.status !== "concluido"; });
+    persist("queue");
+    persist("audit");
+    renderPendencias();
+    updateIndicator();
+  });
+}
 function syncAll(force) {
-if (syncing) return Promise.resolve();
-if (!navigator.onLine) {
-connState = "offline";
-updateIndicator();
-return Promise.resolve();
+  if (syncing) return Promise.resolve();
+  if (!navigator.onLine) {
+    connState = "offline";
+    updateIndicator();
+    return Promise.resolve();
+  }
+  syncing = true;
+  var items = state.queue.filter(function (q) {
+    return q.status !== "concluido" && (force || !q.nextAt || q.nextAt <= Date.now());
+  });
+  var chain = Promise.resolve();
+  items.forEach(function (it) {
+    chain = chain.then(function () { return sendItem(it); });
+  });
+  return chain.then(function () {
+    syncing = false;
+    updateIndicator();
+    renderSync();
+  }, function () {
+    syncing = false;
+    updateIndicator();
+  });
 }
-syncing = true;
-var items = state.queue.filter(function (q) {
-return q.status !== "concluido" && (force || !q.nextAt || q.nextAt <= Date.now());
-});
-var chain = Promise.resolve();
-items.forEach(function (it) {
-chain = chain.then(function () { return sendItem(it); });
-});
-return chain.then(function () {
-syncing = false;
-updateIndicator();
-renderSync();
-}, function () {
-syncing = false;
-updateIndicator();
-});
-}
-
 function tickSync() {
-if (pendingCount() > 0) syncAll(false);
+  if (pendingCount() > 0) syncAll(false);
 }
-
 function startSyncTimer() {
-if (syncTimer) clearInterval(syncTimer);
-syncTimer = setInterval(tickSync, 30000);
+  if (syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(tickSync, 30000);
 }
 
 function testConnection() {
-var out = $("connResult");
-var url = cfg.endpoint || "/api/ponto";
-var t0 = Date.now();
-out.innerHTML = '<p class="text-sm muted">Testando conexão...</p>';
-return fetch(url, { method: "GET", headers: { "X-Ponto-Token": cfg.token || "" } }).then(function (res) {
-var ms = Date.now() - t0;
-return res.text().then(function (body) {
-var short = body.replace(/\s+/g, " ").slice(0, 160);
-if (res.status === 401 || res.status === 403) {
-connState = "token";
-out.innerHTML = resultBox("danger", "Token inválido", "Status " + res.status + " em " + ms + " ms. " + esc(short));
-} else if (res.status === 404) {
-connState = "http";
-out.innerHTML = resultBox("danger", "Endpoint não encontrado", "Status 404 em " + ms + " ms.");
-} else if (res.ok) {
-connState = "ok";
-out.innerHTML = resultBox("success", "Conectado", "Resposta " + res.status + " em " + ms + " ms. " + esc(short || "Sem corpo."));
-} else {
-connState = "http";
-out.innerHTML = resultBox("danger", "Erro do servidor", "Status " + res.status + " em " + ms + " ms.");
-}
-updateIndicator();
-});
-}).catch(function () {
-connState = "offline";
-out.innerHTML = resultBox("danger", "Sem conexão", "Não foi possível alcançar o endpoint.");
-updateIndicator();
-});
+  var out = $("connResult");
+  var url = cfg.endpoint || "/api/ponto";
+  var t0 = Date.now();
+  out.innerHTML = '<p class="text-sm muted">Testando conexão...</p>';
+
+  return fetch(url, {
+    method: "GET",
+    headers: { "X-Ponto-Token": cfg.token || "" },
+    cache: "no-store"
+  }).then(function (res) {
+    var ms = Date.now() - t0;
+    return res.text().then(function (body) {
+      var data = null;
+      try { data = JSON.parse(body); } catch (e) { data = null; }
+
+      if (res.status === 401 || res.status === 403) {
+        connState = "token";
+        out.innerHTML = resultBox("danger", "Token inválido",
+          "Status " + res.status + " em " + ms + " ms. " + (data && data.error ? data.error : ""));
+      } else if (res.status === 404) {
+        connState = "http";
+        out.innerHTML = resultBox("danger", "Endpoint não encontrado", "Status 404 em " + ms + " ms.");
+      } else if (!res.ok || !data || data.ok !== true) {
+        connState = "http";
+        out.innerHTML = resultBox("danger", "Endpoint não é a função esperada",
+          "A rota " + url + " respondeu " + res.status + " em " + ms +
+          " ms com conteúdo que não é JSON de confirmação. Verifique se a Pages Function /api/ponto foi publicada junto com o site.");
+      } else {
+        connState = "ok";
+        out.innerHTML = resultBox("success", "Conectado",
+          "Resposta " + res.status + " em " + ms + " ms. Base: " + (data.base || "-") +
+          ". R2: " + (data.r2 || "-") + ".");
+      }
+      updateIndicator();
+    });
+  }).catch(function () {
+    connState = "offline";
+    out.innerHTML = resultBox("danger", "Sem conexão", "Não foi possível alcançar o endpoint.");
+    updateIndicator();
+  });
 }
 function resultBox(kind, title, text) {
-var bg = kind === "success" ? "#f0fdf4" : "#fef2f2";
-var bd = kind === "success" ? "#86efac" : "#fca5a5";
-return '<div style="background:' + bg + ';border:1px solid ' + bd + ';border-radius:8px;padding:12px"><strong>' + esc(title) + '</strong><div class="text-xs muted mt-1">' + esc(text) + '</div></div>';
+  var bg = kind === "success" ? "#f0fdf4" : "#fef2f2";
+  var bd = kind === "success" ? "#86efac" : "#fca5a5";
+  return '<div style="background:' + bg + ';border:1px solid ' + bd +
+    ';border-radius:8px;padding:12px"><strong>' + esc(title) +
+    '</strong><div class="text-xs muted mt-1">' + esc(text || "") + '</div></div>';
 }
 
-// ---------- indicator ----------
+// ---------- indicador ----------
 function updateIndicator() {
-var dot = $("syncIndicator").querySelector(".status-dot");
-var txt = $("syncIndicatorText");
-var p = pendingCount();
-var label, cls;
-if (!navigator.onLine || connState === "offline") { label = "Sem conexão"; cls = "dot-off"; }
-else if (connState === "token") { label = "Token inválido"; cls = "dot-off"; }
-else if (p > 0) { label = p + " pendência" + (p > 1 ? "s" : ""); cls = "dot-warn"; }
-else { label = "Conectado"; cls = "dot-ok"; }
-dot.className = "status-dot " + cls;
-txt.textContent = label;
-$("offlineStrip").hidden = navigator.onLine;
-var pb = $("pendingBadgePonto");
-if (pb) pb.textContent = p + (p === 1 ? " pendência" : " pendências");
+  var dot = $("syncIndicator").querySelector(".status-dot");
+  var txt = $("syncIndicatorText");
+  var p = pendingCount();
+  var label, cls;
+
+  if (!navigator.onLine || connState === "offline") {
+    label = "Sem conexão"; cls = "dot-off";
+  } else if (connState === "token") {
+    label = "Token inválido"; cls = "dot-off";
+  } else if (connState === "http") {
+    label = "Endpoint com erro"; cls = "dot-off";
+  } else if (connState !== "ok") {
+    label = p > 0 ? p + (p === 1 ? " pendência" : " pendências") : "Não verificado";
+    cls = "dot-pending";
+  } else if (p > 0) {
+    label = p + (p === 1 ? " pendência" : " pendências"); cls = "dot-warn";
+  } else {
+    label = "Conectado"; cls = "dot-ok";
+  }
+
+  dot.className = "status-dot " + cls;
+  txt.textContent = label;
+  $("offlineStrip").hidden = navigator.onLine;
+  var pb = $("pendingBadgePonto");
+  if (pb) pb.textContent = p + (p === 1 ? " pendência" : " pendências");
 }
 
-// ---------- auth: password ----------
+// ---------- autenticação por senha ----------
 function populateSelects() {
-var opts = state.employees.map(function (e) {
-return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>';
-}).join("");
-["selFuncionario", "selFuncionarioBio", "relFunc", "adjFunc"].forEach(function (id) {
-var s = $(id);
-if (!s) return;
-var prev = s.value;
-if (id === "relFunc") {
-s.innerHTML = '<option value="__ALL__">Todos os funcionários</option>' + opts;
-} else {
-s.innerHTML = opts;
+  var opts = state.employees.map(function (e) {
+    return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>';
+  }).join("");
+  ["selFuncionario", "selFuncionarioBio", "relFunc", "adjFunc"].forEach(function (id) {
+    var s = $(id);
+    if (!s) return;
+    var prev = s.value;
+    if (id === "relFunc") {
+      s.innerHTML = '<option value="__ALL__">Todos os funcionários</option>' + opts;
+    } else {
+      s.innerHTML = opts;
+    }
+    if (prev) s.value = prev;
+  });
 }
-if (prev) s.value = prev;
-});
-}
-
 function loginPassword() {
-var id = $("selFuncionario").value;
-var pwd = $("inpSenha").value.trim();
-var emp = findEmp(id);
-if (!emp) { toast("Selecione um funcionário.", "error"); return; }
-if ((lockCount[id] || 0) >= MAX_TRIES_LOCK) {
-$("lockMsg").hidden = false;
-$("lockMsg").textContent = "Acesso bloqueado nesta sessão após 5 tentativas erradas.";
-return;
-}
-if (!/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos.", "error"); return; }
-if (pwd === emp.pwd) {
-lockCount[id] = 0;
-$("lockMsg").hidden = true;
-loginAs(id);
-$("inpSenha").value = "";
-audit(emp.name, "Login por senha aprovado", emp.id);
-toast("Bem-vindo, " + emp.name + ".", "success");
-} else {
-lockCount[id] = (lockCount[id] || 0) + 1;
-var left = MAX_TRIES_LOCK - lockCount[id];
-audit(emp.name, "Login por senha negado", "tentativa " + lockCount[id]);
-if (left <= 0) {
-$("lockMsg").hidden = false;
-$("lockMsg").textContent = "Acesso bloqueado nesta sessão após 5 tentativas erradas.";
-toast("Acesso bloqueado nesta sessão.", "error");
-} else {
-toast("Senha incorreta. Restam " + left + " tentativas.", "error");
-}
-}
-}
+  var id = $("selFuncionario").value;
+  var pwd = $("inpSenha").value.trim();
+  var emp = findEmp(id);
+  if (!emp) { toast("Selecione um funcionário.", "error"); return; }
+  if ((lockCount[id] || 0) >= MAX_TRIES_LOCK) {
+    $("lockMsg").hidden = false;
+    $("lockMsg").textContent = "Acesso bloqueado nesta sessão após 5 tentativas erradas.";
+    return;
+  }
+  if (!/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos.", "error"); return; }
 
+  if (pwd === emp.pwd) {
+    lockCount[id] = 0;
+    $("lockMsg").hidden = true;
+    loginAs(id);
+    $("inpSenha").value = "";
+    audit(emp.name, "Login por senha aprovado", emp.id);
+    toast("Bem-vindo, " + emp.name + ".", "success");
+  } else {
+    lockCount[id] = (lockCount[id] || 0) + 1;
+    var left = MAX_TRIES_LOCK - lockCount[id];
+    audit(emp.name, "Login por senha negado", "tentativa " + lockCount[id]);
+    if (left <= 0) {
+      $("lockMsg").hidden = false;
+      $("lockMsg").textContent = "Acesso bloqueado nesta sessão após 5 tentativas erradas.";
+      toast("Acesso bloqueado nesta sessão.", "error");
+    } else {
+      toast("Senha incorreta. Restam " + left + " tentativas.", "error");
+    }
+  }
+}
 function loginAs(id) {
-session.employeeId = id;
-state.session.employeeId = id;
-persist("session");
-$("btnLogout").hidden = false;
-renderWho();
-renderPunch();
+  session.employeeId = id;
+  state.session.employeeId = id;
+  persist("session");
+  $("btnLogout").hidden = false;
+  renderWho();
+  renderPunch();
 }
-
 function logout() {
-session.employeeId = null;
-state.session.employeeId = null;
-persist("session");
-session.adminOk = false;
-$("btnLogout").hidden = true;
-stopCamera();
-renderWho();
-renderPunch();
-renderAdminLocks();
-toast("Sessão encerrada.");
+  session.employeeId = null;
+  state.session.employeeId = null;
+  persist("session");
+  session.adminOk = false;
+  $("btnLogout").hidden = true;
+  stopCamera();
+  resetBioState();
+  $("punchConfirm").hidden = true;
+  $("punchConfirmText").textContent = "";
+  renderWho();
+  renderPunch();
+  renderAdminLocks();
+  toast("Sessão encerrada.");
 }
 
 // ---------- biometria ----------
 function getImageData(video, size) {
-var c = document.createElement("canvas");
-c.width = size; c.height = size;
-var ctx = c.getContext("2d");
-var vw = video.videoWidth, vh = video.videoHeight;
-var side = Math.min(vw, vh);
-var sx = (vw - side) / 2, sy = (vh - side) / 2;
-ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
-return ctx.getImageData(0, 0, size, size);
+  var c = document.createElement("canvas");
+  c.width = size; c.height = size;
+  var ctx = c.getContext("2d");
+  var vw = video.videoWidth, vh = video.videoHeight;
+  var side = Math.min(vw, vh);
+  var sx = (vw - side) / 2, sy = (vh - side) / 2;
+  ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+  return ctx.getImageData(0, 0, size, size);
 }
-// Compact signature: 16x16 grid of normalised luminance (zero mean, unit variance).
 function faceSignature(video) {
-var img = getImageData(video, 64);
-var d = img.data;
-var grid = new Array(256);
-for (var gy = 0; gy < 16; gy++) {
-for (var gx = 0; gx < 16; gx++) {
-var sum = 0, n = 0;
-for (var y = gy * 4; y < gy * 4 + 4; y++) {
-for (var x = gx * 4; x < gx * 4 + 4; x++) {
-var idx = (y * 64 + x) * 4;
-sum += 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-n++;
-}
-}
-grid[gy * 16 + gx] = sum / n;
-}
-}
-var mean = 0;
-for (var i = 0; i < 256; i++) mean += grid[i];
-mean /= 256;
-var varSum = 0;
-for (var j = 0; j < 256; j++) varSum += (grid[j] - mean) * (grid[j] - mean);
-var sd = Math.sqrt(varSum / 256) || 1;
-var out = new Array(256);
-for (var k = 0; k < 256; k++) out[k] = (grid[k] - mean) / sd;
-return out;
+  var img = getImageData(video, 64);
+  var d = img.data;
+  var grid = new Array(256);
+  for (var gy = 0; gy < 16; gy++) {
+    for (var gx = 0; gx < 16; gx++) {
+      var sum = 0, n = 0;
+      for (var y = gy * 4; y < gy * 4 + 4; y++) {
+        for (var x = gx * 4; x < gx * 4 + 4; x++) {
+          var idx = (y * 64 + x) * 4;
+          sum += 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+          n++;
+        }
+      }
+      grid[gy * 16 + gx] = sum / n;
+    }
+  }
+  var mean = 0;
+  for (var i = 0; i < 256; i++) mean += grid[i];
+  mean /= 256;
+  var varSum = 0;
+  for (var j = 0; j < 256; j++) varSum += (grid[j] - mean) * (grid[j] - mean);
+  var sd = Math.sqrt(varSum / 256) || 1;
+  var out = new Array(256);
+  for (var k = 0; k < 256; k++) out[k] = (grid[k] - mean) / sd;
+  return out;
 }
 function averageSig(list) {
-var out = new Array(256).fill(0);
-list.forEach(function (s) { for (var i = 0; i < 256; i++) out[i] += s[i]; });
-for (var j = 0; j < 256; j++) out[j] /= list.length;
-var m = 0; for (var a = 0; a < 256; a++) m += out[a]; m /= 256;
-var v = 0; for (var b = 0; b < 256; b++) v += (out[b] - m) * (out[b] - m);
-var sd = Math.sqrt(v / 256) || 1;
-for (var c = 0; c < 256; c++) out[c] = (out[c] - m) / sd;
-return out;
+  var out = new Array(256).fill(0);
+  list.forEach(function (s) { for (var i = 0; i < 256; i++) out[i] += s[i]; });
+  for (var j = 0; j < 256; j++) out[j] /= list.length;
+  var m = 0; for (var a = 0; a < 256; a++) m += out[a]; m /= 256;
+  var v = 0; for (var b = 0; b < 256; b++) v += (out[b] - m) * (out[b] - m);
+  var sd = Math.sqrt(v / 256) || 1;
+  for (var c = 0; c < 256; c++) out[c] = (out[c] - m) / sd;
+  return out;
 }
 function sigDistance(a, b) {
-var s = 0;
-for (var i = 0; i < 256; i++) { var d = a[i] - b[i]; s += d * d; }
-return Math.sqrt(s / 256);
+  var s = 0;
+  for (var i = 0; i < 256; i++) { var d = a[i] - b[i]; s += d * d; }
+  return Math.sqrt(s / 256);
 }
-
+function resetBioState() {
+  bioAttempts = 0;
+  if ($("bioAttempts")) $("bioAttempts").textContent = "Tentativas restantes: " + MAX_BIO_TRIES;
+  if ($("bioResult")) { $("bioResult").textContent = ""; $("bioResult").style.color = ""; }
+  if ($("btnCapture")) $("btnCapture").disabled = false;
+}
 function startCamera(videoEl, statusEl) {
-if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-statusEl.textContent = "Câmera indisponível neste navegador. Use a senha.";
-return Promise.reject(new Error("unsupported"));
-}
-return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } }, audio: false }).then(function (stream) {
-videoEl.srcObject = stream;
-statusEl.textContent = "Câmera ativa. Centralize o rosto na guia.";
-return stream;
-}).catch(function () {
-statusEl.textContent = "A câmera exige permissão do navegador e conexão segura (HTTPS). Use a senha.";
-throw new Error("denied");
-});
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.textContent = "Câmera indisponível neste navegador. Use a senha.";
+    return Promise.reject(new Error("unsupported"));
+  }
+  return navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } },
+    audio: false
+  }).then(function (stream) {
+    videoEl.srcObject = stream;
+    statusEl.textContent = "Câmera ativa. Centralize o rosto na guia.";
+    return stream;
+  }).catch(function () {
+    statusEl.textContent = "A câmera exige permissão do navegador e conexão segura (HTTPS). Use a senha.";
+    throw new Error("denied");
+  });
 }
 function stopCamera() {
-if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
-if ($("camVideo")) $("camVideo").srcObject = null;
+  if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
+  if ($("camVideo")) $("camVideo").srcObject = null;
 }
 function stopEnrollCamera() {
-if (enrollStream) { enrollStream.getTracks().forEach(function (t) { t.stop(); }); enrollStream = null; }
-if ($("camEnroll")) $("camEnroll").srcObject = null;
+  if (enrollStream) { enrollStream.getTracks().forEach(function (t) { t.stop(); }); enrollStream = null; }
+  if ($("camEnroll")) $("camEnroll").srcObject = null;
 }
-
 function bioVerify() {
-var id = $("selFuncionarioBio").value;
-var emp = findEmp(id);
-if (!emp) { toast("Selecione um funcionário.", "error"); return; }
-if (!emp.bio) {
-$("bioResult").textContent = "Este funcionário não tem biometria cadastrada. Use a senha ou refaça o cadastro.";
-$("bioResult").style.color = "#991b1b";
-return;
-}
-if (!camStream) { toast("Ative a câmera antes de capturar.", "error"); return; }
-var sig = faceSignature($("camVideo"));
-var dist = sigDistance(sig, emp.bio);
-var ok = dist <= cfg.threshold;
-if (ok) {
-bioAttempts = 0;
-$("bioResult").innerHTML = '<strong style="color:#166534">Aprovado</strong> (distância ' + dist.toFixed(3).replace(".", ",") + ')';
-audit(emp.name, "Login facial aprovado", "distância " + dist.toFixed(3));
-loginAs(id);
-toast("Identidade confirmada: " + emp.name + ".", "success");
-} else {
-bioAttempts++;
-var left = MAX_BIO_TRIES - bioAttempts;
-audit(emp.name, "Login facial negado", "distância " + dist.toFixed(3) + ", tentativa " + bioAttempts);
-$("bioResult").innerHTML = '<strong style="color:#991b1b">Não reconhecido</strong> (distância ' + dist.toFixed(3).replace(".", ",") + ')';
-$("bioAttempts").textContent = "Tentativas restantes: " + Math.max(0, left);
-if (left <= 0) {
-$("bioResult").innerHTML += ' Use a senha para continuar.';
-$("btnCapture").disabled = true;
-}
-}
-}
+  var id = $("selFuncionarioBio").value;
+  var emp = findEmp(id);
+  if (!emp) { toast("Selecione um funcionário.", "error"); return; }
+  if (!emp.bio) {
+    $("bioResult").textContent = "Este funcionário não tem biometria cadastrada. Use a senha ou refaça o cadastro.";
+    $("bioResult").style.color = "#991b1b";
+    return;
+  }
+  if (!camStream) { toast("Ative a câmera antes de capturar.", "error"); return; }
 
-function enrollCapture() {
-if (!enrollStream) { toast("Ative a câmera para capturar.", "error"); return; }
-enrollSamples.push(faceSignature($("camEnroll")));
-$("enrollStatus").textContent = "Amostras: " + enrollSamples.length + " de 3";
-if (enrollSamples.length >= 3 && enrollTarget) {
-enrollTarget.bio = averageSig(enrollSamples);
-persist("employees");
-audit("administrador", "Cadastro facial", enrollTarget.name);
-toast("Biometria facial cadastrada para " + enrollTarget.name + ".", "success");
-closeEnroll();
-renderFuncionarios();
+  var sig = faceSignature($("camVideo"));
+  var dist = sigDistance(sig, emp.bio);
+  var ok = dist <= cfg.threshold;
+
+  if (ok) {
+    resetBioState();
+    $("bioResult").innerHTML = '<strong style="color:#166534">Aprovado</strong> (distância ' +
+      dist.toFixed(3).replace(".", ",") + ')';
+    audit(emp.name, "Login facial aprovado", "distância " + dist.toFixed(3));
+    loginAs(id);
+    toast("Identidade confirmada: " + emp.name + ".", "success");
+  } else {
+    bioAttempts++;
+    var left = MAX_BIO_TRIES - bioAttempts;
+    audit(emp.name, "Login facial negado", "distância " + dist.toFixed(3) + ", tentativa " + bioAttempts);
+    $("bioResult").innerHTML = '<strong style="color:#991b1b">Não reconhecido</strong> (distância ' +
+      dist.toFixed(3).replace(".", ",") + ')';
+    $("bioAttempts").textContent = "Tentativas restantes: " + Math.max(0, left);
+    if (left <= 0) {
+      $("bioResult").innerHTML += ' Use a senha para continuar.';
+      $("btnCapture").disabled = true;
+    }
+  }
 }
+function enrollCapture() {
+  if (!enrollStream) { toast("Ative a câmera para capturar.", "error"); return; }
+  enrollSamples.push(faceSignature($("camEnroll")));
+  $("enrollStatus").textContent = "Amostras: " + enrollSamples.length + " de 3";
+  if (enrollSamples.length >= 3 && enrollTarget) {
+    enrollTarget.bio = averageSig(enrollSamples);
+    persist("employees");
+    audit("administrador", "Cadastro facial", enrollTarget.name);
+    toast("Biometria facial cadastrada para " + enrollTarget.name + ".", "success");
+    closeEnroll();
+    renderFuncionarios();
+  }
 }
 function openEnroll(emp) {
-enrollTarget = emp;
-enrollSamples = [];
-$("enrollStatus").textContent = "Amostras: 0 de 3";
-$("dlgBio").showModal();
-navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? startEnrollCam() : $("enrollStatus").textContent = "Câmera indisponível. Use a senha.";
+  enrollTarget = emp;
+  enrollSamples = [];
+  $("enrollStatus").textContent = "Amostras: 0 de 3";
+  $("dlgBio").showModal();
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    startEnrollCam();
+  } else {
+    $("enrollStatus").textContent = "Câmera indisponível. Use a senha.";
+  }
 }
 function startEnrollCam() {
-navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }).then(function (s) {
-enrollStream = s;
-$("camEnroll").srcObject = s;
-$("enrollStatus").textContent = "Câmera ativa. Amostras: 0 de 3";
-}).catch(function () {
-$("enrollStatus").textContent = "A câmera exige permissão e conexão segura (HTTPS). Use a senha.";
-});
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }).then(function (s) {
+    enrollStream = s;
+    $("camEnroll").srcObject = s;
+    $("enrollStatus").textContent = "Câmera ativa. Amostras: 0 de 3";
+  }).catch(function () {
+    $("enrollStatus").textContent = "A câmera exige permissão e conexão segura (HTTPS). Use a senha.";
+  });
 }
 function closeEnroll() {
-stopEnrollCamera();
-$("dlgBio").close();
+  stopEnrollCamera();
+  $("dlgBio").close();
 }
 
 // ---------- ponto ----------
 function nextAllowed(day) {
-var d = day || {};
-if (!d.entrada) return "entrada";
-if (!d.saidaIntervalo) return "saidaIntervalo";
-if (!d.retornoIntervalo) return "retornoIntervalo";
-if (!d.saida) return "saida";
-return null;
-}
-function sameMinuteBlocked(day, hm) {
-for (var i = 0; i < TYPES.length; i++) if (day && day[TYPES[i]] === hm) return true;
-return false;
+  var d = day || {};
+  if (!d.entrada) return "entrada";
+  if (!d.saidaIntervalo) return "saidaIntervalo";
+  if (!d.retornoIntervalo) return "retornoIntervalo";
+  if (!d.saida) return "saida";
+  return null;
 }
 function registerPunch(type) {
-var empId = session.employeeId;
-if (!empId) { toast("Identifique-se antes de bater o ponto.", "error"); return; }
-var iso = todayISO();
-var hm = nowHM();
-var day = getDay(empId, iso) || {};
-if (nextAllowed(day) !== type) { toast("Marcação fora da ordem.", "error"); return; }
-if (day[type]) { toast("Esta marcação já foi registrada hoje.", "error"); return; }
-var last = null;
-TYPES.forEach(function (t) { if (day[t] && (!last || day[t] > last)) last = day[t]; });
-if (last === hm) { toast("Batida repetida no mesmo minuto. Aguarde um minuto.", "error"); return; }
-var emp = findEmp(empId);
-setMark(empId, iso, type, hm);
-var now = new Date();
-enqueue(empId, now.getFullYear(), now.getMonth() + 1);
-audit(emp.name, "Batida de ponto", TYPE_LABEL[type] + " " + hm);
-syncAll(false);
-var c = $("punchConfirm");
-c.hidden = false;
-$("punchConfirmText").textContent = TYPE_LABEL[type] + " registrada às " + hm + " (" + dateLong(now) + ").";
-toast(TYPE_LABEL[type] + " registrada às " + hm + ".", "success");
-renderPunch();
-}
+  var empId = session.employeeId;
+  if (!empId) { toast("Identifique-se antes de bater o ponto.", "error"); return; }
+  var iso = todayISO();
+  var hm = nowHM();
+  var day = getDay(empId, iso) || {};
 
+  if (nextAllowed(day) !== type) { toast("Marcação fora da ordem.", "error"); return; }
+  if (day[type]) { toast("Esta marcação já foi registrada hoje.", "error"); return; }
+
+  var last = null;
+  TYPES.forEach(function (t) { if (day[t] && (!last || day[t] > last)) last = day[t]; });
+  if (last === hm) { toast("Batida repetida no mesmo minuto. Aguarde um minuto.", "error"); return; }
+
+  var emp = findEmp(empId);
+  setMark(empId, iso, type, hm);
+  var now = new Date();
+  enqueue(empId, now.getFullYear(), now.getMonth() + 1);
+  audit(emp.name, "Batida de ponto", TYPE_LABEL[type] + " " + hm);
+  syncAll(false);
+
+  var c = $("punchConfirm");
+  c.hidden = false;
+  $("punchConfirmText").textContent = TYPE_LABEL[type] + " registrada às " + hm + " (" + dateLong(now) + ").";
+  toast(TYPE_LABEL[type] + " registrada às " + hm + ".", "success");
+  renderPunch();
+}
 function renderClock() {
-var d = new Date();
-$("clockBig").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-$("dateLong").textContent = dateLong(d);
+  var d = new Date();
+  $("clockBig").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+  $("dateLong").textContent = dateLong(d);
 }
-
 function renderPunch() {
-var empId = session.employeeId;
-var emp = findEmp(empId);
-var day = empId ? (getDay(empId, todayISO()) || {}) : {};
-var next = empId ? nextAllowed(day) : null;
-var grid = $("punchGrid");
-var btns = grid.querySelectorAll("button[data-type]");
-btns.forEach(function (b) {
-var t = b.getAttribute("data-type");
-b.disabled = !(empId && next === t);
-b.setAttribute("aria-disabled", b.disabled ? "true" : "false");
-});
-var done = 0;
-TYPES.forEach(function (t) { if (day[t]) done++; });
-$("punchCounter").textContent = done + " de 4 marcações";
-$("whoLine").textContent = emp ? emp.name + (emp.cargo ? " · " + emp.cargo : "") : "Faça login para registrar a marcação.";
-var reason = "";
-if (!empId) reason = "Identifique-se por senha ou biometria para liberar os botões.";
-else if (!next) reason = "Jornada de hoje completa. Não há novas marcações.";
-else reason = "Próxima marcação: " + TYPE_LABEL[next] + ". As demais ficam bloqueadas até lá.";
-if (empId && TYPES.some(function (t) { return day[t] === undefined; })) { /* noop */ }
-var rb = $("blockReason");
-rb.hidden = !!(empId && next && false) || !reason;
-rb.textContent = reason;
-rb.hidden = !reason;
-if (!empId || !next) rb.className = "danger-box mt-3"; else rb.className = "text-xs muted mt-3";
-if (empId && next) { rb.style.background = "#f8fafc"; rb.style.border = "1px solid #e2e8f0"; rb.style.color = "#334155"; rb.style.padding = "10px 12px"; rb.style.borderRadius = "8px"; }
-else { rb.style.background = ""; rb.style.border = ""; rb.style.color = ""; rb.style.padding = ""; rb.style.borderRadius = ""; }
-renderDayPanel(empId, day);
-}
+  var empId = session.employeeId;
+  var emp = findEmp(empId);
+  var day = empId ? (getDay(empId, todayISO()) || {}) : {};
+  var next = empId ? nextAllowed(day) : null;
 
+  var btns = $("punchGrid").querySelectorAll("button[data-type]");
+  btns.forEach(function (b) {
+    var t = b.getAttribute("data-type");
+    b.disabled = !(empId && next === t);
+    b.setAttribute("aria-disabled", b.disabled ? "true" : "false");
+  });
+
+  var done = 0;
+  TYPES.forEach(function (t) { if (day[t]) done++; });
+  $("punchCounter").textContent = done + " de 4 marcações";
+  $("whoLine").textContent = emp ? emp.name + (emp.cargo ? " · " + emp.cargo : "") : "Faça login para registrar a marcação.";
+
+  var reason = "";
+  if (!empId) reason = "Identifique-se por senha ou biometria para liberar os botões.";
+  else if (!next) reason = "Jornada de hoje completa. Não há novas marcações.";
+  else reason = "Próxima marcação: " + TYPE_LABEL[next] + ". As demais ficam bloqueadas até lá.";
+
+  var rb = $("blockReason");
+  rb.textContent = reason;
+  rb.hidden = !reason;
+
+  if (!empId || !next) {
+    rb.className = "danger-box mt-3";
+    rb.style.background = "";
+    rb.style.border = "";
+    rb.style.color = "";
+    rb.style.padding = "";
+    rb.style.borderRadius = "";
+  } else {
+    rb.className = "text-xs muted mt-3";
+    rb.style.background = "#f8fafc";
+    rb.style.border = "1px solid #e2e8f0";
+    rb.style.color = "#334155";
+    rb.style.padding = "10px 12px";
+    rb.style.borderRadius = "8px";
+  }
+
+  renderDayPanel(empId, day);
+}
 function renderDayPanel(empId, day) {
-$("dEnt").textContent = day.entrada || "--:--";
-$("dInt").textContent = day.saidaIntervalo || "--:--";
-$("dRet").textContent = day.retornoIntervalo || "--:--";
-$("dSai").textContent = day.saida || "--:--";
-var worked = workedMinutes(day);
-$("dWorked").textContent = fmtMinutesHM(worked);
-$("dPlan").textContent = fmtMinutesHM(jornadaPlanMin());
-var bal = dayBalance(day);
-$("dayBalanceBadge").textContent = "Saldo " + (empId ? fmtSigned(bal) : "0h00");
+  $("dEnt").textContent = day.entrada || "--:--";
+  $("dInt").textContent = day.saidaIntervalo || "--:--";
+  $("dRet").textContent = day.retornoIntervalo || "--:--";
+  $("dSai").textContent = day.saida || "--:--";
+  var worked = workedMinutes(day);
+  $("dWorked").textContent = fmtMinutesHM(worked);
+  $("dPlan").textContent = fmtMinutesHM(jornadaPlanMin());
+  var bal = dayBalance(day);
+  $("dayBalanceBadge").textContent = "Saldo " + (empId ? fmtSigned(bal) : "0h00");
 }
-
 function renderWho() {
-var emp = findEmp(session.employeeId);
-$("whoami").textContent = emp ? "Logado: " + emp.name : "Nenhum funcionário logado";
+  var emp = findEmp(session.employeeId);
+  $("whoami").textContent = emp ? "Logado: " + emp.name : "Nenhum funcionário logado";
 }
 
 // ---------- relatórios ----------
 function monthsList() {
-var out = [];
-var meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-meses.forEach(function (m, i) { out.push({ v: i + 1, l: m }); });
-return out;
+  var out = [];
+  var meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  meses.forEach(function (m, i) { out.push({ v: i + 1, l: m }); });
+  return out;
 }
 function populateRelFilters() {
-var mSel = $("relMes");
-if (!mSel.options.length) {
-mSel.innerHTML = monthsList().map(function (m) { return '<option value="' + m.v + '">' + m.l + '</option>'; }).join("");
+  var mSel = $("relMes");
+  if (!mSel.options.length) {
+    mSel.innerHTML = monthsList().map(function (m) {
+      return '<option value="' + m.v + '">' + m.l + '</option>';
+    }).join("");
+  }
+  var aSel = $("relAno");
+  if (!aSel.options.length) {
+    var y = new Date().getFullYear();
+    var html = "";
+    for (var yy = y - 2; yy <= y + 1; yy++) html += '<option value="' + yy + '">' + yy + '</option>';
+    aSel.innerHTML = html;
+  }
+  var now = new Date();
+  if (!mSel.value) mSel.value = now.getMonth() + 1;
+  if (!aSel.value) aSel.value = now.getFullYear();
 }
-var aSel = $("relAno");
-if (!aSel.options.length) {
-var y = new Date().getFullYear();
-var html = "";
-for (var yy = y - 2; yy <= y + 1; yy++) html += '<option value="' + yy + '">' + yy + '</option>';
-aSel.innerHTML = html;
-}
-var now = new Date();
-if (!mSel.value) mSel.value = now.getMonth() + 1;
-if (!aSel.value) aSel.value = now.getFullYear();
-}
-
 function relYM() {
-return { year: parseInt($("relAno").value, 10), month: parseInt($("relMes").value, 10) };
+  return { year: parseInt($("relAno").value, 10), month: parseInt($("relMes").value, 10) };
 }
-
 function monthTotals(empId, year, month) {
-var days = monthDays(year, month);
-var worked = 0, balance = 0, daysWorked = 0, incomplete = 0;
-days.forEach(function (md) {
-var day = getDay(empId, md.iso);
-if (dayHasAny(day)) {
-daysWorked++;
-worked += workedMinutes(day);
-balance += dayBalance(day);
-if (!dayIsComplete(day)) incomplete++;
+  var days = monthDays(year, month);
+  var worked = 0, balance = 0, daysWorked = 0, incomplete = 0;
+  days.forEach(function (md) {
+    var day = getDay(empId, md.iso);
+    if (dayHasAny(day)) {
+      daysWorked++;
+      worked += workedMinutes(day);
+      balance += dayBalance(day);
+      if (!dayIsComplete(day)) incomplete++;
+    }
+  });
+  return { daysWorked: daysWorked, worked: worked, balance: balance, incomplete: incomplete };
 }
-});
-return { daysWorked: daysWorked, worked: worked, balance: balance, incomplete: incomplete };
-}
-
 function renderRelatorios() {
-populateRelFilters();
-var ym = relYM();
-var sel = $("relFunc").value;
-var emps = sel === "__ALL__" ? state.employees : [findEmp(sel)].filter(Boolean);
-if (!emps.length) emps = state.employees;
-var focus = emps[0];
+  populateRelFilters();
+  var ym = relYM();
+  var sel = $("relFunc").value;
+  var emps = sel === "__ALL__" ? state.employees : [findEmp(sel)].filter(Boolean);
+  if (!emps.length) emps = state.employees;
+  var focus = emps[0];
 
-// KPI cards
-var totalDays = 0, totalWorked = 0, totalBal = 0, totalInc = 0;
-state.employees.forEach(function (e) {
-var t = monthTotals(e.id, ym.year, ym.month);
-totalDays += t.daysWorked; totalWorked += t.worked; totalBal += t.balance; totalInc += t.incomplete;
-});
-$("relKpis").innerHTML = [
-kpiCard("Dias com marcação", String(totalDays), "Somatório de todos os funcionários"),
-kpiCard("Horas trabalhadas", fmtMinutesHM(totalWorked), "Total do mês selecionado"),
-kpiCard("Saldo do banco", fmtSigned(totalBal), "Acumulado em relação à jornada"),
-kpiCard("Dias incompletos", String(totalInc), "Dias com marcação faltando")
-].join("");
+  var totalDays = 0, totalWorked = 0, totalBal = 0, totalInc = 0;
+  state.employees.forEach(function (e) {
+    var t = monthTotals(e.id, ym.year, ym.month);
+    totalDays += t.daysWorked;
+    totalWorked += t.worked;
+    totalBal += t.balance;
+    totalInc += t.incomplete;
+  });
+  $("relKpis").innerHTML = [
+    kpiCard("Dias com marcação", String(totalDays), "Somatório de todos os funcionários"),
+    kpiCard("Horas trabalhadas", fmtMinutesHM(totalWorked), "Total do mês selecionado"),
+    kpiCard("Saldo do banco", fmtSigned(totalBal), "Acumulado em relação à jornada"),
+    kpiCard("Dias incompletos", String(totalInc), "Dias com marcação faltando")
+  ].join("");
 
-// totals table
-var rows = state.employees.map(function (e) {
-var t = monthTotals(e.id, ym.year, ym.month);
-return { nome: e.name, dias: t.daysWorked, horas: fmtMinutesHM(t.worked), saldo: fmtSigned(t.balance), incompletos: t.incomplete };
-});
-$("relTotalsTable").innerHTML = tableHTML(
-[["nome", "Funcionário"], ["dias", "Dias trabalhados", "right"], ["horas", "Horas trabalhadas", "right"], ["saldo", "Saldo banco", "right"], ["incompletos", "Dias incompletos", "right"]],
-rows
-);
+  var rows = state.employees.map(function (e) {
+    var t = monthTotals(e.id, ym.year, ym.month);
+    return {
+      nome: e.name,
+      dias: t.daysWorked,
+      horas: fmtMinutesHM(t.worked),
+      saldo: fmtSigned(t.balance),
+      incompletos: t.incomplete
+    };
+  });
+  $("relTotalsTable").innerHTML = tableHTML(
+    [["nome", "Funcionário"], ["dias", "Dias trabalhados", "right"], ["horas", "Horas trabalhadas", "right"],
+     ["saldo", "Saldo banco", "right"], ["incompletos", "Dias incompletos", "right"]],
+    rows
+  );
 
-// preview
-var key = objectKey(focus.id, ym.year, ym.month);
-$("relPath").textContent = key;
-var days = monthDays(ym.year, ym.month);
-var previewRows = days.map(function (md) {
-var day = getDay(focus.id, md.iso) || {};
-var cls = [];
-var hol = isHoliday(md.iso);
-var wk = md.date.getDay() === 0 || md.date.getDay() === 6;
-if (dayHasAny(day) && !dayIsComplete(day)) cls.push("incomplete");
-if (wk) cls.push("weekend");
-if (hol) cls.push("holiday");
-return {
-_cls: cls.join(" "),
-data: pad2(md.day) + "/" + pad2(ym.month) + "/" + ym.year + (hol ? " (" + hol.name + ")" : ""),
-dia: DAYS[md.date.getDay()],
-entrada: day.entrada || "",
-intervalo: day.saidaIntervalo || "",
-retorno: day.retornoIntervalo || "",
-saida: day.saida || ""
-};
-});
-$("relPreviewTable").innerHTML = tableHTML(
-[["data", "Data"], ["dia", "DiaSemana"], ["entrada", "Entrada"], ["intervalo", "Intervalo"], ["retorno", "Retorno"], ["saida", "Saida"]],
-previewRows,
-true
-);
+  var key = objectKey(focus.id, ym.year, ym.month);
+  $("relPath").textContent = key;
+
+  var days = monthDays(ym.year, ym.month);
+  var previewRows = days.map(function (md) {
+    var day = getDay(focus.id, md.iso) || {};
+    var cls = [];
+    var hol = isHoliday(md.iso);
+    var wk = md.date.getDay() === 0 || md.date.getDay() === 6;
+    if (dayHasAny(day) && !dayIsComplete(day)) cls.push("incomplete");
+    if (wk) cls.push("weekend");
+    if (hol) cls.push("holiday");
+    return {
+      _cls: cls.join(" "),
+      data: pad2(md.day) + "/" + pad2(ym.month) + "/" + ym.year + (hol ? " (" + hol.name + ")" : ""),
+      dia: DAYS[md.date.getDay()],
+      entrada: day.entrada || "",
+      intervalo: day.saidaIntervalo || "",
+      retorno: day.retornoIntervalo || "",
+      saida: day.saida || ""
+    };
+  });
+  $("relPreviewTable").innerHTML = tableHTML(
+    [["data", "Data"], ["dia", "DiaSemana"], ["entrada", "Entrada"],
+     ["intervalo", "Intervalo"], ["retorno", "Retorno"], ["saida", "Saida"]],
+    previewRows,
+    true
+  );
 }
-
 function kpiCard(label, value, caption) {
-return '<div class="ponto-card hero-tint"><div class="muted text-xs uppercase">' + esc(label) + '</div><div class="text-2xl font-bold mt-1" style="color:var(--accent-text)">' + esc(value) + '</div><div class="muted text-xs mt-1">' + esc(caption) + '</div></div>';
+  return '<div class="ponto-card hero-tint"><div class="muted text-xs uppercase">' + esc(label) +
+    '</div><div class="text-2xl font-bold mt-1" style="color:var(--accent-text)">' + esc(value) +
+    '</div><div class="muted text-xs mt-1">' + esc(caption) + '</div></div>';
 }
-
 function tableHTML(cols, rows, rowClass) {
-var head = "<thead><tr>" + cols.map(function (c) {
-return '<th class="' + (c[2] === "right" ? "text-right" : "") + '">' + esc(c[1]) + '</th>';
-}).join("") + "</tr></thead>";
-var body = "<tbody>" + rows.map(function (r) {
-var cls = rowClass && r._cls ? ' class="' + r._cls + '"' : "";
-return "<tr" + cls + ">" + cols.map(function (c) {
-return '<td class="' + (c[2] === "right" ? "text-right" : "") + '">' + esc(r[c[0]]) + '</td>';
-}).join("") + "</tr>";
-}).join("") + "</tbody>";
-return '<div style="overflow-x:auto"><table class="shell-table">' + head + body + "</table></div>";
+  var head = "<thead><tr>" + cols.map(function (c) {
+    return '<th class="' + (c[2] === "right" ? "text-right" : "") + '">' + esc(c[1]) + '</th>';
+  }).join("") + "</tr></thead>";
+  var body = "<tbody>" + rows.map(function (r) {
+    var cls = rowClass && r._cls ? ' class="' + r._cls + '"' : "";
+    return "<tr" + cls + ">" + cols.map(function (c) {
+      return '<td class="' + (c[2] === "right" ? "text-right" : "") + '">' + esc(r[c[0]]) + '</td>';
+    }).join("") + "</tr>";
+  }).join("") + "</tbody>";
+  return '<div style="overflow-x:auto"><table class="shell-table">' + head + body + "</table></div>";
 }
 
-// ---------- funcionarios ----------
+// ---------- funcionários ----------
 var funcEditing = null;
 function renderFuncionarios() {
-var kpis = [
-kpiCard("Funcionários", String(state.employees.length), "Cadastrados neste aparelho"),
-kpiCard("Com biometria", String(state.employees.filter(function (e) { return !!e.bio; }).length), "Captura facial concluída"),
-kpiCard("Com senha", String(state.employees.filter(function (e) { return !!e.pwd; }).length), "Senha numérica definida")
-];
-$("funcKpis").innerHTML = kpis.join("");
-var rows = state.employees.map(function (e) {
-return {
-nome: e.name,
-id: e.id,
-cargo: e.cargo || "-",
-bio: e.bio ? "Cadastrada" : "Pendente",
-acoes: ""
-};
-});
-$("funcTable").innerHTML = "";
-var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr><th>Nome</th><th>ID do arquivo</th><th>Cargo</th><th>Biometria</th><th class="text-right">Ações</th></tr></thead><tbody>';
-state.employees.forEach(function (e) {
-html += '<tr><td>' + esc(e.name) + '</td><td class="mono-path">' + esc(e.id) + '</td><td>' + esc(e.cargo || "-") + '</td><td>' + (e.bio ? '<span class="shell-badge">Cadastrada</span>' : '<span class="shell-badge">Pendente</span>') + '</td><td class="text-right"><div class="row gap-1 justify-end wrap">' +
-'<button class="btn" data-variant="ghost" data-size="sm" data-act="edit" data-id="' + esc(e.id) + '">Editar</button>' +
-'<button class="btn" data-variant="ghost" data-size="sm" data-act="pwd" data-id="' + esc(e.id) + '">Redefinir senha</button>' +
-'<button class="btn" data-variant="ghost" data-size="sm" data-act="bio" data-id="' + esc(e.id) + '">Refazer biometria</button>' +
-'<button class="btn" data-variant="destructive" data-size="sm" data-act="del" data-id="' + esc(e.id) + '">Excluir</button>' +
-'</div></td></tr>';
-});
-html += "</tbody></table></div>";
-$("funcTable").innerHTML = html;
-populateSelects();
-}
+  $("funcKpis").innerHTML = [
+    kpiCard("Funcionários", String(state.employees.length), "Cadastrados neste aparelho"),
+    kpiCard("Com biometria", String(state.employees.filter(function (e) { return !!e.bio; }).length), "Captura facial concluída"),
+    kpiCard("Com senha", String(state.employees.filter(function (e) { return !!e.pwd; }).length), "Senha numérica definida")
+  ].join("");
 
+  var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr>' +
+    '<th>Nome</th><th>ID do arquivo</th><th>Cargo</th><th>Biometria</th><th class="text-right">Ações</th>' +
+    '</tr></thead><tbody>';
+  state.employees.forEach(function (e) {
+    html += '<tr><td>' + esc(e.name) + '</td><td class="mono-path">' + esc(e.id) + '</td><td>' +
+      esc(e.cargo || "-") + '</td><td>' +
+      (e.bio ? '<span class="shell-badge">Cadastrada</span>' : '<span class="shell-badge">Pendente</span>') +
+      '</td><td class="text-right"><div class="row gap-1 justify-end wrap">' +
+      '<button class="btn" data-variant="ghost" data-size="sm" data-act="edit" data-id="' + esc(e.id) + '">Editar</button>' +
+      '<button class="btn" data-variant="ghost" data-size="sm" data-act="pwd" data-id="' + esc(e.id) + '">Redefinir senha</button>' +
+      '<button class="btn" data-variant="ghost" data-size="sm" data-act="bio" data-id="' + esc(e.id) + '">Refazer biometria</button>' +
+      '<button class="btn" data-variant="destructive" data-size="sm" data-act="del" data-id="' + esc(e.id) + '">Excluir</button>' +
+      '</div></td></tr>';
+  });
+  html += "</tbody></table></div>";
+  $("funcTable").innerHTML = html;
+  populateSelects();
+}
 function updateFuncPreview() {
-var name = $("fNome").value;
-var id = normalizeId(name);
-$("fIdPreview").textContent = id || "--";
-$("fFilePreview").textContent = id ? fileName(id, 2027, 1).replace("2027-01", "AAAA-MM") : "--";
+  var name = $("fNome").value;
+  var id = normalizeId(name);
+  $("fIdPreview").textContent = id || "--";
+  $("fFilePreview").textContent = id ? fileName(id, 2027, 1).replace("2027-01", "AAAA-MM") : "--";
 }
-
 function openFuncForm(emp) {
-funcEditing = emp || null;
-$("funcFormCard").hidden = false;
-$("funcFormTitle").textContent = emp ? "Editar funcionário" : "Novo funcionário";
-$("fNome").value = emp ? emp.name : "";
-$("fCargo").value = emp ? (emp.cargo || "") : "";
-$("fAdmissao").value = emp ? (emp.admissao || "") : "";
-$("fSenha").value = "";
-$("fSenha").placeholder = emp ? "Deixe em branco para manter" : "Somente números";
-updateFuncPreview();
-$("funcFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  funcEditing = emp || null;
+  $("funcFormCard").hidden = false;
+  $("funcFormTitle").textContent = emp ? "Editar funcionário" : "Novo funcionário";
+  $("fNome").value = emp ? emp.name : "";
+  $("fCargo").value = emp ? (emp.cargo || "") : "";
+  $("fAdmissao").value = emp ? (emp.admissao || "") : "";
+  $("fSenha").value = "";
+  $("fSenha").placeholder = emp ? "Deixe em branco para manter" : "Somente números";
+  updateFuncPreview();
+  $("funcFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
 function saveFunc() {
-var name = $("fNome").value.trim();
-if (!name) { toast("Informe o nome completo.", "error"); return; }
-var id = normalizeId(name);
-if (!id) { toast("Nome inválido para gerar o ID.", "error"); return; }
-var pwd = $("fSenha").value.trim();
-if (!funcEditing && !/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos numéricos.", "error"); return; }
-if (pwd && !/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos numéricos.", "error"); return; }
-var clash = state.employees.filter(function (e) { return e.id === id && e !== funcEditing; });
-if (clash.length) { toast("Já existe um funcionário com este ID.", "error"); return; }
-if (funcEditing) {
-var oldId = funcEditing.id;
-funcEditing.name = name;
-funcEditing.cargo = $("fCargo").value.trim();
-funcEditing.admissao = $("fAdmissao").value;
-if (pwd) funcEditing.pwd = pwd;
-if (oldId !== id) {
-funcEditing.id = id;
-if (state.punches[oldId]) { state.punches[id] = state.punches[oldId]; delete state.punches[oldId]; }
-}
-audit("administrador", "Alteração de cadastro", name);
-} else {
-state.employees.push({ id: id, name: name, pwd: pwd, cargo: $("fCargo").value.trim(), admissao: $("fAdmissao").value, bio: null });
-audit("administrador", "Cadastro de funcionário", name);
-}
-persistAll();
-funcEditing = null;
-$("funcFormCard").hidden = true;
-renderFuncionarios();
-populateSelects();
-toast("Funcionário salvo.", "success");
+  var name = $("fNome").value.trim();
+  if (!name) { toast("Informe o nome completo.", "error"); return; }
+  var id = normalizeId(name);
+  if (!id) { toast("Nome inválido para gerar o ID.", "error"); return; }
+
+  var pwd = $("fSenha").value.trim();
+  if (!funcEditing && !/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos numéricos.", "error"); return; }
+  if (pwd && !/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos numéricos.", "error"); return; }
+
+  var clash = state.employees.filter(function (e) { return e.id === id && e !== funcEditing; });
+  if (clash.length) { toast("Já existe um funcionário com este ID.", "error"); return; }
+
+  if (funcEditing) {
+    var oldId = funcEditing.id;
+    funcEditing.name = name;
+    funcEditing.cargo = $("fCargo").value.trim();
+    funcEditing.admissao = $("fAdmissao").value;
+    if (pwd) funcEditing.pwd = pwd;
+    if (oldId !== id) {
+      funcEditing.id = id;
+      if (state.punches[oldId]) { state.punches[id] = state.punches[oldId]; delete state.punches[oldId]; }
+    }
+    audit("administrador", "Alteração de cadastro", name);
+  } else {
+    state.employees.push({
+      id: id, name: name, pwd: pwd,
+      cargo: $("fCargo").value.trim(),
+      admissao: $("fAdmissao").value,
+      bio: null
+    });
+    audit("administrador", "Cadastro de funcionário", name);
+  }
+
+  persistAll();
+  funcEditing = null;
+  $("funcFormCard").hidden = true;
+  renderFuncionarios();
+  populateSelects();
+  toast("Funcionário salvo.", "success");
 }
 
-// ---------- sincronização view ----------
+// ---------- fila: visualização ----------
 function renderSync() {
-var rows = state.queue.map(function (q) {
-var mon = pad2(q.month) + "/" + q.year;
-return { q: q, mon: mon };
-});
-var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr><th>Funcionário</th><th>Mês</th><th>Caminho completo</th><th>Status</th><th class="text-right">Tentativas</th><th>Último erro</th><th>Última tentativa</th><th class="text-right">Ações</th></tr></thead><tbody>';
-if (!rows.length) {
-html += '<tr><td colspan="8" class="muted">Nenhum item na fila. Cada batida gera um arquivo para envio.</td></tr>';
-}
-rows.forEach(function (r, i) {
-var q = r.q;
-var st = { pendente: "Pendente", enviando: "Enviando", concluido: "Concluído", erro: "Erro" }[q.status] || q.status;
-html += '<tr><td>' + esc(q.employeeName) + '</td><td>' + esc(r.mon) + '</td><td class="mono-path">' + esc(q.key) + '</td><td><span class="shell-badge">' + esc(st) + '</span></td><td class="text-right">' + (q.tries || 0) + '</td><td class="text-xs">' + esc(q.errorMsg || "-") + '</td><td class="text-xs">' + esc(q.lastAttempt || "-") + '</td><td class="text-right"><div class="row gap-1 justify-end wrap">' +
-'<button class="btn" data-variant="ghost" data-size="sm" data-act="retry" data-idx="' + i + '">Tentar novamente</button>' +
-'<button class="btn" data-variant="destructive" data-size="sm" data-act="discard" data-idx="' + i + '">Descartar</button>' +
-'</div></td></tr>';
-});
-html += "</tbody></table></div>";
-$("queueTable").innerHTML = html;
-renderPendencias();
-}
+  var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr>' +
+    '<th>Funcionário</th><th>Mês</th><th>Caminho completo</th><th>Status</th>' +
+    '<th class="text-right">Tentativas</th><th>Último erro</th><th>Última tentativa</th>' +
+    '<th class="text-right">Ações</th></tr></thead><tbody>';
 
+  if (!state.queue.length) {
+    html += '<tr><td colspan="8" class="muted">Nenhum item na fila. Cada batida gera um arquivo para envio.</td></tr>';
+  }
+
+  state.queue.forEach(function (q) {
+    var mon = pad2(q.month) + "/" + q.year;
+    var st = { pendente: "Pendente", enviando: "Enviando", concluido: "Concluído", erro: "Erro" }[q.status] || q.status;
+    html += '<tr><td>' + esc(q.employeeName) + '</td><td>' + esc(mon) + '</td><td class="mono-path">' +
+      esc(q.key) + '</td><td><span class="shell-badge">' + esc(st) + '</span></td><td class="text-right">' +
+      (q.tries || 0) + '</td><td class="text-xs">' + esc(q.errorMsg || "-") + '</td><td class="text-xs">' +
+      esc(q.lastAttempt || "-") + '</td><td class="text-right"><div class="row gap-1 justify-end wrap">' +
+      '<button class="btn" data-variant="ghost" data-size="sm" data-act="retry" data-key="' + esc(q.key) + '">Tentar novamente</button>' +
+      '<button class="btn" data-variant="destructive" data-size="sm" data-act="discard" data-key="' + esc(q.key) + '">Descartar</button>' +
+      '</div></td></tr>';
+  });
+
+  html += "</tbody></table></div>";
+  $("queueTable").innerHTML = html;
+  renderPendencias();
+}
 function renderPendencias() {
-var p = pendingCount();
-$("pendCount").textContent = p + (p === 1 ? " pendência" : " pendências");
-updateIndicator();
+  var p = pendingCount();
+  $("pendCount").textContent = p + (p === 1 ? " pendência" : " pendências");
+  updateIndicator();
 }
 
 // ---------- configurações ----------
 function renderConfig() {
-$("cfgEndpoint").value = cfg.endpoint;
-$("cfgToken").value = cfg.token;
-$("cfgPrefix").value = cfg.prefix;
-$("cfgThreshold").value = String(cfg.threshold);
-$("cfgJornadaModo").value = cfg.jornadaModo;
-$("cfgJornadaMinutos").value = String(cfg.jornadaMinutos);
-$("cfgJornadaMinutosWrap").hidden = cfg.jornadaModo !== "minutos";
-renderHolidays();
-renderAudit();
-populateSelects();
-var adj = $("adjFunc");
-adj.innerHTML = state.employees.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>'; }).join("");
+  $("cfgEndpoint").value = cfg.endpoint;
+  $("cfgToken").value = cfg.token;
+  $("cfgPrefix").value = cfg.prefix;
+  $("cfgThreshold").value = String(cfg.threshold);
+  $("cfgJornadaModo").value = cfg.jornadaModo;
+  $("cfgJornadaMinutos").value = String(cfg.jornadaMinutos);
+  $("cfgJornadaMinutosWrap").hidden = cfg.jornadaModo !== "minutos";
+  renderHolidays();
+  renderAudit();
+  populateSelects();
+  $("adjFunc").innerHTML = state.employees.map(function (e) {
+    return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>';
+  }).join("");
 }
-
 function renderHolidays() {
-var rows = state.holidays.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (h) {
-return '<tr><td class="mono">' + esc(h.date) + '</td><td>' + esc(h.name) + '</td><td class="text-right"><button class="btn" data-variant="ghost" data-size="sm" data-act="delhol" data-date="' + esc(h.date) + '">Remover</button></td></tr>';
-}).join("");
-$("holTable").innerHTML = state.holidays.length ? '<div style="overflow-x:auto"><table class="shell-table"><thead><tr><th>Data</th><th>Nome</th><th class="text-right">Ação</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="muted text-sm">Nenhum feriado cadastrado.</p>';
+  var rows = state.holidays.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (h) {
+    return '<tr><td class="mono">' + esc(h.date) + '</td><td>' + esc(h.name) +
+      '</td><td class="text-right"><button class="btn" data-variant="ghost" data-size="sm" data-act="delhol" data-date="' +
+      esc(h.date) + '">Remover</button></td></tr>';
+  }).join("");
+  $("holTable").innerHTML = state.holidays.length
+    ? '<div style="overflow-x:auto"><table class="shell-table"><thead><tr><th>Data</th><th>Nome</th>' +
+      '<th class="text-right">Ação</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    : '<p class="muted text-sm">Nenhum feriado cadastrado.</p>';
 }
+function ensureAuditShell() {
+  if ($("auditFilter")) return;
+  $("auditTable").innerHTML =
+    '<div class="row gap-2 mb-2 wrap">' +
+      '<input class="input" id="auditFilter" placeholder="Filtrar por ação, funcionário..." style="max-width:320px">' +
+      '<button class="btn" data-variant="outline" id="btnAuditCsv">Exportar CSV</button>' +
+    '</div>' +
+    '<div id="auditRows"></div>';
+  $("auditFilter").addEventListener("input", renderAuditRows);
+  $("btnAuditCsv").addEventListener("click", exportAuditCsv);
+}
+function renderAuditRows() {
+  var input = $("auditFilter");
+  var filter = input ? input.value : "";
+  var list = state.audit.filter(function (a) {
+    if (!filter) return true;
+    return (a.action + " " + a.who + " " + a.detail).toLowerCase().indexOf(filter.toLowerCase()) >= 0;
+  }).slice(0, 200);
 
+  var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr>' +
+    '<th>Data e hora</th><th>Funcionário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>';
+  list.forEach(function (a) {
+    html += '<tr><td class="mono text-xs">' + esc(a.at) + '</td><td>' + esc(a.who) + '</td><td>' +
+      esc(a.action) + '</td><td class="text-xs">' + esc(a.detail) + '</td></tr>';
+  });
+  if (!list.length) html += '<tr><td colspan="4" class="muted">Nenhum registro.</td></tr>';
+  html += "</tbody></table></div>";
+  $("auditRows").innerHTML = html;
+}
 function renderAudit() {
-var filter = $("auditFilter") ? $("auditFilter").value : "";
-var list = state.audit.filter(function (a) {
-if (!filter) return true;
-return (a.action + " " + a.who + " " + a.detail).toLowerCase().indexOf(filter.toLowerCase()) >= 0;
-}).slice(0, 200);
-var html = '<div class="row gap-2 mb-2 wrap"><input class="input" id="auditFilter" placeholder="Filtrar por ação, funcionário..." value="' + esc(filter) + '" style="max-width:320px"><button class="btn" data-variant="outline" id="btnAuditCsv">Exportar CSV</button></div>';
-html += '<div style="overflow-x:auto"><table class="shell-table"><thead><tr><th>Data e hora</th><th>Funcionário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>';
-list.forEach(function (a) {
-html += '<tr><td class="mono text-xs">' + esc(a.at) + '</td><td>' + esc(a.who) + '</td><td>' + esc(a.action) + '</td><td class="text-xs">' + esc(a.detail) + '</td></tr>';
-});
-if (!list.length) html += '<tr><td colspan="4" class="muted">Nenhum registro.</td></tr>';
-html += "</tbody></table></div>";
-$("auditTable").innerHTML = html;
-$("auditFilter").addEventListener("input", function () { renderAudit(); });
-$("btnAuditCsv").addEventListener("click", exportAuditCsv);
+  ensureAuditShell();
+  renderAuditRows();
 }
-
 function exportAuditCsv() {
-var lines = ["Data;Hora;Funcionario;Acao;Detalhe"];
-state.audit.forEach(function (a) {
-var p = a.at.split(" ");
-lines.push([p[0], p[1] || "", a.who, a.action, a.detail].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
-});
-downloadText("\uFEFF" + lines.join("\r\n") + "\r\n", "FADA2W_Auditoria.csv");
-toast("Log de auditoria exportado.", "success");
+  var lines = ["Data;Hora;Funcionario;Acao;Detalhe"];
+  state.audit.forEach(function (a) {
+    var p = a.at.split(" ");
+    lines.push([p[0], p[1] || "", a.who, a.action, a.detail].map(function (v) {
+      return '"' + String(v).replace(/"/g, '""') + '"';
+    }).join(";"));
+  });
+  downloadText("\uFEFF" + lines.join("\r\n") + "\r\n", "FADA2W_Auditoria.csv");
+  toast("Log de auditoria exportado.", "success");
 }
 
-// ---------- server download ----------
+// ---------- download do servidor ----------
 function downloadFromServer(key) {
-var url = cfg.endpoint || "/api/ponto";
-var target = url + (url.indexOf("?") >= 0 ? "&" : "?") + "key=" + encodeURIComponent(key);
-return fetch(target, { method: "GET", headers: { "X-Ponto-Token": cfg.token || "" } }).then(function (res) {
-if (res.status === 401) throw new Error("Token inválido (401).");
-if (!res.ok) throw new Error("Servidor respondeu " + res.status);
-return res.text();
-}).then(function (text) {
-var name = key.split("/").pop();
-downloadText(text, name);
-toast("Arquivo recebido do servidor: " + name, "success");
-}).catch(function (e) {
-toast(e.message || "Falha ao baixar do servidor.", "error");
-});
+  var url = cfg.endpoint || "/api/ponto";
+  var target = url + (url.indexOf("?") >= 0 ? "&" : "?") + "key=" + encodeURIComponent(key);
+
+  return fetch(target, {
+    method: "GET",
+    headers: { "X-Ponto-Token": cfg.token || "" },
+    cache: "no-store"
+  }).then(function (res) {
+    var ct = (res.headers.get("content-type") || "").toLowerCase();
+    return res.text().then(function (body) {
+      if (res.status === 401) throw new Error("Token inválido (401).");
+      if (!res.ok) {
+        var msg = "Servidor respondeu " + res.status;
+        try { var d = JSON.parse(body); if (d && d.error) msg += ": " + d.error; } catch (e) {}
+        throw new Error(msg);
+      }
+      if (ct.indexOf("csv") < 0) {
+        throw new Error("O servidor não devolveu um CSV (content-type " + (ct || "ausente") + ").");
+      }
+      var name = key.split("/").pop();
+      downloadText(body, name);
+      toast("Arquivo recebido do servidor: " + name, "success");
+    });
+  }).catch(function (e) {
+    toast(e.message || "Falha ao baixar do servidor.", "error");
+  });
 }
 
-// ---------- admin locks ----------
+// ---------- travas administrativas ----------
 function renderAdminLocks() {
-$("relLock").hidden = session.adminOk;
-$("relBody").hidden = !session.adminOk;
-$("funcLock").hidden = session.adminOk;
-$("funcBody").hidden = !session.adminOk;
-$("cfgLock").hidden = session.adminOk;
-$("cfgBody").hidden = !session.adminOk;
+  $("relLock").hidden = session.adminOk;
+  $("relBody").hidden = !session.adminOk;
+  $("funcLock").hidden = session.adminOk;
+  $("funcBody").hidden = !session.adminOk;
+  $("cfgLock").hidden = session.adminOk;
+  $("cfgBody").hidden = !session.adminOk;
 }
 function adminUnlock(pwdId) {
-var v = $(pwdId).value;
-if (v === cfg.adminPwd) {
-session.adminOk = true;
-audit("administrador", "Acesso administrativo", "senha correta");
-$(pwdId).value = "";
-renderAdminLocks();
-renderRelatorios();
-renderFuncionarios();
-renderConfig();
-toast("Área administrativa liberada.", "success");
-} else {
-audit("desconhecido", "Acesso administrativo negado", "senha incorreta");
-toast("Senha de administrador incorreta.", "error");
-}
+  var v = $(pwdId).value;
+  if (v === cfg.adminPwd) {
+    session.adminOk = true;
+    audit("administrador", "Acesso administrativo", "senha correta");
+    $(pwdId).value = "";
+    renderAdminLocks();
+    renderRelatorios();
+    renderFuncionarios();
+    renderConfig();
+    toast("Área administrativa liberada.", "success");
+  } else {
+    audit("desconhecido", "Acesso administrativo negado", "senha incorreta");
+    toast("Senha de administrador incorreta.", "error");
+  }
 }
 
-// ---------- navigation ----------
+// ---------- navegação ----------
 function showView(name) {
-var views = document.querySelectorAll(".view");
-views.forEach(function (v) { v.classList.remove("active"); });
-$("view-" + name).classList.add("active");
-document.querySelectorAll(".tab-link").forEach(function (b) {
-b.setAttribute("aria-selected", b.getAttribute("data-view") === name ? "true" : "false");
-});
-if (name === "relatorios") renderRelatorios();
-if (name === "funcionarios") renderFuncionarios();
-if (name === "sincronizacao") renderSync();
-if (name === "configuracoes") renderConfig();
-if (name !== "ponto") stopCamera();
+  document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+  $("view-" + name).classList.add("active");
+  document.querySelectorAll(".tab-link").forEach(function (b) {
+    b.setAttribute("aria-selected", b.getAttribute("data-view") === name ? "true" : "false");
+  });
+  if (name === "relatorios") renderRelatorios();
+  if (name === "funcionarios") renderFuncionarios();
+  if (name === "sincronizacao") renderSync();
+  if (name === "configuracoes") renderConfig();
+  if (name !== "ponto") stopCamera();
 }
 
-// ---------- wiring ----------
+// ---------- ligações de eventos ----------
 function bind() {
-document.querySelectorAll(".tab-link").forEach(function (b) {
-b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
-});
-$("tabSenhaBtn").addEventListener("click", function () {
-$("authSenha").hidden = false; $("authBio").hidden = true;
-$("tabSenhaBtn").setAttribute("data-variant", "secondary");
-$("tabBioBtn").setAttribute("data-variant", "outline");
-stopCamera();
-});
-$("tabBioBtn").addEventListener("click", function () {
-$("authSenha").hidden = true; $("authBio").hidden = false;
-$("tabBioBtn").setAttribute("data-variant", "secondary");
-$("tabSenhaBtn").setAttribute("data-variant", "outline");
-});
-$("btnLoginSenha").addEventListener("click", loginPassword);
-$("inpSenha").addEventListener("keydown", function (e) { if (e.key === "Enter") loginPassword(); });
-$("btnCamStart").addEventListener("click", function () {
-stopCamera();
-startCamera($("camVideo"), $("camStatus")).then(function (s) { camStream = s; }).catch(function () {});
-});
-$("btnCapture").addEventListener("click", bioVerify);
-$("btnLogout").addEventListener("click", logout);
+  document.querySelectorAll(".tab-link").forEach(function (b) {
+    b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
+  });
 
-document.querySelectorAll("#punchGrid button[data-type]").forEach(function (b) {
-b.addEventListener("click", function () { registerPunch(b.getAttribute("data-type")); });
-});
-$("btnPrintDay").addEventListener("click", function () { window.print(); });
-$("btnCopyDay").addEventListener("click", function () {
-var emp = findEmp(session.employeeId);
-if (!emp) { toast("Identifique-se primeiro.", "error"); return; }
-var day = getDay(emp.id, todayISO()) || {};
-var txt = "Ponto " + todayISO() + " - " + emp.name + ": Entrada " + (day.entrada || "-") + ", Intervalo " + (day.saidaIntervalo || "-") + ", Retorno " + (day.retornoIntervalo || "-") + ", Saida " + (day.saida || "-") + ". Horas " + fmtMinutesHM(workedMinutes(day)) + ".";
-if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("Resumo copiado.", "success"); }, function () { toast("Não foi possível copiar.", "error"); });
-});
+  $("tabSenhaBtn").addEventListener("click", function () {
+    $("authSenha").hidden = false;
+    $("authBio").hidden = true;
+    $("tabSenhaBtn").setAttribute("data-variant", "secondary");
+    $("tabBioBtn").setAttribute("data-variant", "outline");
+    stopCamera();
+    resetBioState();
+  });
+  $("tabBioBtn").addEventListener("click", function () {
+    $("authSenha").hidden = true;
+    $("authBio").hidden = false;
+    $("tabBioBtn").setAttribute("data-variant", "secondary");
+    $("tabSenhaBtn").setAttribute("data-variant", "outline");
+    resetBioState();
+  });
+  $("selFuncionarioBio").addEventListener("change", resetBioState);
 
-$("btnAdminRel").addEventListener("click", function () { adminUnlock("adminPwdRel"); });
-$("btnAdminFunc").addEventListener("click", function () { adminUnlock("adminPwdFunc"); });
-$("btnAdminCfg").addEventListener("click", function () { adminUnlock("adminPwdCfg"); });
+  $("btnLoginSenha").addEventListener("click", loginPassword);
+  $("inpSenha").addEventListener("keydown", function (e) { if (e.key === "Enter") loginPassword(); });
 
-["relFunc", "relMes", "relAno"].forEach(function (id) {
-$(id).addEventListener("change", renderRelatorios);
-});
-$("btnDlMes").addEventListener("click", function () {
-var ym = relYM();
-var sel = $("relFunc").value;
-var emp = sel === "__ALL__" ? state.employees[0] : findEmp(sel);
-if (!emp) { toast("Selecione um funcionário.", "error"); return; }
-downloadText(buildCsv(emp.id, ym.year, ym.month), fileName(emp.id, ym.year, ym.month));
-toast("CSV gerado: " + objectKey(emp.id, ym.year, ym.month), "success");
-});
-$("btnDlTodosMes").addEventListener("click", function () {
-var ym = relYM();
-state.employees.forEach(function (e, i) {
-setTimeout(function () {
-downloadText(buildCsv(e.id, ym.year, ym.month), fileName(e.id, ym.year, ym.month));
-}, i * 300);
-});
-toast("CSV de todos os funcionários gerados para o mês.", "success");
-});
-$("btnDlConsolidado").addEventListener("click", function () {
-var ym = relYM();
-var lines = [];
-state.employees.forEach(function (e) {
-buildCsvRows(e.id, ym.year, ym.month).forEach(function (r) { lines.push(e.id + ";" + r); });
-});
-downloadText("\uFEFF" + lines.join("\r\n") + "\r\n", "FADA2W_Ponto_Consolidado_" + ym.year + "-" + pad2(ym.month) + ".csv");
-toast("Consolidado gerado com todos os funcionários.", "success");
-});
-$("btnDlServidor").addEventListener("click", function () {
-var ym = relYM();
-var sel = $("relFunc").value;
-var emp = sel === "__ALL__" ? state.employees[0] : findEmp(sel);
-if (!emp) return;
-downloadFromServer(objectKey(emp.id, ym.year, ym.month));
-});
+  $("btnCamStart").addEventListener("click", function () {
+    stopCamera();
+    resetBioState();
+    startCamera($("camVideo"), $("camStatus")).then(function (s) { camStream = s; }).catch(function () {});
+  });
+  $("btnCapture").addEventListener("click", bioVerify);
+  $("btnLogout").addEventListener("click", logout);
 
-$("btnNovoFunc").addEventListener("click", function () { openFuncForm(null); });
-$("btnCancelFunc").addEventListener("click", function () { funcEditing = null; $("funcFormCard").hidden = true; });
-$("btnSalvarFunc").addEventListener("click", saveFunc);
-$("fNome").addEventListener("input", updateFuncPreview);
-$("fSenha").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); });
+  document.querySelectorAll("#punchGrid button[data-type]").forEach(function (b) {
+    b.addEventListener("click", function () { registerPunch(b.getAttribute("data-type")); });
+  });
 
-$("funcTable").addEventListener("click", function (e) {
-var b = e.target.closest("button[data-act]");
-if (!b) return;
-var emp = findEmp(b.getAttribute("data-id"));
-if (!emp) return;
-var act = b.getAttribute("data-act");
-if (act === "edit") openFuncForm(emp);
-if (act === "pwd") {
-$("newPwd").value = "";
-$("dlgPwd").showModal();
-$("btnConfirmPwd").onclick = function () {
-var v = $("newPwd").value.trim();
-if (!/^\d{4,6}$/.test(v)) { toast("A senha deve ter de 4 a 6 dígitos.", "error"); return; }
-emp.pwd = v; persistAll();
-audit("administrador", "Redefinição de senha", emp.name);
-$("dlgPwd").close();
-toast("Senha redefinida para " + emp.name + ".", "success");
-};
+  $("btnPrintDay").addEventListener("click", function () { window.print(); });
+  $("btnCopyDay").addEventListener("click", function () {
+    var emp = findEmp(session.employeeId);
+    if (!emp) { toast("Identifique-se primeiro.", "error"); return; }
+    var day = getDay(emp.id, todayISO()) || {};
+    var txt = "Ponto " + todayISO() + " - " + emp.name + ": Entrada " + (day.entrada || "-") +
+      ", Intervalo " + (day.saidaIntervalo || "-") + ", Retorno " + (day.retornoIntervalo || "-") +
+      ", Saida " + (day.saida || "-") + ". Horas " + fmtMinutesHM(workedMinutes(day)) + ".";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(function () {
+        toast("Resumo copiado.", "success");
+      }, function () { toast("Não foi possível copiar.", "error"); });
+    }
+  });
+
+  $("btnAdminRel").addEventListener("click", function () { adminUnlock("adminPwdRel"); });
+  $("btnAdminFunc").addEventListener("click", function () { adminUnlock("adminPwdFunc"); });
+  $("btnAdminCfg").addEventListener("click", function () { adminUnlock("adminPwdCfg"); });
+
+  ["relFunc", "relMes", "relAno"].forEach(function (id) {
+    $(id).addEventListener("change", renderRelatorios);
+  });
+
+  $("btnDlMes").addEventListener("click", function () {
+    var ym = relYM();
+    var sel = $("relFunc").value;
+    var emp = sel === "__ALL__" ? state.employees[0] : findEmp(sel);
+    if (!emp) { toast("Selecione um funcionário.", "error"); return; }
+    downloadText(buildCsv(emp.id, ym.year, ym.month), fileName(emp.id, ym.year, ym.month));
+    toast("CSV gerado: " + objectKey(emp.id, ym.year, ym.month), "success");
+  });
+  $("btnDlTodosMes").addEventListener("click", function () {
+    var ym = relYM();
+    state.employees.forEach(function (e, i) {
+      setTimeout(function () {
+        downloadText(buildCsv(e.id, ym.year, ym.month), fileName(e.id, ym.year, ym.month));
+      }, i * 300);
+    });
+    toast("CSV de todos os funcionários gerados para o mês.", "success");
+  });
+  $("btnDlConsolidado").addEventListener("click", function () {
+    var ym = relYM();
+    var lines = [];
+    state.employees.forEach(function (e) {
+      buildCsvRows(e.id, ym.year, ym.month).forEach(function (r) { lines.push(e.id + ";" + r); });
+    });
+    downloadText("\uFEFF" + lines.join("\r\n") + "\r\n",
+      "FADA2W_Ponto_Consolidado_" + ym.year + "-" + pad2(ym.month) + ".csv");
+    toast("Consolidado gerado com todos os funcionários.", "success");
+  });
+  $("btnDlServidor").addEventListener("click", function () {
+    var ym = relYM();
+    var sel = $("relFunc").value;
+    var emp = sel === "__ALL__" ? state.employees[0] : findEmp(sel);
+    if (!emp) return;
+    downloadFromServer(objectKey(emp.id, ym.year, ym.month));
+  });
+
+  $("btnNovoFunc").addEventListener("click", function () { openFuncForm(null); });
+  $("btnCancelFunc").addEventListener("click", function () {
+    funcEditing = null;
+    $("funcFormCard").hidden = true;
+  });
+  $("btnSalvarFunc").addEventListener("click", saveFunc);
+  $("fNome").addEventListener("input", updateFuncPreview);
+  $("fSenha").addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 6);
+  });
+
+  $("funcTable").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (!b) return;
+    var emp = findEmp(b.getAttribute("data-id"));
+    if (!emp) return;
+    var act = b.getAttribute("data-act");
+
+    if (act === "edit") openFuncForm(emp);
+
+    if (act === "pwd") {
+      $("newPwd").value = "";
+      $("dlgPwd").showModal();
+      $("btnConfirmPwd").onclick = function () {
+        var v = $("newPwd").value.trim();
+        if (!/^\d{4,6}$/.test(v)) { toast("A senha deve ter de 4 a 6 dígitos.", "error"); return; }
+        emp.pwd = v;
+        persistAll();
+        audit("administrador", "Redefinição de senha", emp.name);
+        $("dlgPwd").close();
+        toast("Senha redefinida para " + emp.name + ".", "success");
+      };
+    }
+
+    if (act === "bio") openEnroll(emp);
+
+    if (act === "del") {
+      $("delText").textContent = "Confirmar exclusão de " + emp.name + " (" + emp.id +
+        ")? Os registros já salvos permanecem no histórico.";
+      $("dlgDelete").showModal();
+      $("btnConfirmDelete").onclick = function () {
+        state.employees = state.employees.filter(function (x) { return x !== emp; });
+        persistAll();
+        audit("administrador", "Exclusão de funcionário", emp.name);
+        $("dlgDelete").close();
+        renderFuncionarios();
+        toast("Funcionário excluído.", "success");
+      };
+    }
+  });
+
+  $("btnEnrollCapture").addEventListener("click", enrollCapture);
+  $("btnEnrollCancel").addEventListener("click", closeEnroll);
+  $("dlgBio").addEventListener("close", stopEnrollCamera);
+
+  $("btnSyncAll").addEventListener("click", function () {
+    syncAll(true).then(function () { toast("Sincronização concluída.", "success"); });
+  });
+  $("btnReprocessAll").addEventListener("click", function () {
+    state.queue.forEach(function (q) {
+      if (q.status !== "concluido") { q.nextAt = 0; q.status = "pendente"; }
+    });
+    persist("queue");
+    syncAll(true).then(function () { toast("Fila reprocessada.", "success"); });
+  });
+
+  $("queueTable").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (!b) return;
+    var key = b.getAttribute("data-key");
+    var q = null;
+    for (var i = 0; i < state.queue.length; i++) {
+      if (state.queue[i].key === key) { q = state.queue[i]; break; }
+    }
+    if (!q) {
+      toast("Este item não está mais na fila.", "error");
+      renderSync();
+      return;
+    }
+    var act = b.getAttribute("data-act");
+
+    if (act === "retry") {
+      q.nextAt = 0;
+      q.status = "pendente";
+      persist("queue");
+      sendItem(q).then(function () { toast("Envio tentado novamente.", "success"); });
+    }
+    if (act === "discard") {
+      pendingDiscard = q;
+      $("discardText").textContent = "Descartar o envio de " + q.key + "?";
+      $("dlgDiscard").showModal();
+    }
+  });
+
+  $("btnDiscardStep1").addEventListener("click", function () {
+    $("dlgDiscard").close();
+    $("dlgDiscard2").showModal();
+  });
+  $("btnDiscardFinal").addEventListener("click", function () {
+    if (pendingDiscard) {
+      state.queue = state.queue.filter(function (q) { return q !== pendingDiscard; });
+      persist("queue");
+      audit("administrador", "Descarte de item da fila", pendingDiscard.key);
+    }
+    pendingDiscard = null;
+    $("dlgDiscard2").close();
+    renderSync();
+    toast("Item descartado. O registro continua salvo localmente.");
+  });
+
+  $("btnSaveCfg").addEventListener("click", function () {
+    cfg.endpoint = $("cfgEndpoint").value.trim() || "/api/ponto";
+    cfg.token = $("cfgToken").value.trim();
+    cfg.prefix = $("cfgPrefix").value.trim() || "Aplicativos/Ponto_FADA2W";
+    var th = parseFloat($("cfgThreshold").value);
+    cfg.threshold = isNaN(th) ? 0.12 : th;
+    persist("config");
+    audit("administrador", "Alteração de configuração", "sincronização e limiar");
+    connState = "unverified";
+    updateIndicator();
+    toast("Configurações salvas.", "success");
+  });
+  $("btnTestConn").addEventListener("click", testConnection);
+
+  $("btnSaveJornada").addEventListener("click", function () {
+    cfg.jornadaModo = $("cfgJornadaModo").value;
+    cfg.jornadaMinutos = parseInt($("cfgJornadaMinutos").value, 10) || 480;
+    persist("config");
+    audit("administrador", "Alteração de configuração", "jornada " + cfg.jornadaModo);
+    renderPunch();
+    toast("Jornada atualizada.", "success");
+  });
+  $("cfgJornadaModo").addEventListener("change", function () {
+    $("cfgJornadaMinutosWrap").hidden = this.value !== "minutos";
+  });
+
+  $("btnSaveAdmin").addEventListener("click", function () {
+    var v = $("cfgNewAdmin").value;
+    if (v.length < 4) { toast("Use pelo menos 4 caracteres.", "error"); return; }
+    cfg.adminPwd = v;
+    persist("config");
+    audit("administrador", "Alteração de configuração", "senha de administrador");
+    $("cfgNewAdmin").value = "";
+    toast("Senha de administrador alterada.", "success");
+  });
+
+  $("btnAddHol").addEventListener("click", function () {
+    var d = $("holDate").value, n = $("holName").value.trim();
+    if (!d || !n) { toast("Informe data e nome do feriado.", "error"); return; }
+    state.holidays.push({ date: d, name: n });
+    persist("holidays");
+    audit("administrador", "Cadastro de feriado", d + " " + n);
+    $("holName").value = "";
+    renderHolidays();
+    toast("Feriado cadastrado.", "success");
+  });
+  $("holTable").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act='delhol']");
+    if (!b) return;
+    var d = b.getAttribute("data-date");
+    state.holidays = state.holidays.filter(function (h) { return h.date !== d; });
+    persist("holidays");
+    renderHolidays();
+    toast("Feriado removido.");
+  });
+
+  $("btnAdjust").addEventListener("click", function () {
+    var id = $("adjFunc").value, d = $("adjDate").value, t = $("adjType").value, v = $("adjValue").value;
+    var emp = findEmp(id);
+    if (!emp || !d || !v) { toast("Preencha funcionário, data e horário.", "error"); return; }
+    var before = (getDay(id, d) || {})[t] || "vazio";
+    setMark(id, d, t, v);
+    audit("administrador", "Ajuste manual de marcação",
+      emp.name + " " + d + " " + TYPE_LABEL[t] + ": " + before + " para " + v);
+    toast("Ajuste registrado no log de auditoria.", "success");
+    enqueue(id, parseInt(d.slice(0, 4), 10), parseInt(d.slice(5, 7), 10));
+    renderPunch();
+  });
+
+  $("btnWipe").addEventListener("click", function () {
+    $("wipeInput").value = "";
+    $("dlgWipe").showModal();
+  });
+  $("btnWipeConfirm").addEventListener("click", function () {
+    if ($("wipeInput").value.trim() !== "APAGAR") { toast("Digite APAGAR para confirmar.", "error"); return; }
+    [K.employees, K.punches, K.queue, K.audit, K.config, K.holidays, K.session, K.sent].forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+    location.reload();
+  });
+
+  window.addEventListener("online", function () {
+    online = true;
+    connState = "unverified";
+    updateIndicator();
+    syncAll(true);
+  });
+  window.addEventListener("offline", function () {
+    online = false;
+    connState = "offline";
+    updateIndicator();
+  });
 }
-if (act === "bio") openEnroll(emp);
-if (act === "del") {
-$("delText").textContent = "Confirmar exclusão de " + emp.name + " (" + emp.id + ")? Os registros já salvos permanecem no histórico.";
-$("dlgDelete").showModal();
-$("btnConfirmDelete").onclick = function () {
-state.employees = state.employees.filter(function (x) { return x !== emp; });
-persistAll();
-audit("administrador", "Exclusão de funcionário", emp.name);
-$("dlgDelete").close();
-renderFuncionarios();
-toast("Funcionário excluído.", "success");
-};
-}
-});
 
-$("btnEnrollCapture").addEventListener("click", enrollCapture);
-$("btnEnrollCancel").addEventListener("click", closeEnroll);
-$("dlgBio").addEventListener("close", stopEnrollCamera);
-
-$("btnSyncAll").addEventListener("click", function () {
-syncAll(true).then(function () { toast("Sincronização concluída.", "success"); });
-});
-$("btnReprocessAll").addEventListener("click", function () {
-state.queue.forEach(function (q) { if (q.status !== "concluido") { q.nextAt = 0; q.status = "pendente"; } });
-persist("queue");
-syncAll(true).then(function () { toast("Fila reprocessada.", "success"); });
-});
-$("queueTable").addEventListener("click", function (e) {
-var b = e.target.closest("button[data-act]");
-if (!b) return;
-var idx = parseInt(b.getAttribute("data-idx"), 10);
-var q = state.queue[idx];
-if (!q) return;
-var act = b.getAttribute("data-act");
-if (act === "retry") {
-q.nextAt = 0; q.status = "pendente";
-persist("queue");
-sendItem(q).then(function () { toast("Envio tentado novamente.", "success"); });
-}
-if (act === "discard") {
-pendingDiscard = q;
-$("discardText").textContent = "Descartar o envio de " + q.key + "?";
-$("dlgDiscard").showModal();
-}
-});
-$("btnDiscardStep1").addEventListener("click", function () {
-$("dlgDiscard").close();
-$("dlgDiscard2").showModal();
-});
-$("btnDiscardFinal").addEventListener("click", function () {
-if (pendingDiscard) {
-state.queue = state.queue.filter(function (q) { return q !== pendingDiscard; });
-persist("queue");
-audit("administrador", "Descarte de item da fila", pendingDiscard.key);
-}
-pendingDiscard = null;
-$("dlgDiscard2").close();
-renderSync();
-toast("Item descartado. O registro continua salvo localmente.");
-});
-
-$("btnSaveCfg").addEventListener("click", function () {
-cfg.endpoint = $("cfgEndpoint").value.trim() || "/api/ponto";
-cfg.token = $("cfgToken").value.trim();
-cfg.prefix = $("cfgPrefix").value.trim() || "Aplicativos/Ponto_FADA2W";
-var th = parseFloat($("cfgThreshold").value);
-cfg.threshold = isNaN(th) ? 0.12 : th;
-persist("config");
-audit("administrador", "Alteração de configuração", "sincronização e limiar");
-updateIndicator();
-toast("Configurações salvas.", "success");
-});
-$("btnTestConn").addEventListener("click", testConnection);
-$("btnSaveJornada").addEventListener("click", function () {
-cfg.jornadaModo = $("cfgJornadaModo").value;
-cfg.jornadaMinutos = parseInt($("cfgJornadaMinutos").value, 10) || 480;
-persist("config");
-audit("administrador", "Alteração de configuração", "jornada " + cfg.jornadaModo);
-renderPunch();
-toast("Jornada atualizada.", "success");
-});
-$("cfgJornadaModo").addEventListener("change", function () {
-$("cfgJornadaMinutosWrap").hidden = this.value !== "minutos";
-});
-$("btnSaveAdmin").addEventListener("click", function () {
-var v = $("cfgNewAdmin").value;
-if (v.length < 4) { toast("Use pelo menos 4 caracteres.", "error"); return; }
-cfg.adminPwd = v;
-persist("config");
-audit("administrador", "Alteração de configuração", "senha de administrador");
-$("cfgNewAdmin").value = "";
-toast("Senha de administrador alterada.", "success");
-});
-$("btnAddHol").addEventListener("click", function () {
-var d = $("holDate").value, n = $("holName").value.trim();
-if (!d || !n) { toast("Informe data e nome do feriado.", "error"); return; }
-state.holidays.push({ date: d, name: n });
-persist("holidays");
-audit("administrador", "Cadastro de feriado", d + " " + n);
-$("holName").value = "";
-renderHolidays();
-toast("Feriado cadastrado.", "success");
-});
-$("holTable").addEventListener("click", function (e) {
-var b = e.target.closest("button[data-act='delhol']");
-if (!b) return;
-var d = b.getAttribute("data-date");
-state.holidays = state.holidays.filter(function (h) { return h.date !== d; });
-persist("holidays");
-renderHolidays();
-toast("Feriado removido.");
-});
-$("btnAdjust").addEventListener("click", function () {
-var id = $("adjFunc").value, d = $("adjDate").value, t = $("adjType").value, v = $("adjValue").value;
-var emp = findEmp(id);
-if (!emp || !d || !v) { toast("Preencha funcionário, data e horário.", "error"); return; }
-var before = (getDay(id, d) || {})[t] || "vazio";
-setMark(id, d, t, v);
-audit("administrador", "Ajuste manual de marcação", emp.name + " " + d + " " + TYPE_LABEL[t] + ": " + before + " para " + v);
-toast("Ajuste registrado no log de auditoria.", "success");
-enqueue(id, parseInt(d.slice(0, 4), 10), parseInt(d.slice(5, 7), 10));
-renderPunch();
-});
-$("btnWipe").addEventListener("click", function () {
-$("wipeInput").value = "";
-$("dlgWipe").showModal();
-});
-$("btnWipeConfirm").addEventListener("click", function () {
-if ($("wipeInput").value.trim() !== "APAGAR") { toast("Digite APAGAR para confirmar.", "error"); return; }
-[K.employees, K.punches, K.queue, K.audit, K.config, K.holidays, K.session].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-location.reload();
-});
-
-window.addEventListener("online", function () {
-online = true;
-connState = "unknown";
-updateIndicator();
-syncAll(true);
-});
-window.addEventListener("offline", function () {
-online = false;
-connState = "offline";
-updateIndicator();
-});
-}
-
-// ---------- boot ----------
+// ---------- inicialização ----------
 function boot() {
-populateSelects();
-bind();
-if (session.employeeId && findEmp(session.employeeId)) loginAs(session.employeeId);
-renderWho();
-renderPunch();
-renderClock();
-setInterval(renderClock, 1000);
-setInterval(function () { renderPunch(); }, 15000);
-renderConfig();
-renderAdminLocks();
-renderPendencias();
-updateIndicator();
-refreshCurrentMonthQueues();
-startSyncTimer();
-if (pendingCount() > 0) syncAll(false);
-updateFuncPreview();
+  populateSelects();
+  bind();
+  if (session.employeeId && findEmp(session.employeeId)) loginAs(session.employeeId);
+  renderWho();
+  renderPunch();
+  renderClock();
+  setInterval(renderClock, 1000);
+  setInterval(function () { renderPunch(); }, 15000);
+  renderConfig();
+  renderAdminLocks();
+  renderPendencias();
+  updateIndicator();
+  if (cfg.token) testConnection();
+  refreshCurrentMonthQueues();
+  startSyncTimer();
+  if (pendingCount() > 0) syncAll(false);
+  updateFuncPreview();
 }
 
 document.addEventListener("DOMContentLoaded", boot);
+
 })();
 </script>
 </body>

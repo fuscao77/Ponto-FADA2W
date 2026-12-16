@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ponto FADA2W - Cloudflare R2</title>
+<title>Ponto Eletrônico - FADA2W</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1033,2310 +1033,1181 @@ table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: ce
 --accent: #1e3a5f;
 --accent-contrast: #ffffff;
 }
-body {
-background: #eef1f5;
-}
-.ponto-card {
-background: #ffffff;
-border-radius: 10px;
-box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
-border: 1px solid #e2e8f0;
-padding: 20px;
-}
-.brand-mark {
-width: 40px;
-height: 40px;
-border-radius: 10px;
-background: var(--accent);
-color: #fff;
-display: flex;
-align-items: center;
-justify-content: center;
-font-weight: 700;
-letter-spacing: -0.5px;
-flex-shrink: 0;
-}
-.clock-big {
-font-size: clamp(2.2rem, 6vw, 3.4rem);
-font-weight: 700;
-font-variant-numeric: tabular-nums;
-color: var(--accent-text);
-letter-spacing: -1px;
-}
-.punch-grid {
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 12px;
-}
-.punch-btn {
-min-height: 84px;
-font-size: 1rem;
-font-weight: 600;
-flex-direction: column;
-gap: 4px;
-}
-.punch-btn small {
-font-weight: 400;
-font-size: 0.75rem;
-opacity: 0.9;
-}
-.punch-btn:disabled {
-opacity: 0.45;
-cursor: not-allowed;
-}
-.status-dot {
-display: inline-block;
-width: 9px;
-height: 9px;
-border-radius: 50%;
-margin-right: 6px;
-vertical-align: middle;
-}
-.dot-ok { background: #16a34a; }
-.dot-off { background: #dc2626; }
-.dot-warn { background: #d97706; }
-.dot-pending { background: #2563eb; }
-.nav-tabs-wrap {
-display: flex;
-flex-wrap: wrap;
-gap: 6px;
-}
-.tab-link {
-padding: 8px 14px;
-border-radius: 8px;
-border: 1px solid #cbd5e1;
-background: #fff;
-color: #1e293b;
-font-size: 0.875rem;
-cursor: pointer;
-}
-.tab-link[aria-selected="true"] {
-background: var(--accent);
-color: #fff;
-border-color: var(--accent);
-}
-.view { display: none; }
-.view.active { display: block; }
-.cam-wrap {
-position: relative;
-width: 100%;
-max-width: 360px;
-aspect-ratio: 3 / 4;
-background: #0f172a;
-border-radius: 10px;
-overflow: hidden;
-margin: 0 auto;
-}
-.cam-wrap video {
-width: 100%;
-height: 100%;
-object-fit: cover;
-transform: scaleX(-1);
-}
-.cam-guide {
-position: absolute;
-inset: 12% 18%;
-border: 3px dashed rgba(255,255,255,0.85);
-border-radius: 50%;
-pointer-events: none;
-}
-.warn-box {
-background: #fffbeb;
-border: 1px solid #fcd34d;
-color: #78350f;
-border-radius: 8px;
-padding: 12px 14px;
-font-size: 0.85rem;
-line-height: 1.5;
-}
-.danger-box {
-background: #fef2f2;
-border: 1px solid #fca5a5;
-color: #7f1d1d;
-border-radius: 8px;
-padding: 12px 14px;
-font-size: 0.85rem;
-}
-.offline-strip {
-background: #fef3c7;
-color: #78350f;
-border-bottom: 1px solid #fcd34d;
-padding: 10px 16px;
-font-size: 0.875rem;
-}
-.incomplete { background: #fef9c3 !important; }
-.weekend td { color: #475569; }
-.holiday td { background: #e0e7ff !important; }
-.mono-path {
-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-font-size: 0.78rem;
-word-break: break-all;
-}
-.lock-msg { color: #991b1b; }
-.file-preview {
-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-font-size: 0.8rem;
-background: #f1f5f9;
-border-radius: 6px;
-padding: 8px 10px;
-word-break: break-all;
-}
-.header-main {
-background: #ffffff;
-border-bottom: 1px solid #e2e8f0;
-position: sticky;
-top: 0;
-z-index: 30;
-}
-.hero-tint {
-background: linear-gradient(135deg, #e8eef7 0%, #ffffff 70%);
-}
-@media (max-width: 640px) {
-.punch-grid { grid-template-columns: 1fr; }
-}
-@media print {
-.header-main, .tab-nav-wrap, .no-print, .shell-footer, button { display: none !important; }
-body { background: #fff; }
-.ponto-card { box-shadow: none; border: 1px solid #ccc; }
-}
-.items-center { align-items: center; }
-.justify-center { justify-content: center; }
-.justify-end { justify-content: flex-end; }
-.wrap { flex-wrap: wrap; }
-.uppercase { text-transform: uppercase; }
+*{box-sizing:border-box}
+html,body{margin:0;background:#eef1f5;color:#1e293b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body{min-height:100vh;overflow-x:hidden}
+.app{max-width:480px;margin:0 auto;padding:20px;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+.screen{display:none;flex-direction:column;gap:12px}
+.screen.on{display:flex}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:16px}
+.h-title{font-size:20px;font-weight:700;color:#1e3a5f;text-align:center;margin:0}
+.h-sub{font-size:14px;color:#64748b;margin:0;text-align:center}
+.h-card{font-size:16px;font-weight:700;color:#1e293b;margin:0}
+.muted{color:#64748b}
+.small{font-size:12px;color:#64748b}
+.foot{font-size:11px;color:#94a3b8;text-align:center;margin-top:auto;padding-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:10px;border:1px solid transparent;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;padding:10px 14px;text-align:center}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:#1e3a5f;color:#fff;min-height:56px;font-size:17px}
+.btn-secondary{background:#fff;border-color:#cbd5e1;color:#1e3a5f;min-height:56px;font-size:17px}
+.btn-ghost{background:transparent;color:#1e3a5f;min-height:44px;width:auto;justify-self:start;padding:8px 6px;font-size:14px}
+.btn-link{background:transparent;color:#64748b;min-height:44px;font-size:14px;text-decoration:underline}
+.btn-small{min-height:36px;width:auto;font-size:13px;padding:6px 10px;background:#fff;border-color:#cbd5e1;color:#1e3a5f;border-radius:8px}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-stack{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600;color:#1e293b}
+.input{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1e293b}
+.input:focus,.btn:focus-visible,summary:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row-start{display:flex;align-items:center;gap:8px}
+.clock{font-size:clamp(2.8rem,14vw,4rem);font-weight:700;color:#1e3a5f;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;word-break:break-all;color:#475569}
+.status{display:flex;align-items:center;gap:6px;font-size:11px;color:#475569}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bar-ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+.bar-err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:14px}
+.bar-warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:14px}
+.bar-info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:14px}
+.alert{font-size:14px;color:#991b1b;min-height:0}
+.hidden{display:none!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mark{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px}
+.mark b{display:block;font-size:12px;color:#64748b;font-weight:600}
+.mark span{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
+.stat b{display:block;font-size:12px;color:#64748b;font-weight:600}
+.stat span{font-size:20px;font-weight:700;color:#1e3a5f;font-variant-numeric:tabular-nums}
+.day{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:8px 10px;border-radius:8px;font-size:12px;border-bottom:1px solid #f1f5f9}
+.day.incomplete{background:#fef9c3}
+.day.weekend{color:#94a3b8}
+.day.holiday{background:#dbeafe}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1e40af}
+.pill.off{background:#f1f5f9;color:#475569}
+.pill.warn{background:#fef3c7;color:#92400e}
+dialog{border:none;border-radius:12px;padding:0;max-width:420px;width:calc(100% - 40px);box-shadow:0 20px 40px rgba(15,23,42,.25)}
+dialog::backdrop{background:rgba(15,23,42,.5)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:440px;width:calc(100% - 40px);display:none}
+.toast.on{display:block}
+.strength{font-size:12px;font-weight:600}
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;color:#1e3a5f;background:#e2e8f0;padding:4px 10px;border-radius:999px;align-self:center}
+.stepbox{font-size:14px;display:flex;flex-direction:column;gap:6px}
+.step{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ok{color:#166534;font-weight:600}.bad{color:#991b1b;font-weight:600}
+details{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
+details summary{cursor:pointer;font-weight:600;font-size:14px}
+table.lite{width:100%;border-collapse:collapse;font-size:12px}
+table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text-align:left}
 </style>
 </head>
 <body>
+<div class="app">
 
-<div id="offlineStrip" class="offline-strip" hidden role="status">
-Sem conexão. Os registros estão salvos no aparelho e serão enviados quando a conexão voltar.
-</div>
+<!-- INICIO -->
+<section class="screen on" id="inicio">
+<h1 class="h-title">Ponto Eletrônico - FADA2W</h1>
+<div class="clock" id="clockBig">00:00:00</div>
+<button class="btn btn-primary" data-go="identificacao">Registrar Ponto</button>
+<button class="btn btn-secondary" data-go="login-admin">Login</button>
+<button class="btn btn-link hidden" id="btnConfigurar" data-go="configuracao-inicial">Configurar</button>
+<div class="foot">Dados salvos neste aparelho e enviados ao armazenamento configurado.</div>
+</section>
 
-<header class="header-main">
-<div class="shell-container p-3">
-<div class="row between items-center gap-3">
-<div class="row items-center gap-3">
-<div class="brand-mark" aria-hidden="true">F2</div>
-<div>
-<div class="row items-center gap-2">
-<h1 class="text-lg font-bold m-0">Ponto Eletrônico</h1>
-<span class="shell-badge" id="companyBadge">FADA2W</span>
-</div>
-<p class="muted text-xs m-0">Registro de jornada com envio ao Cloudflare R2</p>
-</div>
-</div>
-<div class="row items-center gap-3">
-<div class="text-sm" id="syncIndicator" role="status" aria-live="polite">
-<span class="status-dot dot-pending"></span><span id="syncIndicatorText">Não verificado</span>
-</div>
-<div class="text-sm muted" id="whoami">Nenhum funcionário logado</div>
-<button class="btn" data-variant="outline" data-size="sm" id="btnLogout" hidden>Sair</button>
-</div>
-</div>
-</div>
-</header>
-
-<main class="shell-container p-4">
-
-<nav class="tab-nav-wrap mb-4 no-print" aria-label="Navegação principal">
-<div class="nav-tabs-wrap" role="tablist">
-<button class="tab-link" role="tab" data-view="ponto" aria-selected="true">Ponto</button>
-<button class="tab-link" role="tab" data-view="relatorios" aria-selected="false">Relatórios</button>
-<button class="tab-link" role="tab" data-view="funcionarios" aria-selected="false">Funcionários</button>
-<button class="tab-link" role="tab" data-view="sincronizacao" aria-selected="false">Sincronização</button>
-<button class="tab-link" role="tab" data-view="configuracoes" aria-selected="false">Configurações</button>
-</div>
-</nav>
-
-<!-- ===================== PONTO ===================== -->
-<section id="view-ponto" class="view active">
-<div class="row between items-center mb-4 gap-3">
-<div>
-<span class="eyebrow">Quiosque de batida</span>
-<h2 class="text-2xl font-bold m-0 mt-1">Registro de ponto</h2>
-<p class="muted text-sm m-0 mt-1">Identifique-se por senha ou biometria facial e registre a marcação do momento.</p>
-</div>
-<div class="row gap-2">
-<span class="shell-badge" id="pendingBadgePonto">0 pendências</span>
-</div>
-</div>
-
-<div class="shell-grid cols-2 gap-4">
-<div class="ponto-card" id="authCard">
-<h3 class="text-base font-semibold m-0">Identificação</h3>
-<p class="muted text-xs mt-1 mb-3">Escolha o método de autenticação do funcionário.</p>
-<div class="row gap-2 mb-3">
-<button class="btn" data-variant="secondary" data-size="sm" id="tabSenhaBtn">Senha</button>
-<button class="btn" data-variant="outline" data-size="sm" id="tabBioBtn">Biometria facial</button>
-</div>
-
-<div id="authSenha">
-<div class="field mb-3">
-<label for="selFuncionario" class="text-sm">Funcionário</label>
-<select class="input" id="selFuncionario"></select>
-<span class="muted text-xs">Selecione pelo nome cadastrado.</span>
-</div>
-<div class="field mb-3">
-<label for="inpSenha" class="text-sm">Senha numérica</label>
-<input class="input" id="inpSenha" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="4 a 6 dígitos">
-<span class="muted text-xs">Após 5 tentativas erradas o acesso fica bloqueado nesta sessão.</span>
-</div>
-<div class="row gap-2">
-<button class="btn grow" id="btnLoginSenha">Entrar</button>
-</div>
-<p class="text-xs lock-msg mt-2" id="lockMsg" hidden></p>
-</div>
-
-<div id="authBio" hidden>
-<div class="warn-box mb-3">
-A verificação facial é local e demonstrativa. Não há prova de vivacidade e não há certificação biométrica. Dados biométricos exigem consentimento do titular e tratamento conforme a LGPD.
-</div>
-<div class="field mb-3">
-<label for="selFuncionarioBio" class="text-sm">Funcionário</label>
-<select class="input" id="selFuncionarioBio"></select>
-</div>
-<div class="cam-wrap mb-3">
-<video id="camVideo" autoplay playsinline muted></video>
-<div class="cam-guide" aria-hidden="true"></div>
-</div>
-<p class="text-xs muted text-center mb-2" id="camStatus">A câmera ainda não foi iniciada.</p>
-<div class="row gap-2 justify-center">
-<button class="btn" data-variant="outline" id="btnCamStart">Ativar câmera</button>
-<button class="btn" id="btnCapture">Capturar e verificar</button>
-</div>
-<p class="text-xs muted mt-2 text-center" id="bioAttempts">Tentativas restantes: 3</p>
-<p class="text-xs text-center mt-1" id="bioResult"></p>
-<p class="text-xs muted mt-2">A câmera exige permissão do navegador e conexão segura (HTTPS). Se não estiver disponível, use a senha.</p>
-</div>
-</div>
-
-<div class="ponto-card" id="punchCard">
-<div class="row between items-center mb-2">
-<span class="text-sm muted" id="dateLong">--</span>
-<span class="shell-badge" id="punchCounter">0 de 4 marcações</span>
-</div>
-<div class="clock-big" id="clockBig">00:00:00</div>
-<p class="muted text-xs mt-1 mb-4" id="whoLine">Faça login para registrar a marcação.</p>
-
-<div class="punch-grid" id="punchGrid">
-<button class="btn punch-btn" data-type="entrada" disabled>Entrada<small>Início da jornada</small></button>
-<button class="btn punch-btn" data-type="saidaIntervalo" disabled>Saída intervalo<small>Início do intervalo</small></button>
-<button class="btn punch-btn" data-type="retornoIntervalo" disabled>Retorno intervalo<small>Fim do intervalo</small></button>
-<button class="btn punch-btn" data-type="saida" disabled>Saída<small>Fim da jornada</small></button>
-</div>
-<p class="danger-box mt-3" id="blockReason" hidden></p>
-
-<div id="punchConfirm" class="ponto-card mt-3" hidden style="background:#f0fdf4;border-color:#86efac;">
-<p class="text-sm font-semibold m-0" id="punchConfirmText"></p>
-<p class="text-xs muted mt-1 m-0">Registro salvo no aparelho e enviado para a fila de sincronização.</p>
-</div>
-</div>
-</div>
-
-<div class="ponto-card mt-4" id="dayPanel">
-<div class="row between items-center mb-3">
-<div>
-<h3 class="text-base font-semibold m-0">Painel do dia</h3>
-<p class="muted text-xs mt-1 m-0">Marcações do funcionário logado na data de hoje.</p>
-</div>
-<span class="shell-badge" id="dayBalanceBadge">Saldo 0h00</span>
-</div>
-<div class="shell-grid cols-4 gap-3 mb-3">
-<div>
-<div class="muted text-xs">Entrada</div>
-<div class="font-semibold mono" id="dEnt">--:--</div>
-</div>
-<div>
-<div class="muted text-xs">Saída intervalo</div>
-<div class="font-semibold mono" id="dInt">--:--</div>
-</div>
-<div>
-<div class="muted text-xs">Retorno intervalo</div>
-<div class="font-semibold mono" id="dRet">--:--</div>
-</div>
-<div>
-<div class="muted text-xs">Saída</div>
-<div class="font-semibold mono" id="dSai">--:--</div>
-</div>
-</div>
-<div class="row between text-sm">
-<span>Horas trabalhadas: <strong id="dWorked">0h00</strong></span>
-<span class="muted">Jornada prevista: <span id="dPlan">8h00</span></span>
-</div>
-<p class="muted text-xs mt-2 mb-0">Saldo positivo indica horas extras, negativo indica horas devidas no dia.</p>
-</div>
-
-<div class="row gap-2 mt-4 no-print">
-<button class="btn" data-variant="ghost" data-size="sm" id="btnPrintDay">Imprimir comprovante</button>
-<button class="btn" data-variant="ghost" data-size="sm" id="btnCopyDay">Copiar resumo do dia</button>
+<!-- IDENTIFICACAO -->
+<section class="screen" id="identificacao">
+<button class="btn btn-ghost" data-go="inicio">Voltar</button>
+<h2 class="h-title">Identificar funcionário</h2>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+<div class="field"><label for="selFunc">Funcionário</label><select class="input" id="selFunc"></select></div>
+<div class="field"><label for="pinFunc">Senha</label><input class="input" id="pinFunc" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4 a 6 dígitos"></div>
+<div class="alert" id="pinAlert"></div>
+<button class="btn btn-primary" id="btnEntrarFunc">Entrar</button>
+<p class="small" style="margin:0">Selecione seu nome e digite sua senha.</p>
 </div>
 </section>
 
-<!-- ===================== RELATORIOS ===================== -->
-<section id="view-relatorios" class="view">
-<div class="row between items-center mb-4 gap-3">
-<div>
-<span class="eyebrow">Área administrativa</span>
-<h2 class="text-2xl font-bold m-0 mt-1">Relatórios mensais</h2>
-<p class="muted text-sm m-0 mt-1">Prévia idêntica ao conteúdo do CSV, com totais e downloads.</p>
+<!-- REGISTRO -->
+<section class="screen" id="registro">
+<div class="row">
+<div><div class="h-card" id="regNome">-</div><div class="small" id="regId"></div></div>
+<button class="btn btn-small" id="btnSairFunc">Sair</button>
 </div>
+<div class="row">
+<span class="muted" style="font-size:13px;font-variant-numeric:tabular-nums" id="regHora">00:00</span>
+<span class="muted" style="font-size:13px" id="regData"></span>
 </div>
+<div class="btn-stack" id="botoesPonto">
+<button class="btn btn-primary" style="min-height:64px" data-tipo="entrada">Entrada</button>
+<button class="btn btn-secondary" style="min-height:64px" data-tipo="saidaIntervalo">Saída intervalo</button>
+<button class="btn btn-secondary" style="min-height:64px" data-tipo="retornoIntervalo">Retorno intervalo</button>
+<button class="btn btn-secondary" style="min-height:64px" data-tipo="saida">Saída</button>
+</div>
+<div class="small" id="motivoBloqueio"></div>
+<div class="bar-ok hidden" id="faixaOk"></div>
+<div class="card">
+<div class="grid2" id="marcasDia"></div>
+<div class="row" style="margin-top:12px"><span class="muted">Total trabalhado</span><b id="totalDia">0h00</b></div>
+<div class="row" style="margin-top:6px"><span class="muted">Saldo</span><b id="saldoDia">0h00</b></div>
+</div>
+<div class="status"><span class="dot" id="dotSync" style="background:#2563eb"></span><span id="txtSync">Não verificado</span></div>
+</section>
 
-<div id="relLock" class="ponto-card">
-<h3 class="text-base font-semibold m-0">Acesso restrito</h3>
-<p class="muted text-xs mt-1 mb-3">Informe a senha de administrador para visualizar os relatórios.</p>
-<div class="field mb-3">
-<label for="adminPwdRel" class="text-sm">Senha de administrador</label>
-<input class="input" id="adminPwdRel" type="password" autocomplete="off" placeholder="Senha do administrador">
-</div>
-<button class="btn" id="btnAdminRel">Desbloquear</button>
-</div>
-
-<div id="relBody" hidden>
-<div class="ponto-card mb-4">
-<div class="shell-grid cols-3 gap-3">
-<div class="field">
-<label for="relFunc" class="text-sm">Funcionário</label>
-<select class="input" id="relFunc"></select>
-</div>
-<div class="field">
-<label for="relMes" class="text-sm">Mês</label>
-<select class="input" id="relMes"></select>
-</div>
-<div class="field">
-<label for="relAno" class="text-sm">Ano</label>
-<select class="input" id="relAno"></select>
-</div>
-</div>
-<p class="muted text-xs mt-2 mb-0">Dias com marcação incompleta aparecem destacados em amarelo; fins de semana e feriados têm destaque próprio.</p>
-</div>
-
-<div class="shell-grid cols-4 gap-3 mb-4" id="relKpis"></div>
-
-<div class="ponto-card mb-4">
-<div class="row between items-center mb-2">
-<div>
-<h3 class="text-base font-semibold m-0">Totais por funcionário</h3>
-<p class="muted text-xs m-0 mt-1">Resumo do mês selecionado para todos os cadastrados.</p>
-</div>
-</div>
-<div id="relTotalsTable"></div>
-</div>
-
-<div class="ponto-card mb-4">
-<div class="row between items-center mb-2">
-<div>
-<h3 class="text-base font-semibold m-0">Prévia do CSV</h3>
-<p class="muted text-xs m-0 mt-1" id="relPathLabel">Caminho completo do objeto no R2</p>
-</div>
-</div>
-<div class="file-preview mb-3" id="relPath"></div>
-<div id="relPreviewTable"></div>
-</div>
-
-<div class="row gap-2 wrap no-print">
-<button class="btn" id="btnDlMes">Baixar CSV do mês</button>
-<button class="btn" data-variant="secondary" id="btnDlTodosMes">Baixar todos os CSVs do mês</button>
-<button class="btn" data-variant="outline" id="btnDlConsolidado">Baixar consolidado</button>
-<button class="btn" data-variant="ghost" id="btnDlServidor">Baixar do servidor</button>
-</div>
-<p class="muted text-xs mt-2">O download do servidor consulta o endpoint configurado com a chave do arquivo e o token.</p>
+<!-- LOGIN ADMIN -->
+<section class="screen" id="login-admin">
+<button class="btn btn-ghost" data-go="inicio">Voltar</button>
+<h2 class="h-title">Login do administrador</h2>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+<div class="bar-warn hidden" id="supabaseAviso">Supabase não configurado neste aparelho. <button class="btn btn-ghost" style="display:inline;width:auto;min-height:0;padding:0;font-size:14px" data-go="configuracao-inicial">Configurar agora</button></div>
+<div class="field"><label for="adCpf">CPF</label><input class="input" id="adCpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="username"></div>
+<div class="field"><label for="adSenha">Senha</label>
+<div class="row" style="gap:8px"><input class="input" id="adSenha" type="password" autocomplete="current-password" style="flex:1"><button class="btn btn-small" id="btnMostrarSenha" type="button">Mostrar</button></div></div>
+<div class="alert" id="adAlert"></div>
+<div class="small" id="adBloqueio"></div>
+<button class="btn btn-primary" id="btnAdEntrar">Entrar</button>
+<p class="small" style="margin:0">Administradores são validados no servidor e funcionam em qualquer aparelho.</p>
 </div>
 </section>
 
-<!-- ===================== FUNCIONARIOS ===================== -->
-<section id="view-funcionarios" class="view">
-<div class="row between items-center mb-4 gap-3">
-<div>
-<span class="eyebrow">Cadastro</span>
-<h2 class="text-2xl font-bold m-0 mt-1">Funcionários</h2>
-<p class="muted text-sm m-0 mt-1">Cadastre, edite, redefina senhas e refaça a biometria facial.</p>
-</div>
-<button class="btn" id="btnNovoFunc">Novo funcionário</button>
-</div>
-
-<div id="funcLock" class="ponto-card mb-4">
-<h3 class="text-base font-semibold m-0">Acesso restrito</h3>
-<p class="muted text-xs mt-1 mb-3">Informe a senha de administrador para gerenciar funcionários.</p>
-<div class="field mb-3">
-<label for="adminPwdFunc" class="text-sm">Senha de administrador</label>
-<input class="input" id="adminPwdFunc" type="password" autocomplete="off">
-</div>
-<button class="btn" id="btnAdminFunc">Desbloquear</button>
-</div>
-
-<div id="funcBody" hidden>
-<div class="shell-grid cols-3 gap-3 mb-4" id="funcKpis"></div>
-
-<div class="ponto-card mb-4">
-<h3 class="text-base font-semibold m-0">Lista de funcionários</h3>
-<p class="muted text-xs mt-1 mb-3">Cada funcionário gera um arquivo CSV mensal próprio.</p>
-<div id="funcTable"></div>
-</div>
-
-<div class="ponto-card" id="funcFormCard" hidden>
-<h3 class="text-base font-semibold m-0" id="funcFormTitle">Novo funcionário</h3>
-<p class="muted text-xs mt-1 mb-3">O ID do arquivo é gerado automaticamente a partir do nome.</p>
-<div class="shell-grid cols-2 gap-3">
-<div class="field">
-<label for="fNome" class="text-sm">Nome completo</label>
-<input class="input" id="fNome" autocomplete="off" placeholder="Ex.: Joana Pereira Lima">
-</div>
-<div class="field">
-<label for="fCargo" class="text-sm">Cargo (opcional)</label>
-<input class="input" id="fCargo" placeholder="Ex.: Auxiliar administrativo">
-</div>
-<div class="field">
-<label for="fAdmissao" class="text-sm">Data de admissão (opcional)</label>
-<input class="input" id="fAdmissao" type="date">
-</div>
-<div class="field">
-<label for="fSenha" class="text-sm">Senha numérica (4 a 6 dígitos)</label>
-<input class="input" id="fSenha" type="password" inputmode="numeric" maxlength="6" placeholder="Somente números">
-</div>
-</div>
-<div class="file-preview mt-3">Prévia do ID: <span id="fIdPreview">--</span></div>
-<div class="file-preview mt-2">Prévia do arquivo: <span id="fFilePreview">--</span></div>
-<div class="row gap-2 mt-3">
-<button class="btn" id="btnSalvarFunc">Salvar</button>
-<button class="btn" data-variant="ghost" id="btnCancelFunc">Cancelar</button>
-</div>
-</div>
+<!-- PRIMEIRO ADMIN -->
+<section class="screen" id="primeiro-admin">
+<button class="btn btn-ghost" data-go="login-admin">Voltar</button>
+<h2 class="h-title">Primeiro acesso</h2>
+<p class="h-sub">Não há administradores cadastrados. Defina o primeiro acesso.</p>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+<div class="field"><label for="paNome">Nome</label><input class="input" id="paNome" autocomplete="name"></div>
+<div class="field"><label for="paCpf">CPF</label><input class="input" id="paCpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+<div class="field"><label for="paSenha">Senha</label><input class="input" id="paSenha" type="password" autocomplete="new-password"><span class="strength" id="paForca"></span></div>
+<div class="field"><label for="paSenha2">Confirmar senha</label><input class="input" id="paSenha2" type="password" autocomplete="new-password"></div>
+<div class="alert" id="paAlert"></div>
+<button class="btn btn-primary" id="btnPaCriar">Criar administrador</button>
 </div>
 </section>
 
-<!-- ===================== SINCRONIZACAO ===================== -->
-<section id="view-sincronizacao" class="view">
-<div class="row between items-center mb-4 gap-3">
-<div>
-<span class="eyebrow">Envio</span>
-<h2 class="text-2xl font-bold m-0 mt-1">Fila de sincronização</h2>
-<p class="muted text-sm m-0 mt-1">Itens aguardam envio ao endpoint que grava no bucket R2.</p>
-</div>
-<div class="row gap-2">
-<span class="shell-badge" id="pendCount">0 pendências</span>
-</div>
-</div>
-<div class="row gap-2 mb-4 no-print">
-<button class="btn" id="btnSyncAll">Sincronizar agora</button>
-<button class="btn" data-variant="outline" id="btnReprocessAll">Reprocessar tudo</button>
-</div>
-<div class="ponto-card">
-<div id="queueTable"></div>
+<!-- MENU ADMIN -->
+<section class="screen" id="menu-admin">
+<div class="small" id="menuNomeAdmin" style="text-align:center"></div>
+<h2 class="h-title">Área administrativa</h2>
+<button class="btn btn-secondary" style="min-height:56px" data-go="relatorios">Relatórios</button>
+<button class="btn btn-secondary" style="min-height:56px" data-go="funcionarios">Funcionários</button>
+<button class="btn btn-secondary" style="min-height:56px" data-go="administradores">Administradores</button>
+<button class="btn btn-secondary" style="min-height:56px" data-go="configuracoes">Configurações</button>
+<button class="btn btn-secondary" style="min-height:56px" data-go="fila">Fila de sincronização</button>
+<button class="btn btn-primary" style="min-height:56px" id="btnSairAdmin">Sair da área administrativa</button>
+</section>
+
+<!-- ADMINISTRADORES -->
+<section class="screen" id="administradores">
+<button class="btn btn-ghost" data-go="menu-admin">Voltar</button>
+<h2 class="h-title">Administradores</h2>
+<button class="btn btn-primary" id="btnNovoAdmin">Novo administrador</button>
+<div class="alert" id="admListAlert"></div>
+<div class="list" id="listaAdmins"></div>
+<div class="card hidden" id="formAdmin" style="display:flex;flex-direction:column;gap:12px">
+<h3 class="h-card" id="formAdminTitulo">Novo administrador</h3>
+<div class="field"><label for="faNome">Nome</label><input class="input" id="faNome"></div>
+<div class="field"><label for="faCpf">CPF</label><input class="input" id="faCpf" inputmode="numeric" placeholder="000.000.000-00"><span class="small">CPF não é editável após o cadastro.</span></div>
+<div class="field"><label for="faSenha">Senha</label><input class="input" id="faSenha" type="password"></div>
+<div class="field"><label for="faSenha2">Confirmar senha</label><input class="input" id="faSenha2" type="password"></div>
+<div class="alert" id="faAlert"></div>
+<div class="row"><button class="btn btn-secondary" id="btnFaCancelar" style="min-height:48px">Cancelar</button><button class="btn btn-primary" id="btnFaSalvar" style="min-height:48px">Salvar</button></div>
 </div>
 </section>
 
-<!-- ===================== CONFIGURACOES ===================== -->
-<section id="view-configuracoes" class="view">
-<div class="row between items-center mb-4 gap-3">
-<div>
-<span class="eyebrow">Sistema</span>
-<h2 class="text-2xl font-bold m-0 mt-1">Configurações</h2>
-<p class="muted text-sm m-0 mt-1">Sincronização, jornada, feriados, biometria e auditoria.</p>
+<!-- RELATORIOS -->
+<section class="screen" id="relatorios">
+<button class="btn btn-ghost" data-go="menu-admin">Voltar</button>
+<h2 class="h-title">Relatórios</h2>
+<p class="h-sub">Marcações do mês por funcionário.</p>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+<div class="field"><label for="repFunc">Funcionário</label><select class="input" id="repFunc"></select></div>
+<div class="field"><label for="repMes">Mês</label><select class="input" id="repMes"></select></div>
+<div class="field"><label for="repAno">Ano</label><select class="input" id="repAno"></select></div>
 </div>
+<div class="grid2">
+<div class="stat"><b>Dias com marcação</b><span id="stDias">0</span></div>
+<div class="stat"><b>Horas trabalhadas</b><span id="stHoras">0h00</span></div>
+<div class="stat"><b>Saldo</b><span id="stSaldo">0h00</span></div>
+<div class="stat"><b>Dias incompletos</b><span id="stIncomp">0</span></div>
 </div>
+<div class="card"><div class="small">Caminho no Storage</div><div class="mono" id="repCaminho"></div></div>
+<div class="card" style="padding:4px 0"><div id="repLista"></div></div>
+<button class="btn btn-primary" id="btnCsvMes">Baixar CSV do mês</button>
+<button class="btn btn-secondary" id="btnCsvTodos">Baixar todos os CSVs do mês</button>
+<button class="btn btn-secondary" id="btnConsolidado">Baixar consolidado</button>
+<button class="btn btn-secondary" id="btnDownServidor">Baixar do servidor</button>
+</section>
 
-<div id="cfgLock" class="ponto-card mb-4">
-<h3 class="text-base font-semibold m-0">Acesso restrito</h3>
-<p class="muted text-xs mt-1 mb-3">Informe a senha de administrador para alterar as configurações.</p>
-<div class="field mb-3">
-<label for="adminPwdCfg" class="text-sm">Senha de administrador</label>
-<input class="input" id="adminPwdCfg" type="password" autocomplete="off">
-</div>
-<button class="btn" id="btnAdminCfg">Desbloquear</button>
-</div>
-
-<div id="cfgBody" hidden>
-<div class="ponto-card mb-4">
-<h3 class="text-base font-semibold m-0">Sincronização com Cloudflare</h3>
-<p class="muted text-xs mt-1 mb-3">As credenciais do R2 nunca ficam nesta página; o site só conhece a URL e o token do intermediário.</p>
-<div class="shell-grid cols-2 gap-3">
-<div class="field">
-<label for="cfgEndpoint" class="text-sm">Endpoint de envio</label>
-<input class="input" id="cfgEndpoint" placeholder="/api/ponto">
-<span class="muted text-xs">Aceita caminho relativo ou URL absoluta.</span>
-</div>
-<div class="field">
-<label for="cfgToken" class="text-sm">Token de acesso</label>
-<input class="input" id="cfgToken" type="password" autocomplete="off" placeholder="Token do intermediário">
-<span class="muted text-xs">Enviado no cabeçalho X-Ponto-Token.</span>
-</div>
-<div class="field">
-<label for="cfgPrefix" class="text-sm">Prefixo base no R2</label>
-<input class="input" id="cfgPrefix">
-</div>
-<div class="field">
-<label for="cfgThreshold" class="text-sm">Limiar de similaridade facial</label>
-<input class="input" id="cfgThreshold" type="number" step="0.01" min="0.01" max="0.5">
-<span class="muted text-xs">Distância máxima para aprovação (padrão 0,12).</span>
-</div>
-</div>
-<div class="row gap-2 mt-3">
-<button class="btn" data-variant="outline" id="btnTestConn">Testar conexão</button>
-<button class="btn" id="btnSaveCfg">Salvar configurações</button>
-</div>
-<div class="mt-3" id="connResult"></div>
-</div>
-
-<div class="shell-grid cols-2 gap-4 mb-4">
-<div class="ponto-card">
-<h3 class="text-base font-semibold m-0">Jornada padrão</h3>
-<p class="muted text-xs mt-1 mb-3">Use a jornada em horários ou um total em minutos.</p>
-<div class="field mb-2">
-<label for="cfgJornadaModo" class="text-sm">Modo</label>
-<select class="input" id="cfgJornadaModo">
-<option value="horario">Horários (08:00–12:00 e 13:00–17:00)</option>
-<option value="minutos">Total em minutos</option>
-</select>
-</div>
-<div class="field mb-2" id="cfgJornadaMinutosWrap" hidden>
-<label for="cfgJornadaMinutos" class="text-sm">Minutos por dia</label>
-<input class="input" id="cfgJornadaMinutos" type="number" min="60" max="720" value="480">
-</div>
-<button class="btn mt-2" id="btnSaveJornada">Salvar jornada</button>
-</div>
-
-<div class="ponto-card">
-<h3 class="text-base font-semibold m-0">Senha de administrador</h3>
-<p class="muted text-xs mt-1 mb-3">Padrão inicial: admin123. Altere para proteger relatórios e cadastros.</p>
-<div class="field mb-2">
-<label for="cfgNewAdmin" class="text-sm">Nova senha</label>
-<input class="input" id="cfgNewAdmin" type="password" autocomplete="new-password">
-</div>
-<button class="btn mt-2" id="btnSaveAdmin">Alterar senha</button>
-</div>
-</div>
-
-<div class="ponto-card mb-4">
-<h3 class="text-base font-semibold m-0">Feriados</h3>
-<p class="muted text-xs mt-1 mb-3">Os feriados servem apenas para destaque visual; os dias continuam no CSV.</p>
-<div class="row gap-2 wrap mb-3">
-<input class="input" type="date" id="holDate" style="max-width:200px">
-<input class="input" id="holName" placeholder="Nome do feriado" style="max-width:260px">
-<button class="btn" data-variant="secondary" id="btnAddHol">Adicionar feriado</button>
-</div>
-<div id="holTable"></div>
-</div>
-
-<div class="ponto-card mb-4">
-<div class="row between items-center mb-2">
-<div>
-<h3 class="text-base font-semibold m-0">Ajuste manual de marcações</h3>
-<p class="muted text-xs mt-1 m-0">Registra valor anterior, novo valor e data no log de auditoria.</p>
-</div>
-</div>
-<div class="shell-grid cols-4 gap-3">
-<div class="field">
-<label for="adjFunc" class="text-sm">Funcionário</label>
-<select class="input" id="adjFunc"></select>
-</div>
-<div class="field">
-<label for="adjDate" class="text-sm">Data</label>
-<input class="input" type="date" id="adjDate">
-</div>
-<div class="field">
-<label for="adjType" class="text-sm">Marcação</label>
-<select class="input" id="adjType">
-<option value="entrada">Entrada</option>
-<option value="saidaIntervalo">Saída intervalo</option>
-<option value="retornoIntervalo">Retorno intervalo</option>
-<option value="saida">Saída</option>
-</select>
-</div>
-<div class="field">
-<label for="adjValue" class="text-sm">Novo horário</label>
-<input class="input" type="time" id="adjValue">
-</div>
-</div>
-<button class="btn mt-3" data-variant="secondary" id="btnAdjust">Aplicar ajuste</button>
-</div>
-
-<div class="ponto-card mb-4">
-<h3 class="text-base font-semibold m-0">Log de auditoria</h3>
-<p class="muted text-xs mt-1 mb-3">Registros de batidas, ajustes, logins, sincronizações e alterações.</p>
-<div id="auditTable"></div>
-</div>
-
-<div class="ponto-card" style="border-color:#fca5a5;">
-<h3 class="text-base font-semibold m-0">Zona de risco</h3>
-<p class="muted text-xs mt-1 mb-3">Apaga todos os registros, funcionários, configurações e a fila neste aparelho.</p>
-<button class="btn" data-variant="destructive" id="btnWipe">Apagar todos os dados</button>
-</div>
+<!-- FUNCIONARIOS -->
+<section class="screen" id="funcionarios">
+<button class="btn btn-ghost" data-go="menu-admin">Voltar</button>
+<h2 class="h-title">Funcionários</h2>
+<button class="btn btn-primary" id="btnNovoFunc">Novo funcionário</button>
+<div class="list" id="listaFuncs"></div>
+<div class="card hidden" id="formFunc" style="display:flex;flex-direction:column;gap:12px">
+<h3 class="h-card" id="formFuncTitulo">Novo funcionário</h3>
+<div class="field"><label for="ffNome">Nome completo</label><input class="input" id="ffNome"></div>
+<div class="field"><label for="ffCargo">Cargo</label><input class="input" id="ffCargo"></div>
+<div class="field"><label for="ffAdm">Data de admissão</label><input class="input" id="ffAdm" type="date"></div>
+<div class="field"><label for="ffSenha">Senha numérica</label><input class="input" id="ffSenha" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos"></div>
+<div class="stat"><b>Prévia do ID</b><span id="ffPreviaId" style="font-size:12px;word-break:break-all"></span></div>
+<div class="stat"><b>Prévia do arquivo</b><span id="ffPreviaArq" style="font-size:12px;word-break:break-all"></span></div>
+<div class="alert" id="ffAlert"></div>
+<div class="row"><button class="btn btn-secondary" id="btnFfCancelar" style="min-height:48px">Cancelar</button><button class="btn btn-primary" id="btnFfSalvar" style="min-height:48px">Salvar</button></div>
 </div>
 </section>
 
-<!-- Dialogs -->
-<dialog class="dialog" id="dlgBio">
-<div>
-<header>
-<h2 class="text-lg font-bold m-0">Cadastro facial</h2>
-<p class="muted text-xs m-0 mt-1">Capture 3 amostras do rosto, centralizado na guia circular.</p>
-</header>
-<section class="mt-3">
-<div class="cam-wrap">
-<video id="camEnroll" autoplay playsinline muted></video>
-<div class="cam-guide" aria-hidden="true"></div>
-</div>
-<p class="text-xs muted text-center mt-2" id="enrollStatus">Amostras: 0 de 3</p>
-<p class="text-xs muted mt-2">Verificação local e demonstrativa, sem prova de vivacidade. Os dados exigem consentimento e tratamento conforme a LGPD.</p>
+<!-- CONFIGURACOES (admin) -->
+<section class="screen" id="configuracoes">
+<button class="btn btn-ghost" data-go="menu-admin">Voltar</button>
+<h2 class="h-title">Configurações</h2>
+<div id="cfgCartoesAdmin" class="list"></div>
 </section>
-<footer class="row justify-end gap-2 mt-3">
-<button class="btn" data-variant="ghost" data-dialog-close id="btnEnrollCancel">Cancelar</button>
-<button class="btn" id="btnEnrollCapture">Capturar amostra</button>
-</footer>
-</div>
-</dialog>
 
-<dialog class="dialog" id="dlgPwd">
-<div>
-<header>
-<h2 class="text-lg font-bold m-0">Redefinir senha</h2>
-<p class="muted text-xs m-0 mt-1">Defina uma nova senha numérica de 4 a 6 dígitos.</p>
-</header>
-<section class="mt-3">
-<div class="field">
-<label for="newPwd" class="text-sm">Nova senha</label>
-<input class="input" id="newPwd" type="password" inputmode="numeric" maxlength="6">
-</div>
+<!-- CONFIGURACAO INICIAL -->
+<section class="screen" id="configuracao-inicial">
+<button class="btn btn-ghost" data-go="inicio">Voltar</button>
+<h2 class="h-title">Configuração inicial</h2>
+<div class="bar-warn">Esta configuração fica acessível sem senha por ser um passo de instalação do aparelho. Após configurar, ela só pode ser alterada pela área administrativa.</div>
+<div id="cfgCartoesInstal" class="list"></div>
+<button class="btn btn-primary" id="btnSalvarContinuar">Salvar e continuar</button>
+<button class="btn btn-secondary" data-go="inicio">Voltar</button>
 </section>
-<footer class="row justify-end gap-2 mt-3">
-<button class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
-<button class="btn" id="btnConfirmPwd">Salvar senha</button>
-</footer>
-</div>
-</dialog>
 
-<dialog class="dialog" id="dlgDelete">
-<div>
-<header>
-<h2 class="text-lg font-bold m-0">Excluir funcionário</h2>
-<p class="muted text-xs m-0 mt-1">Esta ação remove o cadastro e a biometria deste funcionário.</p>
-</header>
-<section class="mt-3">
-<p class="text-sm" id="delText"></p>
+<!-- FILA -->
+<section class="screen" id="fila">
+<button class="btn btn-ghost" data-go="menu-admin">Voltar</button>
+<h2 class="h-title">Fila de sincronização</h2>
+<div class="grid2">
+<button class="btn btn-primary" id="btnSyncAgora">Sincronizar agora</button>
+<button class="btn btn-secondary" id="btnReprocessar">Reprocessar tudo</button>
+</div>
+<div class="list" id="listaFila"></div>
 </section>
-<footer class="row justify-end gap-2 mt-3">
-<button class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
-<button class="btn" data-variant="destructive" id="btnConfirmDelete">Excluir</button>
-</footer>
-</div>
-</dialog>
 
-<dialog class="dialog" id="dlgDiscard">
-<div>
-<header>
-<h2 class="text-lg font-bold m-0">Descartar item da fila</h2>
-<p class="muted text-xs m-0 mt-1">Etapa 1 de 2: confirme que deseja remover este item do envio.</p>
-</header>
-<section class="mt-3">
-<p class="text-sm" id="discardText"></p>
-<p class="text-xs muted mt-2">O registro continua salvo localmente no aparelho.</p>
-</section>
-<footer class="row justify-end gap-2 mt-3">
-<button class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
-<button class="btn" data-variant="destructive" id="btnDiscardStep1">Continuar</button>
-</footer>
 </div>
-</dialog>
 
-<dialog class="dialog" id="dlgDiscard2">
-<div>
-<header>
-<h2 class="text-lg font-bold m-0">Confirmar descarte</h2>
-<p class="muted text-xs m-0 mt-1">Etapa 2 de 2: esta remoção não envia o arquivo ao R2.</p>
-</header>
-<footer class="row justify-end gap-2 mt-3">
-<button class="btn" data-variant="ghost" data-dialog-close>Voltar</button>
-<button class="btn" data-variant="destructive" id="btnDiscardFinal">Descartar item</button>
-</footer>
-</div>
-</dialog>
+<!-- DIALOGOS -->
+<dialog id="dlgSenhaAdmin"><div class="dlg">
+<h3 class="h-card">Confirme sua senha</h3>
+<p class="small" style="margin:0">Esta ação exige a senha do administrador logado.</p>
+<input class="input" id="dlgSenhaAdminInput" type="password" placeholder="Senha do administrador">
+<div class="alert" id="dlgSenhaAdminAlert"></div>
+<div class="row"><button class="btn btn-secondary" data-dlg-cancel="dlgSenhaAdmin" style="min-height:44px">Cancelar</button><button class="btn btn-primary" id="dlgSenhaAdminOk" style="min-height:44px">Confirmar</button></div>
+</div></dialog>
 
-<dialog class="dialog" id="dlgWipe">
-<div>
-<header>
-<h2 class="text-lg font-bold m-0">Apagar todos os dados</h2>
-<p class="muted text-xs m-0 mt-1">Para confirmar, digite a palavra APAGAR.</p>
-</header>
-<section class="mt-3">
-<input class="input" id="wipeInput" placeholder="APAGAR" autocomplete="off">
-</section>
-<footer class="row justify-end gap-2 mt-3">
-<button class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
-<button class="btn" data-variant="destructive" id="btnWipeConfirm">Apagar tudo</button>
-</footer>
-</div>
-</dialog>
+<dialog id="dlgResetFunc"><div class="dlg">
+<h3 class="h-card">Redefinir senha</h3>
+<div class="field"><label for="rfNova">Nova senha</label><input class="input" id="rfNova" inputmode="numeric" maxlength="6"></div>
+<div class="field"><label for="rfNova2">Confirmar nova senha</label><input class="input" id="rfNova2" inputmode="numeric" maxlength="6"></div>
+<div class="alert" id="rfAlert"></div>
+<div class="row"><button class="btn btn-secondary" data-dlg-cancel="dlgResetFunc" style="min-height:44px">Cancelar</button><button class="btn btn-primary" id="rfOk" style="min-height:44px">Salvar senha</button></div>
+</div></dialog>
 
-</main>
+<dialog id="dlgExcluirFunc"><div class="dlg">
+<h3 class="h-card" id="exFuncTitulo">Excluir funcionário</h3>
+<p class="small" style="margin:0">Esta ação não pode ser desfeita.</p>
+<div class="row"><button class="btn btn-secondary" data-dlg-cancel="dlgExcluirFunc" style="min-height:44px">Cancelar</button><button class="btn btn-danger" id="exFuncOk" style="min-height:44px">Excluir</button></div>
+</div></dialog>
 
-<footer class="shell-footer">
-<div class="shell-container p-4">
-<p class="muted text-xs m-0">Os dados ficam salvos no navegador do aparelho e os CSVs são enviados para o armazenamento Cloudflare R2 configurado. O sistema não substitui ponto homologado. A biometria facial é local e demonstrativa. O site depende de um intermediário no servidor para gravar no R2, pois credenciais de armazenamento não podem ficar na página.</p>
-</div>
-</footer>
+<dialog id="dlgDescarte"><div class="dlg">
+<h3 class="h-card" id="dsTitulo">Descartar item</h3>
+<p class="small" style="margin:0" id="dsTexto">Etapa 1 de 2: confirme o descarte.</p>
+<div class="row"><button class="btn btn-secondary" data-dlg-cancel="dlgDescarte" style="min-height:44px">Cancelar</button><button class="btn btn-danger" id="dsOk" style="min-height:44px">Continuar</button></div>
+</div></dialog>
+
+<dialog id="dlgRiscoConfirm"><div class="dlg">
+<h3 class="h-card">Apagar todos os dados</h3>
+<p class="small" style="margin:0">Digite APAGAR para confirmar. Esta ação não pode ser desfeita.</p>
+<input class="input" id="riscoInput" placeholder="APAGAR">
+<div class="row"><button class="btn btn-secondary" data-dlg-cancel="dlgRiscoConfirm" style="min-height:44px">Cancelar</button><button class="btn btn-danger" id="riscoOk" style="min-height:44px">Apagar</button></div>
+</div></dialog>
+
+<dialog id="dlgExcluirAdmin"><div class="dlg">
+<h3 class="h-card">Excluir administrador</h3>
+<p class="small" style="margin:0">Esta ação não pode ser desfeita.</p>
+<div class="row"><button class="btn btn-secondary" data-dlg-cancel="dlgExcluirAdmin" style="min-height:44px">Cancelar</button><button class="btn btn-danger" id="exAdmOk" style="min-height:44px">Excluir</button></div>
+</div></dialog>
+
+<dialog id="dlgResetAdmin"><div class="dlg">
+<h3 class="h-card">Redefinir senha do administrador</h3>
+<div class="field"><label for="raNova">Nova senha</label><input class="input" id="raNova" type="password"></div>
+<div class="field"><label for="raNova2">Confirmar nova senha</label><input class="input" id="raNova2" type="password"></div>
+<div class="alert" id="raAlert"></div>
+<div class="row"><button class="btn btn-secondary" data-dlg-cancel="dlgResetAdmin" style="min-height:44px">Cancelar</button><button class="btn btn-primary" id="raOk" style="min-height:44px">Salvar</button></div>
+</div></dialog>
+
+<div class="toast" id="toastEl"></div>
 
 <script>
-(function () {
+(function(){
 "use strict";
 
-// ---------- constantes ----------
-var COMPANY = "FADA2W";
-var VER = "v1";
-var K = {
-  employees: "fada2w_v1_employees",
-  punches: "fada2w_v1_punches",
-  queue: "fada2w_v1_queue",
-  audit: "fada2w_v1_audit",
-  config: "fada2w_v1_config",
-  holidays: "fada2w_v1_holidays",
-  session: "fada2w_v1_session",
-  sent: "fada2w_v1_sent"
-};
-var DAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-var TYPES = ["entrada", "saidaIntervalo", "retornoIntervalo", "saida"];
-var TYPE_LABEL = {
-  entrada: "Entrada",
-  saidaIntervalo: "Saída intervalo",
-  retornoIntervalo: "Retorno intervalo",
-  saida: "Saída"
-};
-var BACKOFF = [5, 15, 30, 60];
-var MAX_TRIES_LOCK = 5;
-var MAX_BIO_TRIES = 3;
-
-// ---------- armazenamento seguro ----------
-function readJSON(key, fallback) {
-  try {
-    var raw = localStorage.getItem(key);
-    if (raw === null) return fallback;
-    var v = JSON.parse(raw);
-    if (v === null || typeof v !== "object") return fallback;
-    return v;
-  } catch (e) {
-    return fallback;
-  }
-}
-function writeJSON(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-}
-
-// ---------- estado ----------
-var state = {
-  employees: readJSON(K.employees, null),
-  punches: readJSON(K.punches, null),
-  queue: readJSON(K.queue, null),
-  audit: readJSON(K.audit, null),
-  config: readJSON(K.config, null),
-  holidays: readJSON(K.holidays, null),
-  session: readJSON(K.session, null)
-};
-
-if (!Array.isArray(state.employees)) state.employees = [
-  { id: "MARCO_ANTONIO_SILVA_MATA", name: "Marco Antonio Silva Mata", pwd: "1234", cargo: "", admissao: "", bio: null },
-  { id: "STEFANY_VITORIA_SANTOS_DIAS", name: "Stefany Vitoria Santos Dias", pwd: "1234", cargo: "", admissao: "", bio: null }
-];
-if (!state.punches || typeof state.punches !== "object") state.punches = {};
-if (!Array.isArray(state.queue)) state.queue = [];
-if (!Array.isArray(state.audit)) state.audit = [];
-if (!state.config || typeof state.config !== "object") state.config = {};
-
-var cfg = state.config;
-if (typeof cfg.endpoint !== "string") cfg.endpoint = "/api/ponto";
-if (typeof cfg.token !== "string") cfg.token = "";
-if (typeof cfg.prefix !== "string") cfg.prefix = "Aplicativos/Ponto_FADA2W";
-if (typeof cfg.threshold !== "number") cfg.threshold = 0.12;
-if (typeof cfg.adminPwd !== "string") cfg.adminPwd = "admin123";
-if (cfg.jornadaModo !== "minutos") cfg.jornadaModo = "horario";
-if (typeof cfg.jornadaMinutos !== "number") cfg.jornadaMinutos = 480;
-if (!Array.isArray(state.holidays)) state.holidays = [];
-if (!state.session || typeof state.session !== "object") state.session = {};
-
-var session = { employeeId: state.session.employeeId || null, adminOk: false };
-var lockCount = {};
-var bioAttempts = 0;
-var camStream = null;
-var enrollStream = null;
-var enrollSamples = [];
-var enrollTarget = null;
-var pendingDiscard = null;
-var adminView = {};
-var syncing = false;
-var syncTimer = null;
-var online = navigator.onLine;
-var connState = "unverified";
-
-// ---------- utilitários ----------
-function esc(s) {
-  var str = s === null || s === undefined ? "" : String(s);
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-function pad2(n) { return (n < 10 ? "0" : "") + n; }
-function fmtMinutesHM(min) {
-  var neg = min < 0;
-  var a = Math.abs(Math.round(min));
-  var h = Math.floor(a / 60), m = a % 60;
-  return (neg ? "-" : "") + h + "h" + pad2(m);
-}
-function fmtSigned(min) {
-  var a = Math.round(min);
-  var sign = a > 0 ? "+" : a < 0 ? "-" : "";
-  var b = Math.abs(a);
-  return sign + Math.floor(b / 60) + "h" + pad2(b % 60);
-}
-function hmToMin(hm) {
-  if (!hm || !/^\d{2}:\d{2}$/.test(hm)) return null;
-  var p = hm.split(":");
-  return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
-}
-function minToHM(m) {
-  if (m === null || m === undefined) return "";
-  return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
-}
-function nowHM(d) {
-  d = d || new Date();
-  return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-}
-function todayISO(d) {
-  d = d || new Date();
-  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-}
-function dateLong(d) {
-  var meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-  var dias = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
-  return dias[d.getDay()] + ", " + d.getDate() + " de " + meses[d.getMonth()] + " de " + d.getFullYear();
-}
-function nowStamp() {
-  var d = new Date();
-  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " +
-    pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-}
-function persistAll() {
-  writeJSON(K.employees, state.employees);
-  writeJSON(K.punches, state.punches);
-  writeJSON(K.queue, state.queue);
-  writeJSON(K.audit, state.audit);
-  writeJSON(K.config, state.config);
-  writeJSON(K.holidays, state.holidays);
-  writeJSON(K.session, { employeeId: session.employeeId });
-}
-function persist(key) {
-  writeJSON(K[key], state[key]);
-}
-function audit(who, action, detail) {
-  state.audit.unshift({
-    at: nowStamp(),
-    who: String(who === null || who === undefined ? "" : who),
-    action: action,
-    detail: String(detail === null || detail === undefined ? "" : detail)
-  });
-  if (state.audit.length > 1000) state.audit.length = 1000;
-  persist("audit");
-}
-function toast(msg, type) {
-  if (window.skipUI && window.skipUI.toast) window.skipUI.toast(msg, type ? { type: type } : undefined);
-}
-function $(id) { return document.getElementById(id); }
-function findEmp(id) {
-  for (var i = 0; i < state.employees.length; i++) if (state.employees[i].id === id) return state.employees[i];
-  return null;
-}
-
-// ---------- normalização de ID ----------
-function normalizeId(name) {
-  var s = String(name || "");
-  s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  s = s.replace(/ç/gi, "c").replace(/Ç/g, "C");
-  s = s.toUpperCase();
-  s = s.replace(/[^A-Z0-9]/g, "_");
-  s = s.replace(/_+/g, "_");
-  s = s.replace(/^_+|_+$/g, "");
-  return s;
-}
-function fileName(empId, year, month) {
-  return "FADA2W_Ponto_" + empId + "_" + year + "-" + pad2(month) + ".csv";
-}
-function objectKey(empId, year, month) {
-  return cfg.prefix.replace(/\/+$/, "") + "/" + year + "/" + pad2(month) + "/" + fileName(empId, year, month);
-}
-
-// ---------- jornada ----------
-function jornadaPlanMin() {
-  if (cfg.jornadaModo === "minutos") return cfg.jornadaMinutos;
-  return (12 * 60 - 8 * 60) + (17 * 60 - 13 * 60);
-}
-function isHoliday(iso) {
-  for (var i = 0; i < state.holidays.length; i++) if (state.holidays[i].date === iso) return state.holidays[i];
-  return null;
-}
-function workedMinutes(day) {
-  if (!day) return 0;
-  var ent = hmToMin(day.entrada), si = hmToMin(day.saidaIntervalo),
-      ri = hmToMin(day.retornoIntervalo), sai = hmToMin(day.saida);
-  var total = 0;
-  if (ent !== null && si !== null && si >= ent) total += si - ent;
-  if (ri !== null && sai !== null && sai >= ri) total += sai - ri;
-  if (ent !== null && si === null && sai !== null && sai >= ent && ri === null) total += sai - ent;
-  return total;
-}
-function dayIsComplete(day) {
-  return !!(day && day.entrada && day.saidaIntervalo && day.retornoIntervalo && day.saida);
-}
-function dayHasAny(day) {
-  return !!(day && (day.entrada || day.saidaIntervalo || day.retornoIntervalo || day.saida));
-}
-function dayBalance(day) {
-  if (!dayHasAny(day)) return 0;
-  return workedMinutes(day) - jornadaPlanMin();
-}
-function getDay(empId, iso) {
-  var m = state.punches[empId];
-  if (!m) return null;
-  return m[iso] || null;
-}
-function setMark(empId, iso, type, hm) {
-  if (!state.punches[empId]) state.punches[empId] = {};
-  if (!state.punches[empId][iso]) {
-    state.punches[empId][iso] = { entrada: "", saidaIntervalo: "", retornoIntervalo: "", saida: "" };
-  }
-  state.punches[empId][iso][type] = hm;
-  persist("punches");
-}
-
-// ---------- CSV ----------
-function monthDays(year, month) {
-  var n = new Date(year, month, 0).getDate();
-  var out = [];
-  for (var d = 1; d <= n; d++) {
-    out.push({ day: d, iso: year + "-" + pad2(month) + "-" + pad2(d), date: new Date(year, month - 1, d) });
-  }
-  return out;
-}
-function buildCsvRows(empId, year, month) {
-  var rows = [];
-  monthDays(year, month).forEach(function (md) {
-    var dt = md.date;
-    var iso = md.iso;
-    var day = getDay(empId, iso) || {};
-    var dd = pad2(md.day) + "/" + pad2(month) + "/" + year;
-    var dw = DAYS[dt.getDay()];
-    var ent = day.entrada || "", inte = day.saidaIntervalo || "",
-        ret = day.retornoIntervalo || "", sai = day.saida || "";
-    rows.push([dd, dw, ent, inte, ret, sai].join(";"));
-  });
-  return rows;
-}
-function buildCsv(empId, year, month) {
-  return "\uFEFF" + buildCsvRows(empId, year, month).join("\r\n") + "\r\n";
-}
-function csvBlob(text) {
-  return new Blob([text], { type: "text/csv;charset=utf-8" });
-}
-function downloadText(text, name) {
-  var blob = csvBlob(text);
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
-
-// ---------- controle de conteúdo já enviado ----------
-function csvHash(text) {
-  var sum = 0;
-  for (var i = 0; i < text.length; i++) sum = (sum * 31 + text.charCodeAt(i)) % 2147483647;
-  return sum + ":" + text.length;
-}
-function sentHashes() {
-  var m = readJSON(K.sent, null);
-  return (m && typeof m === "object") ? m : {};
-}
-function rememberSent(key, hash) {
-  var m = sentHashes();
-  m[key] = hash;
-  writeJSON(K.sent, m);
-}
-
-// ---------- fila ----------
-function enqueue(empId, year, month) {
-  var key = objectKey(empId, year, month);
-  var csv = buildCsv(empId, year, month);
-  var now = nowStamp();
-  var hash = csvHash(csv);
-
-  if (sentHashes()[key] === hash) {
-    for (var r = state.queue.length - 1; r >= 0; r--) {
-      if (state.queue[r].key === key && state.queue[r].status !== "enviando") state.queue.splice(r, 1);
-    }
-    persist("queue");
-    renderPendencias();
-    return;
-  }
-
-  var existing = null;
-  for (var i = 0; i < state.queue.length; i++) {
-    var q = state.queue[i];
-    if (q.key === key && q.status !== "concluido" && q.status !== "enviando") { existing = q; break; }
-  }
-
-  if (existing) {
-    existing.csv = csv;
-    existing.hash = hash;
-    existing.status = "pendente";
-    existing.errorMsg = "";
-    existing.createdAt = existing.createdAt || now;
-    existing.nextAt = 0;
-  } else {
-    state.queue.push({
-      key: key,
-      employeeId: empId,
-      employeeName: (findEmp(empId) || {}).name || empId,
-      year: year,
-      month: month,
-      csv: csv,
-      hash: hash,
-      createdAt: now,
-      lastAttempt: "",
-      tries: 0,
-      status: "pendente",
-      errorMsg: "",
-      nextAt: 0
-    });
-  }
-  persist("queue");
-  renderPendencias();
-}
-function pendingCount() {
-  var n = 0;
-  state.queue.forEach(function (q) {
-    if (q.status === "pendente" || q.status === "enviando" || q.status === "erro") n++;
-  });
-  return n;
-}
-function refreshCurrentMonthQueues() {
-  var now = new Date();
-  state.employees.forEach(function (e) {
-    if (state.punches[e.id]) enqueue(e.id, now.getFullYear(), now.getMonth() + 1);
-  });
-}
-
-// ---------- rede ----------
-function buildUrl(base) {
-  if (/^https?:\/\//i.test(base)) return base;
-  return base;
-}
-function sendItem(item) {
-  var url = buildUrl(cfg.endpoint || "/api/ponto");
-  var headers = { "Content-Type": "application/json", "X-Ponto-Token": cfg.token || "" };
-  item.status = "enviando";
-  item.lastAttempt = nowStamp();
-  item.tries = (item.tries || 0) + 1;
-  persist("queue");
-  renderPendencias();
-
-  return fetch(url, {
-    method: "POST",
-    headers: headers,
-    body: JSON.stringify({ key: item.key, csv: item.csv })
-  }).then(function (res) {
-    if (res.status === 401) {
-      throw { kind: "token", msg: "Token inválido (401). Verifique as configurações." };
-    }
-    if (!res.ok) {
-      throw { kind: "http", msg: "Servidor respondeu " + res.status + " " + res.statusText };
-    }
-    return res.text();
-  }).then(function () {
-    item.status = "concluido";
-    item.errorMsg = "";
-    item.nextAt = 0;
-    connState = "ok";
-    rememberSent(item.key, item.hash || csvHash(item.csv));
-    audit("sistema", "Sincronização concluída", item.key);
-  }, function (err) {
-    if (err && err.kind === "token") {
-      connState = "token";
-    } else if (err && err.kind === "http") {
-      connState = "http";
-    } else {
-      connState = "offline";
-    }
-    item.status = "erro";
-    item.errorMsg = (err && err.msg) ? err.msg : "Sem conexão com o servidor.";
-    var wait = BACKOFF[Math.min(item.tries - 1, BACKOFF.length - 1)];
-    item.nextAt = Date.now() + wait * 1000;
-    audit("sistema", "Sincronização falha", item.key + " - " + item.errorMsg);
-  }).then(function () {
-    state.queue = state.queue.filter(function (q) { return q.status !== "concluido"; });
-    persist("queue");
-    persist("audit");
-    renderPendencias();
-    updateIndicator();
-  });
-}
-function syncAll(force) {
-  if (syncing) return Promise.resolve();
-  if (!navigator.onLine) {
-    connState = "offline";
-    updateIndicator();
-    return Promise.resolve();
-  }
-  syncing = true;
-  var items = state.queue.filter(function (q) {
-    return q.status !== "concluido" && (force || !q.nextAt || q.nextAt <= Date.now());
-  });
-  var chain = Promise.resolve();
-  items.forEach(function (it) {
-    chain = chain.then(function () { return sendItem(it); });
-  });
-  return chain.then(function () {
-    syncing = false;
-    updateIndicator();
-    renderSync();
-  }, function () {
-    syncing = false;
-    updateIndicator();
-  });
-}
-function tickSync() {
-  if (pendingCount() > 0) syncAll(false);
-}
-function startSyncTimer() {
-  if (syncTimer) clearInterval(syncTimer);
-  syncTimer = setInterval(tickSync, 30000);
-}
-
-function testConnection() {
-  var out = $("connResult");
-  var url = cfg.endpoint || "/api/ponto";
-  var t0 = Date.now();
-  out.innerHTML = '<p class="text-sm muted">Testando conexão...</p>';
-
-  return fetch(url, {
-    method: "GET",
-    headers: { "X-Ponto-Token": cfg.token || "" },
-    cache: "no-store"
-  }).then(function (res) {
-    var ms = Date.now() - t0;
-    return res.text().then(function (body) {
-      var data = null;
-      try { data = JSON.parse(body); } catch (e) { data = null; }
-
-      if (res.status === 401 || res.status === 403) {
-        connState = "token";
-        out.innerHTML = resultBox("danger", "Token inválido",
-          "Status " + res.status + " em " + ms + " ms. " + (data && data.error ? data.error : ""));
-      } else if (res.status === 404) {
-        connState = "http";
-        out.innerHTML = resultBox("danger", "Endpoint não encontrado", "Status 404 em " + ms + " ms.");
-      } else if (!res.ok || !data || data.ok !== true) {
-        connState = "http";
-        out.innerHTML = resultBox("danger", "Endpoint não é a função esperada",
-          "A rota " + url + " respondeu " + res.status + " em " + ms +
-          " ms com conteúdo que não é JSON de confirmação. Verifique se a Pages Function /api/ponto foi publicada junto com o site.");
-      } else {
-        connState = "ok";
-        out.innerHTML = resultBox("success", "Conectado",
-          "Resposta " + res.status + " em " + ms + " ms. Base: " + (data.base || "-") +
-          ". R2: " + (data.r2 || "-") + ".");
-      }
-      updateIndicator();
-    });
-  }).catch(function () {
-    connState = "offline";
-    out.innerHTML = resultBox("danger", "Sem conexão", "Não foi possível alcançar o endpoint.");
-    updateIndicator();
-  });
-}
-function resultBox(kind, title, text) {
-  var bg = kind === "success" ? "#f0fdf4" : "#fef2f2";
-  var bd = kind === "success" ? "#86efac" : "#fca5a5";
-  return '<div style="background:' + bg + ';border:1px solid ' + bd +
-    ';border-radius:8px;padding:12px"><strong>' + esc(title) +
-    '</strong><div class="text-xs muted mt-1">' + esc(text || "") + '</div></div>';
-}
-
-// ---------- indicador ----------
-function updateIndicator() {
-  var dot = $("syncIndicator").querySelector(".status-dot");
-  var txt = $("syncIndicatorText");
-  var p = pendingCount();
-  var label, cls;
-
-  if (!navigator.onLine || connState === "offline") {
-    label = "Sem conexão"; cls = "dot-off";
-  } else if (connState === "token") {
-    label = "Token inválido"; cls = "dot-off";
-  } else if (connState === "http") {
-    label = "Endpoint com erro"; cls = "dot-off";
-  } else if (connState !== "ok") {
-    label = p > 0 ? p + (p === 1 ? " pendência" : " pendências") : "Não verificado";
-    cls = "dot-pending";
-  } else if (p > 0) {
-    label = p + (p === 1 ? " pendência" : " pendências"); cls = "dot-warn";
-  } else {
-    label = "Conectado"; cls = "dot-ok";
-  }
-
-  dot.className = "status-dot " + cls;
-  txt.textContent = label;
-  $("offlineStrip").hidden = navigator.onLine;
-  var pb = $("pendingBadgePonto");
-  if (pb) pb.textContent = p + (p === 1 ? " pendência" : " pendências");
-}
-
-// ---------- autenticação por senha ----------
-function populateSelects() {
-  var opts = state.employees.map(function (e) {
-    return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>';
-  }).join("");
-  ["selFuncionario", "selFuncionarioBio", "relFunc", "adjFunc"].forEach(function (id) {
-    var s = $(id);
-    if (!s) return;
-    var prev = s.value;
-    if (id === "relFunc") {
-      s.innerHTML = '<option value="__ALL__">Todos os funcionários</option>' + opts;
-    } else {
-      s.innerHTML = opts;
-    }
-    if (prev) s.value = prev;
-  });
-}
-function loginPassword() {
-  var id = $("selFuncionario").value;
-  var pwd = $("inpSenha").value.trim();
-  var emp = findEmp(id);
-  if (!emp) { toast("Selecione um funcionário.", "error"); return; }
-  if ((lockCount[id] || 0) >= MAX_TRIES_LOCK) {
-    $("lockMsg").hidden = false;
-    $("lockMsg").textContent = "Acesso bloqueado nesta sessão após 5 tentativas erradas.";
-    return;
-  }
-  if (!/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos.", "error"); return; }
-
-  if (pwd === emp.pwd) {
-    lockCount[id] = 0;
-    $("lockMsg").hidden = true;
-    loginAs(id);
-    $("inpSenha").value = "";
-    audit(emp.name, "Login por senha aprovado", emp.id);
-    toast("Bem-vindo, " + emp.name + ".", "success");
-  } else {
-    lockCount[id] = (lockCount[id] || 0) + 1;
-    var left = MAX_TRIES_LOCK - lockCount[id];
-    audit(emp.name, "Login por senha negado", "tentativa " + lockCount[id]);
-    if (left <= 0) {
-      $("lockMsg").hidden = false;
-      $("lockMsg").textContent = "Acesso bloqueado nesta sessão após 5 tentativas erradas.";
-      toast("Acesso bloqueado nesta sessão.", "error");
-    } else {
-      toast("Senha incorreta. Restam " + left + " tentativas.", "error");
-    }
-  }
-}
-function loginAs(id) {
-  session.employeeId = id;
-  state.session.employeeId = id;
-  persist("session");
-  $("btnLogout").hidden = false;
-  renderWho();
-  renderPunch();
-}
-function logout() {
-  session.employeeId = null;
-  state.session.employeeId = null;
-  persist("session");
-  session.adminOk = false;
-  $("btnLogout").hidden = true;
-  stopCamera();
-  resetBioState();
-  $("punchConfirm").hidden = true;
-  $("punchConfirmText").textContent = "";
-  renderWho();
-  renderPunch();
-  renderAdminLocks();
-  toast("Sessão encerrada.");
-}
-
-// ---------- biometria ----------
-function getImageData(video, size) {
-  var c = document.createElement("canvas");
-  c.width = size; c.height = size;
-  var ctx = c.getContext("2d");
-  var vw = video.videoWidth, vh = video.videoHeight;
-  var side = Math.min(vw, vh);
-  var sx = (vw - side) / 2, sy = (vh - side) / 2;
-  ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
-  return ctx.getImageData(0, 0, size, size);
-}
-function faceSignature(video) {
-  var img = getImageData(video, 64);
-  var d = img.data;
-  var grid = new Array(256);
-  for (var gy = 0; gy < 16; gy++) {
-    for (var gx = 0; gx < 16; gx++) {
-      var sum = 0, n = 0;
-      for (var y = gy * 4; y < gy * 4 + 4; y++) {
-        for (var x = gx * 4; x < gx * 4 + 4; x++) {
-          var idx = (y * 64 + x) * 4;
-          sum += 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-          n++;
-        }
-      }
-      grid[gy * 16 + gx] = sum / n;
-    }
-  }
-  var mean = 0;
-  for (var i = 0; i < 256; i++) mean += grid[i];
-  mean /= 256;
-  var varSum = 0;
-  for (var j = 0; j < 256; j++) varSum += (grid[j] - mean) * (grid[j] - mean);
-  var sd = Math.sqrt(varSum / 256) || 1;
-  var out = new Array(256);
-  for (var k = 0; k < 256; k++) out[k] = (grid[k] - mean) / sd;
-  return out;
-}
-function averageSig(list) {
-  var out = new Array(256).fill(0);
-  list.forEach(function (s) { for (var i = 0; i < 256; i++) out[i] += s[i]; });
-  for (var j = 0; j < 256; j++) out[j] /= list.length;
-  var m = 0; for (var a = 0; a < 256; a++) m += out[a]; m /= 256;
-  var v = 0; for (var b = 0; b < 256; b++) v += (out[b] - m) * (out[b] - m);
-  var sd = Math.sqrt(v / 256) || 1;
-  for (var c = 0; c < 256; c++) out[c] = (out[c] - m) / sd;
-  return out;
-}
-function sigDistance(a, b) {
-  var s = 0;
-  for (var i = 0; i < 256; i++) { var d = a[i] - b[i]; s += d * d; }
-  return Math.sqrt(s / 256);
-}
-function resetBioState() {
-  bioAttempts = 0;
-  if ($("bioAttempts")) $("bioAttempts").textContent = "Tentativas restantes: " + MAX_BIO_TRIES;
-  if ($("bioResult")) { $("bioResult").textContent = ""; $("bioResult").style.color = ""; }
-  if ($("btnCapture")) $("btnCapture").disabled = false;
-}
-function startCamera(videoEl, statusEl) {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    statusEl.textContent = "Câmera indisponível neste navegador. Use a senha.";
-    return Promise.reject(new Error("unsupported"));
-  }
-  return navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } },
-    audio: false
-  }).then(function (stream) {
-    videoEl.srcObject = stream;
-    statusEl.textContent = "Câmera ativa. Centralize o rosto na guia.";
-    return stream;
-  }).catch(function () {
-    statusEl.textContent = "A câmera exige permissão do navegador e conexão segura (HTTPS). Use a senha.";
-    throw new Error("denied");
-  });
-}
-function stopCamera() {
-  if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
-  if ($("camVideo")) $("camVideo").srcObject = null;
-}
-function stopEnrollCamera() {
-  if (enrollStream) { enrollStream.getTracks().forEach(function (t) { t.stop(); }); enrollStream = null; }
-  if ($("camEnroll")) $("camEnroll").srcObject = null;
-}
-function bioVerify() {
-  var id = $("selFuncionarioBio").value;
-  var emp = findEmp(id);
-  if (!emp) { toast("Selecione um funcionário.", "error"); return; }
-  if (!emp.bio) {
-    $("bioResult").textContent = "Este funcionário não tem biometria cadastrada. Use a senha ou refaça o cadastro.";
-    $("bioResult").style.color = "#991b1b";
-    return;
-  }
-  if (!camStream) { toast("Ative a câmera antes de capturar.", "error"); return; }
-
-  var sig = faceSignature($("camVideo"));
-  var dist = sigDistance(sig, emp.bio);
-  var ok = dist <= cfg.threshold;
-
-  if (ok) {
-    resetBioState();
-    $("bioResult").innerHTML = '<strong style="color:#166534">Aprovado</strong> (distância ' +
-      dist.toFixed(3).replace(".", ",") + ')';
-    audit(emp.name, "Login facial aprovado", "distância " + dist.toFixed(3));
-    loginAs(id);
-    toast("Identidade confirmada: " + emp.name + ".", "success");
-  } else {
-    bioAttempts++;
-    var left = MAX_BIO_TRIES - bioAttempts;
-    audit(emp.name, "Login facial negado", "distância " + dist.toFixed(3) + ", tentativa " + bioAttempts);
-    $("bioResult").innerHTML = '<strong style="color:#991b1b">Não reconhecido</strong> (distância ' +
-      dist.toFixed(3).replace(".", ",") + ')';
-    $("bioAttempts").textContent = "Tentativas restantes: " + Math.max(0, left);
-    if (left <= 0) {
-      $("bioResult").innerHTML += ' Use a senha para continuar.';
-      $("btnCapture").disabled = true;
-    }
-  }
-}
-function enrollCapture() {
-  if (!enrollStream) { toast("Ative a câmera para capturar.", "error"); return; }
-  enrollSamples.push(faceSignature($("camEnroll")));
-  $("enrollStatus").textContent = "Amostras: " + enrollSamples.length + " de 3";
-  if (enrollSamples.length >= 3 && enrollTarget) {
-    enrollTarget.bio = averageSig(enrollSamples);
-    persist("employees");
-    audit("administrador", "Cadastro facial", enrollTarget.name);
-    toast("Biometria facial cadastrada para " + enrollTarget.name + ".", "success");
-    closeEnroll();
-    renderFuncionarios();
-  }
-}
-function openEnroll(emp) {
-  enrollTarget = emp;
-  enrollSamples = [];
-  $("enrollStatus").textContent = "Amostras: 0 de 3";
-  $("dlgBio").showModal();
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    startEnrollCam();
-  } else {
-    $("enrollStatus").textContent = "Câmera indisponível. Use a senha.";
-  }
-}
-function startEnrollCam() {
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }).then(function (s) {
-    enrollStream = s;
-    $("camEnroll").srcObject = s;
-    $("enrollStatus").textContent = "Câmera ativa. Amostras: 0 de 3";
-  }).catch(function () {
-    $("enrollStatus").textContent = "A câmera exige permissão e conexão segura (HTTPS). Use a senha.";
-  });
-}
-function closeEnroll() {
-  stopEnrollCamera();
-  $("dlgBio").close();
-}
-
-// ---------- ponto ----------
-function nextAllowed(day) {
-  var d = day || {};
-  if (!d.entrada) return "entrada";
-  if (!d.saidaIntervalo) return "saidaIntervalo";
-  if (!d.retornoIntervalo) return "retornoIntervalo";
-  if (!d.saida) return "saida";
-  return null;
-}
-function registerPunch(type) {
-  var empId = session.employeeId;
-  if (!empId) { toast("Identifique-se antes de bater o ponto.", "error"); return; }
-  var iso = todayISO();
-  var hm = nowHM();
-  var day = getDay(empId, iso) || {};
-
-  if (nextAllowed(day) !== type) { toast("Marcação fora da ordem.", "error"); return; }
-  if (day[type]) { toast("Esta marcação já foi registrada hoje.", "error"); return; }
-
-  var last = null;
-  TYPES.forEach(function (t) { if (day[t] && (!last || day[t] > last)) last = day[t]; });
-  if (last === hm) { toast("Batida repetida no mesmo minuto. Aguarde um minuto.", "error"); return; }
-
-  var emp = findEmp(empId);
-  setMark(empId, iso, type, hm);
-  var now = new Date();
-  enqueue(empId, now.getFullYear(), now.getMonth() + 1);
-  audit(emp.name, "Batida de ponto", TYPE_LABEL[type] + " " + hm);
-  syncAll(false);
-
-  var c = $("punchConfirm");
-  c.hidden = false;
-  $("punchConfirmText").textContent = TYPE_LABEL[type] + " registrada às " + hm + " (" + dateLong(now) + ").";
-  toast(TYPE_LABEL[type] + " registrada às " + hm + ".", "success");
-  renderPunch();
-}
-function renderClock() {
-  var d = new Date();
-  $("clockBig").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-  $("dateLong").textContent = dateLong(d);
-}
-function renderPunch() {
-  var empId = session.employeeId;
-  var emp = findEmp(empId);
-  var day = empId ? (getDay(empId, todayISO()) || {}) : {};
-  var next = empId ? nextAllowed(day) : null;
-
-  var btns = $("punchGrid").querySelectorAll("button[data-type]");
-  btns.forEach(function (b) {
-    var t = b.getAttribute("data-type");
-    b.disabled = !(empId && next === t);
-    b.setAttribute("aria-disabled", b.disabled ? "true" : "false");
-  });
-
-  var done = 0;
-  TYPES.forEach(function (t) { if (day[t]) done++; });
-  $("punchCounter").textContent = done + " de 4 marcações";
-  $("whoLine").textContent = emp ? emp.name + (emp.cargo ? " · " + emp.cargo : "") : "Faça login para registrar a marcação.";
-
-  var reason = "";
-  if (!empId) reason = "Identifique-se por senha ou biometria para liberar os botões.";
-  else if (!next) reason = "Jornada de hoje completa. Não há novas marcações.";
-  else reason = "Próxima marcação: " + TYPE_LABEL[next] + ". As demais ficam bloqueadas até lá.";
-
-  var rb = $("blockReason");
-  rb.textContent = reason;
-  rb.hidden = !reason;
-
-  if (!empId || !next) {
-    rb.className = "danger-box mt-3";
-    rb.style.background = "";
-    rb.style.border = "";
-    rb.style.color = "";
-    rb.style.padding = "";
-    rb.style.borderRadius = "";
-  } else {
-    rb.className = "text-xs muted mt-3";
-    rb.style.background = "#f8fafc";
-    rb.style.border = "1px solid #e2e8f0";
-    rb.style.color = "#334155";
-    rb.style.padding = "10px 12px";
-    rb.style.borderRadius = "8px";
-  }
-
-  renderDayPanel(empId, day);
-}
-function renderDayPanel(empId, day) {
-  $("dEnt").textContent = day.entrada || "--:--";
-  $("dInt").textContent = day.saidaIntervalo || "--:--";
-  $("dRet").textContent = day.retornoIntervalo || "--:--";
-  $("dSai").textContent = day.saida || "--:--";
-  var worked = workedMinutes(day);
-  $("dWorked").textContent = fmtMinutesHM(worked);
-  $("dPlan").textContent = fmtMinutesHM(jornadaPlanMin());
-  var bal = dayBalance(day);
-  $("dayBalanceBadge").textContent = "Saldo " + (empId ? fmtSigned(bal) : "0h00");
-}
-function renderWho() {
-  var emp = findEmp(session.employeeId);
-  $("whoami").textContent = emp ? "Logado: " + emp.name : "Nenhum funcionário logado";
-}
-
-// ---------- relatórios ----------
-function monthsList() {
-  var out = [];
-  var meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-  meses.forEach(function (m, i) { out.push({ v: i + 1, l: m }); });
-  return out;
-}
-function populateRelFilters() {
-  var mSel = $("relMes");
-  if (!mSel.options.length) {
-    mSel.innerHTML = monthsList().map(function (m) {
-      return '<option value="' + m.v + '">' + m.l + '</option>';
-    }).join("");
-  }
-  var aSel = $("relAno");
-  if (!aSel.options.length) {
-    var y = new Date().getFullYear();
-    var html = "";
-    for (var yy = y - 2; yy <= y + 1; yy++) html += '<option value="' + yy + '">' + yy + '</option>';
-    aSel.innerHTML = html;
-  }
-  var now = new Date();
-  if (!mSel.value) mSel.value = now.getMonth() + 1;
-  if (!aSel.value) aSel.value = now.getFullYear();
-}
-function relYM() {
-  return { year: parseInt($("relAno").value, 10), month: parseInt($("relMes").value, 10) };
-}
-function monthTotals(empId, year, month) {
-  var days = monthDays(year, month);
-  var worked = 0, balance = 0, daysWorked = 0, incomplete = 0;
-  days.forEach(function (md) {
-    var day = getDay(empId, md.iso);
-    if (dayHasAny(day)) {
-      daysWorked++;
-      worked += workedMinutes(day);
-      balance += dayBalance(day);
-      if (!dayIsComplete(day)) incomplete++;
-    }
-  });
-  return { daysWorked: daysWorked, worked: worked, balance: balance, incomplete: incomplete };
-}
-function renderRelatorios() {
-  populateRelFilters();
-  var ym = relYM();
-  var sel = $("relFunc").value;
-  var emps = sel === "__ALL__" ? state.employees : [findEmp(sel)].filter(Boolean);
-  if (!emps.length) emps = state.employees;
-  var focus = emps[0];
-
-  var totalDays = 0, totalWorked = 0, totalBal = 0, totalInc = 0;
-  state.employees.forEach(function (e) {
-    var t = monthTotals(e.id, ym.year, ym.month);
-    totalDays += t.daysWorked;
-    totalWorked += t.worked;
-    totalBal += t.balance;
-    totalInc += t.incomplete;
-  });
-  $("relKpis").innerHTML = [
-    kpiCard("Dias com marcação", String(totalDays), "Somatório de todos os funcionários"),
-    kpiCard("Horas trabalhadas", fmtMinutesHM(totalWorked), "Total do mês selecionado"),
-    kpiCard("Saldo do banco", fmtSigned(totalBal), "Acumulado em relação à jornada"),
-    kpiCard("Dias incompletos", String(totalInc), "Dias com marcação faltando")
-  ].join("");
-
-  var rows = state.employees.map(function (e) {
-    var t = monthTotals(e.id, ym.year, ym.month);
-    return {
-      nome: e.name,
-      dias: t.daysWorked,
-      horas: fmtMinutesHM(t.worked),
-      saldo: fmtSigned(t.balance),
-      incompletos: t.incomplete
-    };
-  });
-  $("relTotalsTable").innerHTML = tableHTML(
-    [["nome", "Funcionário"], ["dias", "Dias trabalhados", "right"], ["horas", "Horas trabalhadas", "right"],
-     ["saldo", "Saldo banco", "right"], ["incompletos", "Dias incompletos", "right"]],
-    rows
-  );
-
-  var key = objectKey(focus.id, ym.year, ym.month);
-  $("relPath").textContent = key;
-
-  var days = monthDays(ym.year, ym.month);
-  var previewRows = days.map(function (md) {
-    var day = getDay(focus.id, md.iso) || {};
-    var cls = [];
-    var hol = isHoliday(md.iso);
-    var wk = md.date.getDay() === 0 || md.date.getDay() === 6;
-    if (dayHasAny(day) && !dayIsComplete(day)) cls.push("incomplete");
-    if (wk) cls.push("weekend");
-    if (hol) cls.push("holiday");
-    return {
-      _cls: cls.join(" "),
-      data: pad2(md.day) + "/" + pad2(ym.month) + "/" + ym.year + (hol ? " (" + hol.name + ")" : ""),
-      dia: DAYS[md.date.getDay()],
-      entrada: day.entrada || "",
-      intervalo: day.saidaIntervalo || "",
-      retorno: day.retornoIntervalo || "",
-      saida: day.saida || ""
-    };
-  });
-  $("relPreviewTable").innerHTML = tableHTML(
-    [["data", "Data"], ["dia", "DiaSemana"], ["entrada", "Entrada"],
-     ["intervalo", "Intervalo"], ["retorno", "Retorno"], ["saida", "Saida"]],
-    previewRows,
-    true
-  );
-}
-function kpiCard(label, value, caption) {
-  return '<div class="ponto-card hero-tint"><div class="muted text-xs uppercase">' + esc(label) +
-    '</div><div class="text-2xl font-bold mt-1" style="color:var(--accent-text)">' + esc(value) +
-    '</div><div class="muted text-xs mt-1">' + esc(caption) + '</div></div>';
-}
-function tableHTML(cols, rows, rowClass) {
-  var head = "<thead><tr>" + cols.map(function (c) {
-    return '<th class="' + (c[2] === "right" ? "text-right" : "") + '">' + esc(c[1]) + '</th>';
-  }).join("") + "</tr></thead>";
-  var body = "<tbody>" + rows.map(function (r) {
-    var cls = rowClass && r._cls ? ' class="' + r._cls + '"' : "";
-    return "<tr" + cls + ">" + cols.map(function (c) {
-      return '<td class="' + (c[2] === "right" ? "text-right" : "") + '">' + esc(r[c[0]]) + '</td>';
-    }).join("") + "</tr>";
-  }).join("") + "</tbody>";
-  return '<div style="overflow-x:auto"><table class="shell-table">' + head + body + "</table></div>";
-}
-
-// ---------- funcionários ----------
-var funcEditing = null;
-function renderFuncionarios() {
-  $("funcKpis").innerHTML = [
-    kpiCard("Funcionários", String(state.employees.length), "Cadastrados neste aparelho"),
-    kpiCard("Com biometria", String(state.employees.filter(function (e) { return !!e.bio; }).length), "Captura facial concluída"),
-    kpiCard("Com senha", String(state.employees.filter(function (e) { return !!e.pwd; }).length), "Senha numérica definida")
-  ].join("");
-
-  var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr>' +
-    '<th>Nome</th><th>ID do arquivo</th><th>Cargo</th><th>Biometria</th><th class="text-right">Ações</th>' +
-    '</tr></thead><tbody>';
-  state.employees.forEach(function (e) {
-    html += '<tr><td>' + esc(e.name) + '</td><td class="mono-path">' + esc(e.id) + '</td><td>' +
-      esc(e.cargo || "-") + '</td><td>' +
-      (e.bio ? '<span class="shell-badge">Cadastrada</span>' : '<span class="shell-badge">Pendente</span>') +
-      '</td><td class="text-right"><div class="row gap-1 justify-end wrap">' +
-      '<button class="btn" data-variant="ghost" data-size="sm" data-act="edit" data-id="' + esc(e.id) + '">Editar</button>' +
-      '<button class="btn" data-variant="ghost" data-size="sm" data-act="pwd" data-id="' + esc(e.id) + '">Redefinir senha</button>' +
-      '<button class="btn" data-variant="ghost" data-size="sm" data-act="bio" data-id="' + esc(e.id) + '">Refazer biometria</button>' +
-      '<button class="btn" data-variant="destructive" data-size="sm" data-act="del" data-id="' + esc(e.id) + '">Excluir</button>' +
-      '</div></td></tr>';
-  });
-  html += "</tbody></table></div>";
-  $("funcTable").innerHTML = html;
-  populateSelects();
-}
-function updateFuncPreview() {
-  var name = $("fNome").value;
-  var id = normalizeId(name);
-  $("fIdPreview").textContent = id || "--";
-  $("fFilePreview").textContent = id ? fileName(id, 2027, 1).replace("2027-01", "AAAA-MM") : "--";
-}
-function openFuncForm(emp) {
-  funcEditing = emp || null;
-  $("funcFormCard").hidden = false;
-  $("funcFormTitle").textContent = emp ? "Editar funcionário" : "Novo funcionário";
-  $("fNome").value = emp ? emp.name : "";
-  $("fCargo").value = emp ? (emp.cargo || "") : "";
-  $("fAdmissao").value = emp ? (emp.admissao || "") : "";
-  $("fSenha").value = "";
-  $("fSenha").placeholder = emp ? "Deixe em branco para manter" : "Somente números";
-  updateFuncPreview();
-  $("funcFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function saveFunc() {
-  var name = $("fNome").value.trim();
-  if (!name) { toast("Informe o nome completo.", "error"); return; }
-  var id = normalizeId(name);
-  if (!id) { toast("Nome inválido para gerar o ID.", "error"); return; }
-
-  var pwd = $("fSenha").value.trim();
-  if (!funcEditing && !/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos numéricos.", "error"); return; }
-  if (pwd && !/^\d{4,6}$/.test(pwd)) { toast("A senha deve ter de 4 a 6 dígitos numéricos.", "error"); return; }
-
-  var clash = state.employees.filter(function (e) { return e.id === id && e !== funcEditing; });
-  if (clash.length) { toast("Já existe um funcionário com este ID.", "error"); return; }
-
-  if (funcEditing) {
-    var oldId = funcEditing.id;
-    funcEditing.name = name;
-    funcEditing.cargo = $("fCargo").value.trim();
-    funcEditing.admissao = $("fAdmissao").value;
-    if (pwd) funcEditing.pwd = pwd;
-    if (oldId !== id) {
-      funcEditing.id = id;
-      if (state.punches[oldId]) { state.punches[id] = state.punches[oldId]; delete state.punches[oldId]; }
-    }
-    audit("administrador", "Alteração de cadastro", name);
-  } else {
-    state.employees.push({
-      id: id, name: name, pwd: pwd,
-      cargo: $("fCargo").value.trim(),
-      admissao: $("fAdmissao").value,
-      bio: null
-    });
-    audit("administrador", "Cadastro de funcionário", name);
-  }
-
-  persistAll();
-  funcEditing = null;
-  $("funcFormCard").hidden = true;
-  renderFuncionarios();
-  populateSelects();
-  toast("Funcionário salvo.", "success");
-}
-
-// ---------- fila: visualização ----------
-function renderSync() {
-  var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr>' +
-    '<th>Funcionário</th><th>Mês</th><th>Caminho completo</th><th>Status</th>' +
-    '<th class="text-right">Tentativas</th><th>Último erro</th><th>Última tentativa</th>' +
-    '<th class="text-right">Ações</th></tr></thead><tbody>';
-
-  if (!state.queue.length) {
-    html += '<tr><td colspan="8" class="muted">Nenhum item na fila. Cada batida gera um arquivo para envio.</td></tr>';
-  }
-
-  state.queue.forEach(function (q) {
-    var mon = pad2(q.month) + "/" + q.year;
-    var st = { pendente: "Pendente", enviando: "Enviando", concluido: "Concluído", erro: "Erro" }[q.status] || q.status;
-    html += '<tr><td>' + esc(q.employeeName) + '</td><td>' + esc(mon) + '</td><td class="mono-path">' +
-      esc(q.key) + '</td><td><span class="shell-badge">' + esc(st) + '</span></td><td class="text-right">' +
-      (q.tries || 0) + '</td><td class="text-xs">' + esc(q.errorMsg || "-") + '</td><td class="text-xs">' +
-      esc(q.lastAttempt || "-") + '</td><td class="text-right"><div class="row gap-1 justify-end wrap">' +
-      '<button class="btn" data-variant="ghost" data-size="sm" data-act="retry" data-key="' + esc(q.key) + '">Tentar novamente</button>' +
-      '<button class="btn" data-variant="destructive" data-size="sm" data-act="discard" data-key="' + esc(q.key) + '">Descartar</button>' +
-      '</div></td></tr>';
-  });
-
-  html += "</tbody></table></div>";
-  $("queueTable").innerHTML = html;
-  renderPendencias();
-}
-function renderPendencias() {
-  var p = pendingCount();
-  $("pendCount").textContent = p + (p === 1 ? " pendência" : " pendências");
-  updateIndicator();
-}
-
-// ---------- configurações ----------
-function renderConfig() {
-  $("cfgEndpoint").value = cfg.endpoint;
-  $("cfgToken").value = cfg.token;
-  $("cfgPrefix").value = cfg.prefix;
-  $("cfgThreshold").value = String(cfg.threshold);
-  $("cfgJornadaModo").value = cfg.jornadaModo;
-  $("cfgJornadaMinutos").value = String(cfg.jornadaMinutos);
-  $("cfgJornadaMinutosWrap").hidden = cfg.jornadaModo !== "minutos";
-  renderHolidays();
-  renderAudit();
-  populateSelects();
-  $("adjFunc").innerHTML = state.employees.map(function (e) {
-    return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>';
-  }).join("");
-}
-function renderHolidays() {
-  var rows = state.holidays.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (h) {
-    return '<tr><td class="mono">' + esc(h.date) + '</td><td>' + esc(h.name) +
-      '</td><td class="text-right"><button class="btn" data-variant="ghost" data-size="sm" data-act="delhol" data-date="' +
-      esc(h.date) + '">Remover</button></td></tr>';
-  }).join("");
-  $("holTable").innerHTML = state.holidays.length
-    ? '<div style="overflow-x:auto"><table class="shell-table"><thead><tr><th>Data</th><th>Nome</th>' +
-      '<th class="text-right">Ação</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-    : '<p class="muted text-sm">Nenhum feriado cadastrado.</p>';
-}
-function ensureAuditShell() {
-  if ($("auditFilter")) return;
-  $("auditTable").innerHTML =
-    '<div class="row gap-2 mb-2 wrap">' +
-      '<input class="input" id="auditFilter" placeholder="Filtrar por ação, funcionário..." style="max-width:320px">' +
-      '<button class="btn" data-variant="outline" id="btnAuditCsv">Exportar CSV</button>' +
-    '</div>' +
-    '<div id="auditRows"></div>';
-  $("auditFilter").addEventListener("input", renderAuditRows);
-  $("btnAuditCsv").addEventListener("click", exportAuditCsv);
-}
-function renderAuditRows() {
-  var input = $("auditFilter");
-  var filter = input ? input.value : "";
-  var list = state.audit.filter(function (a) {
-    if (!filter) return true;
-    return (a.action + " " + a.who + " " + a.detail).toLowerCase().indexOf(filter.toLowerCase()) >= 0;
-  }).slice(0, 200);
-
-  var html = '<div style="overflow-x:auto"><table class="shell-table"><thead><tr>' +
-    '<th>Data e hora</th><th>Funcionário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>';
-  list.forEach(function (a) {
-    html += '<tr><td class="mono text-xs">' + esc(a.at) + '</td><td>' + esc(a.who) + '</td><td>' +
-      esc(a.action) + '</td><td class="text-xs">' + esc(a.detail) + '</td></tr>';
-  });
-  if (!list.length) html += '<tr><td colspan="4" class="muted">Nenhum registro.</td></tr>';
-  html += "</tbody></table></div>";
-  $("auditRows").innerHTML = html;
-}
-function renderAudit() {
-  ensureAuditShell();
-  renderAuditRows();
-}
-function exportAuditCsv() {
-  var lines = ["Data;Hora;Funcionario;Acao;Detalhe"];
-  state.audit.forEach(function (a) {
-    var p = a.at.split(" ");
-    lines.push([p[0], p[1] || "", a.who, a.action, a.detail].map(function (v) {
-      return '"' + String(v).replace(/"/g, '""') + '"';
-    }).join(";"));
-  });
-  downloadText("\uFEFF" + lines.join("\r\n") + "\r\n", "FADA2W_Auditoria.csv");
-  toast("Log de auditoria exportado.", "success");
-}
-
-// ---------- download do servidor ----------
-function downloadFromServer(key) {
-  var url = cfg.endpoint || "/api/ponto";
-  var target = url + (url.indexOf("?") >= 0 ? "&" : "?") + "key=" + encodeURIComponent(key);
-
-  return fetch(target, {
-    method: "GET",
-    headers: { "X-Ponto-Token": cfg.token || "" },
-    cache: "no-store"
-  }).then(function (res) {
-    var ct = (res.headers.get("content-type") || "").toLowerCase();
-    return res.text().then(function (body) {
-      if (res.status === 401) throw new Error("Token inválido (401).");
-      if (!res.ok) {
-        var msg = "Servidor respondeu " + res.status;
-        try { var d = JSON.parse(body); if (d && d.error) msg += ": " + d.error; } catch (e) {}
-        throw new Error(msg);
-      }
-      if (ct.indexOf("csv") < 0) {
-        throw new Error("O servidor não devolveu um CSV (content-type " + (ct || "ausente") + ").");
-      }
-      var name = key.split("/").pop();
-      downloadText(body, name);
-      toast("Arquivo recebido do servidor: " + name, "success");
-    });
-  }).catch(function (e) {
-    toast(e.message || "Falha ao baixar do servidor.", "error");
-  });
-}
-
-// ---------- travas administrativas ----------
-function renderAdminLocks() {
-  $("relLock").hidden = session.adminOk;
-  $("relBody").hidden = !session.adminOk;
-  $("funcLock").hidden = session.adminOk;
-  $("funcBody").hidden = !session.adminOk;
-  $("cfgLock").hidden = session.adminOk;
-  $("cfgBody").hidden = !session.adminOk;
-}
-function adminUnlock(pwdId) {
-  var v = $(pwdId).value;
-  if (v === cfg.adminPwd) {
-    session.adminOk = true;
-    audit("administrador", "Acesso administrativo", "senha correta");
-    $(pwdId).value = "";
-    renderAdminLocks();
-    renderRelatorios();
-    renderFuncionarios();
-    renderConfig();
-    toast("Área administrativa liberada.", "success");
-  } else {
-    audit("desconhecido", "Acesso administrativo negado", "senha incorreta");
-    toast("Senha de administrador incorreta.", "error");
-  }
-}
-
-// ---------- navegação ----------
-function showView(name) {
-  document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
-  $("view-" + name).classList.add("active");
-  document.querySelectorAll(".tab-link").forEach(function (b) {
-    b.setAttribute("aria-selected", b.getAttribute("data-view") === name ? "true" : "false");
-  });
-  if (name === "relatorios") renderRelatorios();
-  if (name === "funcionarios") renderFuncionarios();
-  if (name === "sincronizacao") renderSync();
-  if (name === "configuracoes") renderConfig();
-  if (name !== "ponto") stopCamera();
-}
-
-// ---------- ligações de eventos ----------
-function bind() {
-  document.querySelectorAll(".tab-link").forEach(function (b) {
-    b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
-  });
-
-  $("tabSenhaBtn").addEventListener("click", function () {
-    $("authSenha").hidden = false;
-    $("authBio").hidden = true;
-    $("tabSenhaBtn").setAttribute("data-variant", "secondary");
-    $("tabBioBtn").setAttribute("data-variant", "outline");
-    stopCamera();
-    resetBioState();
-  });
-  $("tabBioBtn").addEventListener("click", function () {
-    $("authSenha").hidden = true;
-    $("authBio").hidden = false;
-    $("tabBioBtn").setAttribute("data-variant", "secondary");
-    $("tabSenhaBtn").setAttribute("data-variant", "outline");
-    resetBioState();
-  });
-  $("selFuncionarioBio").addEventListener("change", resetBioState);
-
-  $("btnLoginSenha").addEventListener("click", loginPassword);
-  $("inpSenha").addEventListener("keydown", function (e) { if (e.key === "Enter") loginPassword(); });
-
-  $("btnCamStart").addEventListener("click", function () {
-    stopCamera();
-    resetBioState();
-    startCamera($("camVideo"), $("camStatus")).then(function (s) { camStream = s; }).catch(function () {});
-  });
-  $("btnCapture").addEventListener("click", bioVerify);
-  $("btnLogout").addEventListener("click", logout);
-
-  document.querySelectorAll("#punchGrid button[data-type]").forEach(function (b) {
-    b.addEventListener("click", function () { registerPunch(b.getAttribute("data-type")); });
-  });
-
-  $("btnPrintDay").addEventListener("click", function () { window.print(); });
-  $("btnCopyDay").addEventListener("click", function () {
-    var emp = findEmp(session.employeeId);
-    if (!emp) { toast("Identifique-se primeiro.", "error"); return; }
-    var day = getDay(emp.id, todayISO()) || {};
-    var txt = "Ponto " + todayISO() + " - " + emp.name + ": Entrada " + (day.entrada || "-") +
-      ", Intervalo " + (day.saidaIntervalo || "-") + ", Retorno " + (day.retornoIntervalo || "-") +
-      ", Saida " + (day.saida || "-") + ". Horas " + fmtMinutesHM(workedMinutes(day)) + ".";
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(txt).then(function () {
-        toast("Resumo copiado.", "success");
-      }, function () { toast("Não foi possível copiar.", "error"); });
-    }
-  });
-
-  $("btnAdminRel").addEventListener("click", function () { adminUnlock("adminPwdRel"); });
-  $("btnAdminFunc").addEventListener("click", function () { adminUnlock("adminPwdFunc"); });
-  $("btnAdminCfg").addEventListener("click", function () { adminUnlock("adminPwdCfg"); });
-
-  ["relFunc", "relMes", "relAno"].forEach(function (id) {
-    $(id).addEventListener("change", renderRelatorios);
-  });
-
-  $("btnDlMes").addEventListener("click", function () {
-    var ym = relYM();
-    var sel = $("relFunc").value;
-    var emp = sel === "__ALL__" ? state.employees[0] : findEmp(sel);
-    if (!emp) { toast("Selecione um funcionário.", "error"); return; }
-    downloadText(buildCsv(emp.id, ym.year, ym.month), fileName(emp.id, ym.year, ym.month));
-    toast("CSV gerado: " + objectKey(emp.id, ym.year, ym.month), "success");
-  });
-  $("btnDlTodosMes").addEventListener("click", function () {
-    var ym = relYM();
-    state.employees.forEach(function (e, i) {
-      setTimeout(function () {
-        downloadText(buildCsv(e.id, ym.year, ym.month), fileName(e.id, ym.year, ym.month));
-      }, i * 300);
-    });
-    toast("CSV de todos os funcionários gerados para o mês.", "success");
-  });
-  $("btnDlConsolidado").addEventListener("click", function () {
-    var ym = relYM();
-    var lines = [];
-    state.employees.forEach(function (e) {
-      buildCsvRows(e.id, ym.year, ym.month).forEach(function (r) { lines.push(e.id + ";" + r); });
-    });
-    downloadText("\uFEFF" + lines.join("\r\n") + "\r\n",
-      "FADA2W_Ponto_Consolidado_" + ym.year + "-" + pad2(ym.month) + ".csv");
-    toast("Consolidado gerado com todos os funcionários.", "success");
-  });
-  $("btnDlServidor").addEventListener("click", function () {
-    var ym = relYM();
-    var sel = $("relFunc").value;
-    var emp = sel === "__ALL__" ? state.employees[0] : findEmp(sel);
-    if (!emp) return;
-    downloadFromServer(objectKey(emp.id, ym.year, ym.month));
-  });
-
-  $("btnNovoFunc").addEventListener("click", function () { openFuncForm(null); });
-  $("btnCancelFunc").addEventListener("click", function () {
-    funcEditing = null;
-    $("funcFormCard").hidden = true;
-  });
-  $("btnSalvarFunc").addEventListener("click", saveFunc);
-  $("fNome").addEventListener("input", updateFuncPreview);
-  $("fSenha").addEventListener("input", function () {
-    this.value = this.value.replace(/\D/g, "").slice(0, 6);
-  });
-
-  $("funcTable").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-act]");
-    if (!b) return;
-    var emp = findEmp(b.getAttribute("data-id"));
-    if (!emp) return;
-    var act = b.getAttribute("data-act");
-
-    if (act === "edit") openFuncForm(emp);
-
-    if (act === "pwd") {
-      $("newPwd").value = "";
-      $("dlgPwd").showModal();
-      $("btnConfirmPwd").onclick = function () {
-        var v = $("newPwd").value.trim();
-        if (!/^\d{4,6}$/.test(v)) { toast("A senha deve ter de 4 a 6 dígitos.", "error"); return; }
-        emp.pwd = v;
-        persistAll();
-        audit("administrador", "Redefinição de senha", emp.name);
-        $("dlgPwd").close();
-        toast("Senha redefinida para " + emp.name + ".", "success");
-      };
-    }
-
-    if (act === "bio") openEnroll(emp);
-
-    if (act === "del") {
-      $("delText").textContent = "Confirmar exclusão de " + emp.name + " (" + emp.id +
-        ")? Os registros já salvos permanecem no histórico.";
-      $("dlgDelete").showModal();
-      $("btnConfirmDelete").onclick = function () {
-        state.employees = state.employees.filter(function (x) { return x !== emp; });
-        persistAll();
-        audit("administrador", "Exclusão de funcionário", emp.name);
-        $("dlgDelete").close();
-        renderFuncionarios();
-        toast("Funcionário excluído.", "success");
-      };
-    }
-  });
-
-  $("btnEnrollCapture").addEventListener("click", enrollCapture);
-  $("btnEnrollCancel").addEventListener("click", closeEnroll);
-  $("dlgBio").addEventListener("close", stopEnrollCamera);
-
-  $("btnSyncAll").addEventListener("click", function () {
-    syncAll(true).then(function () { toast("Sincronização concluída.", "success"); });
-  });
-  $("btnReprocessAll").addEventListener("click", function () {
-    state.queue.forEach(function (q) {
-      if (q.status !== "concluido") { q.nextAt = 0; q.status = "pendente"; }
-    });
-    persist("queue");
-    syncAll(true).then(function () { toast("Fila reprocessada.", "success"); });
-  });
-
-  $("queueTable").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-act]");
-    if (!b) return;
-    var key = b.getAttribute("data-key");
-    var q = null;
-    for (var i = 0; i < state.queue.length; i++) {
-      if (state.queue[i].key === key) { q = state.queue[i]; break; }
-    }
-    if (!q) {
-      toast("Este item não está mais na fila.", "error");
-      renderSync();
-      return;
-    }
-    var act = b.getAttribute("data-act");
-
-    if (act === "retry") {
-      q.nextAt = 0;
-      q.status = "pendente";
-      persist("queue");
-      sendItem(q).then(function () { toast("Envio tentado novamente.", "success"); });
-    }
-    if (act === "discard") {
-      pendingDiscard = q;
-      $("discardText").textContent = "Descartar o envio de " + q.key + "?";
-      $("dlgDiscard").showModal();
-    }
-  });
-
-  $("btnDiscardStep1").addEventListener("click", function () {
-    $("dlgDiscard").close();
-    $("dlgDiscard2").showModal();
-  });
-  $("btnDiscardFinal").addEventListener("click", function () {
-    if (pendingDiscard) {
-      state.queue = state.queue.filter(function (q) { return q !== pendingDiscard; });
-      persist("queue");
-      audit("administrador", "Descarte de item da fila", pendingDiscard.key);
-    }
-    pendingDiscard = null;
-    $("dlgDiscard2").close();
-    renderSync();
-    toast("Item descartado. O registro continua salvo localmente.");
-  });
-
-  $("btnSaveCfg").addEventListener("click", function () {
-    cfg.endpoint = $("cfgEndpoint").value.trim() || "/api/ponto";
-    cfg.token = $("cfgToken").value.trim();
-    cfg.prefix = $("cfgPrefix").value.trim() || "Aplicativos/Ponto_FADA2W";
-    var th = parseFloat($("cfgThreshold").value);
-    cfg.threshold = isNaN(th) ? 0.12 : th;
-    persist("config");
-    audit("administrador", "Alteração de configuração", "sincronização e limiar");
-    connState = "unverified";
-    updateIndicator();
-    toast("Configurações salvas.", "success");
-  });
-  $("btnTestConn").addEventListener("click", testConnection);
-
-  $("btnSaveJornada").addEventListener("click", function () {
-    cfg.jornadaModo = $("cfgJornadaModo").value;
-    cfg.jornadaMinutos = parseInt($("cfgJornadaMinutos").value, 10) || 480;
-    persist("config");
-    audit("administrador", "Alteração de configuração", "jornada " + cfg.jornadaModo);
-    renderPunch();
-    toast("Jornada atualizada.", "success");
-  });
-  $("cfgJornadaModo").addEventListener("change", function () {
-    $("cfgJornadaMinutosWrap").hidden = this.value !== "minutos";
-  });
-
-  $("btnSaveAdmin").addEventListener("click", function () {
-    var v = $("cfgNewAdmin").value;
-    if (v.length < 4) { toast("Use pelo menos 4 caracteres.", "error"); return; }
-    cfg.adminPwd = v;
-    persist("config");
-    audit("administrador", "Alteração de configuração", "senha de administrador");
-    $("cfgNewAdmin").value = "";
-    toast("Senha de administrador alterada.", "success");
-  });
-
-  $("btnAddHol").addEventListener("click", function () {
-    var d = $("holDate").value, n = $("holName").value.trim();
-    if (!d || !n) { toast("Informe data e nome do feriado.", "error"); return; }
-    state.holidays.push({ date: d, name: n });
-    persist("holidays");
-    audit("administrador", "Cadastro de feriado", d + " " + n);
-    $("holName").value = "";
-    renderHolidays();
-    toast("Feriado cadastrado.", "success");
-  });
-  $("holTable").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-act='delhol']");
-    if (!b) return;
-    var d = b.getAttribute("data-date");
-    state.holidays = state.holidays.filter(function (h) { return h.date !== d; });
-    persist("holidays");
-    renderHolidays();
-    toast("Feriado removido.");
-  });
-
-  $("btnAdjust").addEventListener("click", function () {
-    var id = $("adjFunc").value, d = $("adjDate").value, t = $("adjType").value, v = $("adjValue").value;
-    var emp = findEmp(id);
-    if (!emp || !d || !v) { toast("Preencha funcionário, data e horário.", "error"); return; }
-    var before = (getDay(id, d) || {})[t] || "vazio";
-    setMark(id, d, t, v);
-    audit("administrador", "Ajuste manual de marcação",
-      emp.name + " " + d + " " + TYPE_LABEL[t] + ": " + before + " para " + v);
-    toast("Ajuste registrado no log de auditoria.", "success");
-    enqueue(id, parseInt(d.slice(0, 4), 10), parseInt(d.slice(5, 7), 10));
-    renderPunch();
-  });
-
-  $("btnWipe").addEventListener("click", function () {
-    $("wipeInput").value = "";
-    $("dlgWipe").showModal();
-  });
-  $("btnWipeConfirm").addEventListener("click", function () {
-    if ($("wipeInput").value.trim() !== "APAGAR") { toast("Digite APAGAR para confirmar.", "error"); return; }
-    [K.employees, K.punches, K.queue, K.audit, K.config, K.holidays, K.session, K.sent].forEach(function (k) {
-      try { localStorage.removeItem(k); } catch (e) {}
-    });
-    location.reload();
-  });
-
-  window.addEventListener("online", function () {
-    online = true;
-    connState = "unverified";
-    updateIndicator();
-    syncAll(true);
-  });
-  window.addEventListener("offline", function () {
-    online = false;
-    connState = "offline";
-    updateIndicator();
-  });
-}
-
-// ---------- inicialização ----------
-function boot() {
-  populateSelects();
-  bind();
-  if (session.employeeId && findEmp(session.employeeId)) loginAs(session.employeeId);
-  renderWho();
-  renderPunch();
-  renderClock();
-  setInterval(renderClock, 1000);
-  setInterval(function () { renderPunch(); }, 15000);
-  renderConfig();
-  renderAdminLocks();
-  renderPendencias();
-  updateIndicator();
-  if (cfg.token) testConnection();
-  refreshCurrentMonthQueues();
-  startSyncTimer();
-  if (pendingCount() > 0) syncAll(false);
-  updateFuncPreview();
-}
-
-document.addEventListener("DOMContentLoaded", boot);
-
+// ================= UTIL =================
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+function pad(n){return String(n).padStart(2,"0")}
+function nowStamp(){var d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
+function toast(msg){var t=$("toastEl");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},2600)}
+function hm(min){var s=min<0?"-":"";min=Math.abs(min);return s+Math.floor(min/60)+"h"+pad(min%60)}
+function signHm(min){return (min<0?"-":"+")+hm(Math.abs(min))}
+function removeAcentos(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ç/gi,function(m){return m==="Ç"?"C":"c"})}
+function normId(nome){return removeAcentos(nome).toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,"")}
+function digits(s){return String(s||"").replace(/\D/g,"")}
+function maskCpf(v){var d=digits(v).slice(0,11);return d.replace(/^(\d{3})(\d)/,"$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1-$2")}
+function cpfValido(c){c=digits(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;var s=0,i;for(i=0;i<9;i++)s+=+c[i]*(10-i);var d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+c[9])return false;s=0;for(i=0;i<10;i++)s+=+c[i]*(11-i);var d2=(s*10)%11;if(d2===10)d2=0;return d2===+c[10]}
+function cpfMascarado(c){c=digits(c);return "***.***."+c.slice(6,9)+"-"+c.slice(9,11)}
+function fmtData(iso){if(!iso)return "";var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function sha(str){var h=0;for(var i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}return "h"+(h>>>0).toString(16)}
+function loadJSON(key,fb){try{var r=localStorage.getItem(key);if(r==null)return fb;return JSON.parse(r)}catch(e){return fb}}
+function saveJSON(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}}
+
+// ================= STORAGE KEYS =================
+var K={cfg:"fada2w_cfg_v1",funcs:"fada2w_funcs_v1",marks:"fada2w_marks_v1",fila:"fada2w_fila_v1",hash:"fada2w_hash_v1",audit:"fada2w_audit_v1",holidays:"fada2w_hol_v1",jornada:"fada2w_jornada_v1",sessFunc:"fada2w_sessfunc_v1",authDev:"fada2w_authdev_v1"};
+
+// ================= STATE =================
+var cfg=loadJSON(K.cfg,{url:"",key:"",bucket:"",email:"",senha:"",mode:"sb"});
+var funcs=loadJSON(K.funcs,null);
+if(!funcs){funcs=[
+{id:"MARCO_ANTONIO_SILVA_MATA",nome:"Marco Antonio Silva Mata",cargo:"Auxiliar Admnistrativo",adm:"2023-06-12"},
+{id:"STEFANY_VITORIA_SANTOS_DIAS",nome:"Stefany Vitoria Santos Dias",cargo:"Auxiliar Admnistrativo",adm:"2026-06-18"}];}
+var limpouSenhas=false;
+funcs.forEach(function(f){if(f.senha!==undefined){delete f.senha;limpouSenhas=true}});
+if(limpouSenhas)saveJSON(K.funcs,funcs);
+var marks=loadJSON(K.marks,{}); // {funcId:{"AAAA-MM-DD":{entrada,saidaIntervalo,retornoIntervalo,saida}}}
+var fila=loadJSON(K.fila,[]);
+var hashes=loadJSON(K.hash,{});
+var audit=loadJSON(K.audit,[]);
+var holidays=loadJSON(K.holidays,[{d:"01/01",n:"Confraternização Universal"},{d:"21/04",n:"Tiradentes"},{d:"01/05",n:"Dia do Trabalho"},{d:"07/09",n:"Independência"},{d:"12/10",n:"Nossa Senhora Aparecida"},{d:"02/11",n:"Finados"},{d:"15/11",n:"Proclamação da República"},{d:"25/12",n:"Natal"}]);
+var jornada=loadJSON(K.jornada,{modo:"horarios",minutos:480});
+var sessFunc=loadJSON(K.sessFunc,null);
+var authDev=loadJSON(K.authDev,null);
+var adminSession={id:null,nome:null,cpf:null,lastActivity:0};
+var adminPasswordMem=null; // memória apenas, nunca persistida
+var currentFunc=null;
+var pinFails=0;
+var adFails=0,adLockUntil=0;
+var syncState={status:"nao",msg:"Não verificado"};
+var syncTimer=null;
+var adminCache=null;
+
+function persistAll(){saveJSON(K.funcs,funcs);saveJSON(K.marks,marks);saveJSON(K.fila,fila);saveJSON(K.hash,hashes);saveJSON(K.audit,audit);saveJSON(K.holidays,holidays);saveJSON(K.jornada,jornada);saveJSON(K.cfg,cfg)}
+
+function logAudit(acao,detalhe){
+var resp=adminSession.nome?adminSession.nome:(currentFunc?currentFunc.nome:"Sistema");
+audit.unshift({data:nowStamp(),resp:resp,acao:acao,detalhe:String(detalhe||"")});
+if(audit.length>1000)audit.length=1000;
+saveJSON(K.audit,audit);
+}
+
+// ================= SCREENS =================
+function go(id){
+var screens=document.querySelectorAll(".screen");
+for(var i=0;i<screens.length;i++)screens[i].classList.remove("on");
+var target=$(id);if(!target)return;target.classList.add("on");
+window.scrollTo(0,0);
+onEnter(id);
+}
+document.addEventListener("click",function(e){
+var b=e.target.closest("[data-go]");
+if(b){
+var dest=b.getAttribute("data-go");
+if(dest==="menu-admin"&&!adminAtivo()){go("login-admin");return;}
+if(["relatorios","funcionarios","administradores","configuracoes","fila","menu-admin"].indexOf(dest)>=0&&!adminAtivo()){go("login-admin");return;}
+go(dest);
+}
+var c=e.target.closest("[data-dlg-cancel]");
+if(c){$(c.getAttribute("data-dlg-cancel")).close()}
+});
+
+function onEnter(id){
+if(id==="inicio")renderInicio();
+if(id==="identificacao")renderIdentificacao();
+if(id==="registro")renderRegistro();
+if(id==="login-admin")renderLoginAdmin();
+if(id==="menu-admin"){touchAdmin();$("menuNomeAdmin").textContent="Administrador: "+adminSession.nome}
+if(id==="administradores")renderAdmins();
+if(id==="relatorios")renderRelatorios();
+if(id==="funcionarios")renderFuncs();
+if(id==="configuracoes")renderConfig("admin");
+if(id==="configuracao-inicial")renderConfig("instal");
+if(id==="fila")renderFila();
+}
+
+// ================= RELOGIO =================
+function tick(){
+var d=new Date();
+$("clockBig").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+$("regHora").textContent=pad(d.getHours())+":"+pad(d.getMinutes());
+var dias=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+var meses=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+$("regData").textContent=dias[d.getDay()]+", "+d.getDate()+" de "+meses[d.getMonth()];
+}
+setInterval(tick,1000);tick();
+
+// ================= CONFIG =================
+function cfgOk(){return !!(cfg.url&&cfg.key&&cfg.bucket&&/^https:\/\//i.test(cfg.url))}
+function refreshSupabaseUI(){
+var ok=cfgOk();
+$("btnConfigurar").classList.toggle("hidden",ok);
+$("supabaseAviso").classList.toggle("hidden",ok);
+$("btnAdEntrar").disabled=!ok;
+}
+function renderInicio(){
+refreshSupabaseUI();
+$("dotSync").style.background="#2563eb";
+$("txtSync").textContent="Não verificado";
+}
+
+// ================= FUNCIONARIOS (identificacao) =================
+function renderIdentificacao(){
+var s=$("selFunc");
+s.innerHTML=funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome)+'</option>'}).join("");
+$("pinAlert").textContent="";
+$("pinFunc").value="";
+}
+$("btnEntrarFunc").addEventListener("click",function(){
+var id=$("selFunc").value;var pin=$("pinFunc").value;var f=funcs.find(function(x){return x.id===id});
+if(pinFails>=5){$("pinAlert").textContent="Bloqueado nesta sessão após 5 tentativas erradas.";return}
+if(!f||!/^\d{4,6}$/.test(pin)){$("pinAlert").textContent="Digite a senha com 4 a 6 dígitos.";return}
+if(!cfgOk()){$("pinAlert").textContent="Supabase não configurado neste aparelho.";return}
+$("pinAlert").textContent="Verificando...";
+rpc("func_login",{p_id:id,p_senha:pin}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Senha incorreta."};
+pinFails=0;currentFunc=f;sessFunc={id:f.id};saveJSON(K.sessFunc,sessFunc);
+logAudit("Login funcionário aprovado",f.nome);
+$("pinFunc").value="";$("pinAlert").textContent="";
+go("registro");
+}).catch(function(err){
+pinFails++;
+logAudit("Login funcionário negado",f.nome+" (tentativa "+pinFails+")");
+$("pinAlert").textContent=pinFails>=5?"Bloqueado nesta sessão após 5 tentativas erradas.":(err.msg||"Senha incorreta.");
+});
+});
+$("btnSairFunc").addEventListener("click",function(){currentFunc=null;sessFunc=null;saveJSON(K.sessFunc,null);go("inicio")});
+$("pinFunc").addEventListener("input",function(){this.value=digits(this.value).slice(0,6)});
+
+// ================= REGISTRO DE PONTO =================
+var ORDEM=["entrada","saidaIntervalo","retornoIntervalo","saida"];
+var ROTULO={entrada:"Entrada",saidaIntervalo:"Saída intervalo",retornoIntervalo:"Retorno intervalo",saida:"Saída"};
+function hojeIso(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())}
+function diaMarks(fid,iso){return (marks[fid]&&marks[fid][iso])||{}}
+function proximoPasso(m){for(var i=0;i<ORDEM.length;i++){if(!m[ORDEM[i]])return ORDEM[i]}return null}
+function toMin(h){if(!h)return null;var p=h.split(":");return +p[0]*60+ +p[1]}
+function calcTotal(m){
+var e=toMin(m.entrada),si=toMin(m.saidaIntervalo),ri=toMin(m.retornoIntervalo),s=toMin(m.saida);
+var t=0;
+if(e!=null&&si!=null)t+=si-e;
+if(ri!=null&&s!=null)t+=s-ri;
+if(e!=null&&s!=null&&si==null&&ri==null)t=s-e;
+return t;
+}
+function jornadaPrevista(){return jornada.modo==="horarios"?480:jornada.minutos}
+function renderRegistro(){
+if(!currentFunc){go("identificacao");return}
+$("regNome").textContent=currentFunc.nome;
+$("regId").textContent=currentFunc.id;
+var iso=hojeIso();var m=diaMarks(currentFunc.id,iso);
+var prox=proximoPasso(m);
+var btns=document.querySelectorAll("#botoesPonto [data-tipo]");
+btns.forEach(function(b){
+var t=b.getAttribute("data-tipo");
+b.disabled=t!==prox;
+});
+var motivo="";
+if(!prox)motivo="Todas as marcações do dia já foram registradas.";
+else{var idx=ORDEM.indexOf(prox);if(idx>0){motivo="Próxima marcação: "+ROTULO[prox]+"."}else motivo="Registre a entrada para começar."}
+$("motivoBloqueio").textContent=motivo;
+var grid=$("marcasDia");
+grid.innerHTML=ORDEM.map(function(t){return '<div class="mark"><b>'+ROTULO[t]+'</b><span>'+esc(m[t]||"--:--")+'</span></div>'}).join("");
+var tot=calcTotal(m);
+$("totalDia").textContent=hm(tot);
+$("saldoDia").textContent=signHm(tot-jornadaPrevista());
+renderSyncLine();
+}
+document.querySelectorAll("#botoesPonto [data-tipo]").forEach(function(b){
+b.addEventListener("click",function(){registrarPonto(b.getAttribute("data-tipo"))})
+});
+function registrarPonto(tipo){
+if(!currentFunc)return;
+var iso=hojeIso();var hora=nowHM();
+marks[currentFunc.id]=marks[currentFunc.id]||{};
+var m=marks[currentFunc.id][iso]||{};
+if(proximoPasso(m)!==tipo){toast("Marcação fora da ordem.");return}
+var ultimo=null;ORDEM.forEach(function(t){if(m[t])ultimo=m[t]});
+if(ultimo&&ultimo===hora&&(function(){return true})()){
+var todas=ORDEM.filter(function(t){return m[t]});
+for(var i=0;i<todas.length;i++){if(m[todas[i]]===hora){toast("Já existe marcação neste minuto.");return}}
+}
+m[tipo]=hora;marks[currentFunc.id][iso]=m;
+saveJSON(K.marks,marks);
+logAudit("Batida de ponto",currentFunc.nome+" - "+ROTULO[tipo]+" "+hora);
+var faixa=$("faixaOk");faixa.textContent=ROTULO[tipo]+" registrada às "+hora;faixa.classList.remove("hidden");
+setTimeout(function(){faixa.classList.add("hidden")},4000);
+enfileirarMes(currentFunc.id,iso.slice(0,7));
+renderRegistro();
+toast("Ponto registrado.");
+}
+
+// ================= CSV =================
+var DIAS_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
+function feriadoSet(ano){return holidays.map(function(h){return h.d})}
+function csvMes(fid,ano,mes){
+var lin=[];var n=new Date(ano,mes,0).getDate();
+var hs=holidays.map(function(h){return h.d});
+for(var d=1;d<=n;d++){
+var dt=new Date(ano,mes-1,d);var iso=ano+"-"+pad(mes)+"-"+pad(d);
+var m=diaMarks(fid,iso);
+var ds=pad(d)+"/"+pad(mes)+"/"+ano;
+lin.push([ds,DIAS_SEM[dt.getDay()],m.entrada||"",m.saidaIntervalo||"",m.retornoIntervalo||"",m.saida||""].join(";"));
+}
+var txt="\uFEFF"+lin.join("\r\n")+"\r\n";
+return txt;
+}
+function nomeArquivo(fid,ano,mes){return "FADA2W_Ponto_"+fid+"_"+ano+"-"+pad(mes)+".csv"}
+function caminhoObj(fid,ano,mes){return "Ponto_FADA2W/"+ano+"/"+pad(mes)+"/"+nomeArquivo(fid,ano,mes)}
+function enfileirarMes(fid,ym){
+var p=ym.split("-");var ano=+p[0],mes=+p[1];
+var caminho=caminhoObj(fid,ano,mes);
+var csv=csvMes(fid,ano,mes);
+var h=sha(csv);
+var item=fila.find(function(x){return x.key===caminho&&(x.status==="pendente"||x.status==="erro")});
+if(item){item.csv=csv;item.hash=h;item.status="pendente";item.erro="";}
+else{
+if(hashes[caminho]===h){return}
+fila.push({key:caminho,funcId:fid,funcNome:(funcs.find(function(f){return f.id===fid})||{}).nome||fid,mes:ym,csv:csv,hash:h,criacao:nowStamp(),ultima:"",tentativas:0,status:"pendente",erro:""});
+}
+saveJSON(K.fila,fila);
+tentarFila();
+}
+
+// ================= SUPABASE =================
+function sbMensagem(status,corpo,alvo){
+var txt=String(corpo||"").replace(/\s+/g," ").slice(0,240);
+var cod=(txt.match(/"code"\s*:\s*"([^"]+)"/)||[])[1]||"";
+var msg=(txt.match(/"message"\s*:\s*"([^"]+)"/)||[])[1]||txt;
+if(status===404){
+if(cod==="PGRST202"||/could not find the function|schema cache/i.test(txt))return "Função "+alvo+" não existe para a API. Rode no SQL Editor: notify pgrst, 'reload schema'; e confirme o grant execute para anon e authenticated. (HTTP 404)";
+if(/bucket/i.test(txt))return "Bucket "+cfg.bucket+" não encontrado no Storage. (HTTP 404)";
+return "Rota "+alvo+" não encontrada. Confira se a URL do projeto termina em .supabase.co, sem /rest/v1. (HTTP 404)";
+}
+if(status===401||status===403)return "Chave pública ou políticas negaram o acesso. (HTTP "+status+")";
+return "O banco recusou a execução: "+(msg||"sem detalhe devolvido")+" (HTTP "+status+")";
+}
+function sbUrl(p){return cfg.url.replace(/\/+$/,"")+p}
+function sbHeaders(extra,token){
+var h={apikey:cfg.key,"Content-Type":"application/json"};
+if(token)h.Authorization="Bearer "+token;else h.Authorization="Bearer "+cfg.key;
+if(extra)for(var k in extra)h[k]=extra[k];
+return h;
+}
+function rpc(nome,body){
+return fetch(sbUrl("/rest/v1/rpc/"+nome),{method:"POST",headers:sbHeaders(null,null),body:JSON.stringify(body)}).then(function(r){
+if(!r.ok)return r.text().then(function(txt){throw {http:r.status,msg:sbMensagem(r.status,txt,nome)}});
+return r.json();
+},function(){throw {http:0,msg:"Problema de conexão. Verifique a internet."}});
+}
+function rpcResult(nome,body){
+return rpc(nome,body).then(function(j){
+if(j&&j.ok===true)return j;
+throw {http:200,msg:(j&&j.mensagem)||(j&&j.message)||"Operação recusada."};
+});
+}
+function adminLogin(cpf,senha){return rpc("admin_login",{p_cpf:digits(cpf),p_senha:senha})}
+
+function deviceLogin(){
+return fetch(sbUrl("/auth/v1/token?grant_type=password"),{method:"POST",headers:{apikey:cfg.key,"Content-Type":"application/json"},body:JSON.stringify({email:cfg.email,password:cfg.senha})})
+.then(function(r){if(!r.ok)throw new Error("Login da sessão recusado ("+r.status+").");return r.json()})
+.then(function(j){authDev={access:j.access_token,refresh:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,email:cfg.email};saveJSON(K.authDev,authDev);return authDev});
+}
+function deviceRefresh(){
+return fetch(sbUrl("/auth/v1/token?grant_type=refresh_token"),{method:"POST",headers:{apikey:cfg.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:authDev.refresh})})
+.then(function(r){
+if(r.status===400||r.status===401){authDev=null;saveJSON(K.authDev,null);throw {pendente:true,msg:"Sessão do aparelho pendente."}}
+if(!r.ok)throw new Error("Falha ao renovar sessão ("+r.status+").");
+return r.json();
+}).then(function(j){authDev={access:j.access_token,refresh:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,email:cfg.email};saveJSON(K.authDev,authDev);return authDev});
+}
+function ensureToken(){
+if(!cfgOk())return Promise.reject({msg:"Configuração do Supabase incompleta."});
+if(!authDev||!authDev.access)return deviceLogin();
+if(authDev.expires_at-Date.now()<60000)return deviceRefresh();
+return Promise.resolve(authDev);
+}
+function uploadObj(caminho,csv){
+return ensureToken().then(function(s){
+var bytes=new TextEncoder().encode(csv);
+return fetch(sbUrl("/storage/v1/object/"+encodeURIComponent(cfg.bucket).replace(/%2F/g,"/")+"/"+caminho),{method:"POST",headers:{apikey:cfg.key,Authorization:"Bearer "+s.access,"Content-Type":"text/csv;charset=utf-8","x-upsert":"true"},body:bytes}).then(function(r){
+if(r.status===200||r.status===201)return true;
+if(r.status===404)throw {msg:"Bucket "+cfg.bucket+" não existe. Crie-o no Storage do Supabase com o nome exato."};
+if(r.status===401||r.status===403)throw {msg:"Políticas RLS negam escrita: SELECT, INSERT e UPDATE para o papel authenticated no bucket."};
+throw {msg:"Erro no envio ("+r.status+")."};
+},function(){throw {msg:"Problema de conexão."}});
+});
+}
+function downloadObj(caminho){
+return ensureToken().then(function(s){
+return fetch(sbUrl("/storage/v1/object/"+encodeURIComponent(cfg.bucket).replace(/%2F/g,"/")+"/"+caminho),{headers:{apikey:cfg.key,Authorization:"Bearer "+s.access}}).then(function(r){
+if(!r.ok){if(r.status===404)throw {msg:"Arquivo não encontrado."};throw {msg:"Falha no download ("+r.status+")."}}
+var ct=r.headers.get("content-type")||"";
+if(ct.indexOf("csv")<0)throw {msg:"Conteúdo recebido não é CSV."};
+return r.text();
+});
+});
+}
+
+// ================= FILA =================
+var BACKOFF=[5,15,30,60];
+function tentarFila(){
+if(!cfgOk()){syncState={status:"nao-cfg",msg:"Sem conexão"};renderSyncLine();return}
+var pend=fila.filter(function(x){return x.status==="pendente"||x.status==="erro"});
+if(!pend.length){syncState={status:"ok",msg:"Conectado"};renderSyncLine();return}
+pend.reduce(function(p,item){
+return p.then(function(){
+if(item.tentativas>0&&item.ultima){
+var esp=BACKOFF[Math.min(item.tentativas-1,BACKOFF.length-1)]*1000;
+var passou=Date.now()-(item.ultimaMs||0);
+if(passou<esp)return;
+}
+item.ultima=nowStamp();item.ultimaMs=Date.now();item.tentativas++;
+return uploadObj(item.key,item.csv).then(function(){
+hashes[item.key]=item.hash;fila=fila.filter(function(x){return x!==item});
+logAudit("Sincronização",item.key);
+saveJSON(K.hash,hashes);saveJSON(K.fila,fila);
+syncState={status:"ok",msg:"Conectado"};
+},function(err){
+item.status="erro";item.erro=err.msg||"Erro";
+if(err.pendente){syncState={status:"pend",msg:"Sessão do aparelho pendente"}}
+else if(/RLS|Bucket/.test(item.erro)){syncState={status:"perm",msg:"Sem permissão no Storage"}}
+else syncState={status:"off",msg:"Sem conexão"};
+saveJSON(K.fila,fila);
+});
+});
+},Promise.resolve()).then(function(){
+var n=fila.filter(function(x){return x.status!=="ok"}).length;
+if(syncState.status==="ok"&&n>0)syncState={status:"pend-n",msg:n+" pendências"};
+renderSyncLine();
+renderFilaIfOpen();
+});
+}
+function renderSyncLine(){
+var map={nao:["#2563eb","Não verificado"],off:["#dc2626","Sem conexão"],pend:["#dc2626","Sessão do aparelho pendente"],perm:["#dc2626","Sem permissão no Storage"],"pend-n":["#d97706",""],ok:["#16a34a","Conectado"],"nao-cfg":["#dc2626","Sem conexão"]};
+var st=syncState.status;var c=map[st]||map.nao;
+var txt=st==="pend-n"?syncState.msg:c[1];
+if(!cfgOk())txt="Sem conexão";
+$("dotSync").style.background=c[0];
+$("txtSync").textContent=txt;
+}
+function renderFilaIfOpen(){if($("fila").classList.contains("on"))renderFila()}
+function renderFila(){
+var l=$("listaFila");
+if(!fila.length){l.innerHTML='<div class="card small">Nenhum item pendente. Todas as sincronizações foram concluídas.</div>';return}
+l.innerHTML=fila.map(function(x,i){
+return '<div class="item"><div class="row"><b>'+esc(x.funcNome)+'</b><span class="pill">'+esc(x.mes)+'</span></div>'+
+'<div class="mono">'+esc(x.key)+'</div>'+
+'<div class="small">Status: '+esc(x.status)+' • Tentativas: '+x.tentativas+'</div>'+
+'<div class="small">Último erro: '+esc(x.erro||"nenhum")+'</div>'+
+'<div class="small">Última tentativa: '+esc(x.ultima||"nunca")+'</div>'+
+'<div class="grid2"><button class="btn btn-small" data-ret="'+i+'">Tentar novamente</button><button class="btn btn-small" data-desc="'+i+'">Descartar</button></div></div>';
+}).join("");
+}
+$("listaFila").addEventListener("click",function(e){
+var r=e.target.closest("[data-ret]");
+if(r){var it=fila[+r.getAttribute("data-ret")];it.status="pendente";it.tentativas=0;it.ultimaMs=0;saveJSON(K.fila,fila);tentarFila();return}
+var d=e.target.closest("[data-desc]");
+if(d){descartarIdx=+d.getAttribute("data-desc");$("dsTitulo").textContent="Descartar item";$("dsTexto").textContent="Etapa 1 de 2: confirme o descarte.";$("dsOk").textContent="Continuar";dsEtapa=1;$("dlgDescarte").showModal()}
+});
+var descartarIdx=-1,dsEtapa=0;
+$("dsOk").addEventListener("click",function(){
+if(dsEtapa===1){dsEtapa=2;$("dsTexto").textContent="Etapa 2 de 2: o arquivo será removido da fila. Confirme novamente.";$("dsOk").textContent="Descartar definitivamente";return}
+var it=fila[descartarIdx];
+if(it){fila.splice(descartarIdx,1);saveJSON(K.fila,fila);logAudit("Descarte de fila",it.key)}
+$("dlgDescarte").close();renderFila();toast("Item descartado.");
+});
+$("btnSyncAgora").addEventListener("click",function(){toast("Sincronizando...");tentarFila()});
+$("btnReprocessar").addEventListener("click",function(){fila.forEach(function(x){x.status="pendente";x.tentativas=0;x.ultimaMs=0});saveJSON(K.fila,fila);tentarFila();toast("Reprocessando tudo.")});
+setInterval(function(){if(fila.length)tentarFila()},30000);
+window.addEventListener("online",function(){tentarFila()});
+window.addEventListener("offline",function(){syncState={status:"off",msg:"Sem conexão"};renderSyncLine()});
+
+// ================= LOGIN ADMIN =================
+function adminAtivo(){
+if(!adminSession.id)return false;
+if(Date.now()-adminSession.lastActivity>30*60*1000){adminSession={id:null,nome:null,cpf:null,lastActivity:0};adminPasswordMem=null;toast("Sessão administrativa expirada.");return false}
+return true;
+}
+function touchAdmin(){if(adminSession.id)adminSession.lastActivity=Date.now()}
+document.addEventListener("click",touchAdmin);
+document.addEventListener("keydown",touchAdmin);
+
+function renderLoginAdmin(){
+refreshSupabaseUI();
+$("adAlert").textContent="";
+}
+$("adCpf").addEventListener("input",function(){this.value=maskCpf(this.value)});
+$("paCpf").addEventListener("input",function(){this.value=maskCpf(this.value)});
+$("faCpf").addEventListener("input",function(){if(!$("faCpf").dataset.locked)this.value=maskCpf(this.value)});
+$("btnMostrarSenha").addEventListener("click",function(){var i=$("adSenha");i.type=i.type==="password"?"text":"password";this.textContent=i.type==="password"?"Mostrar":"Ocultar"});
+setInterval(function(){
+var r=Math.max(0,adLockUntil-Date.now());
+$("adBloqueio").textContent=r>0?"Bloqueado. Tente em "+Math.ceil(r/1000)+" s.":"";
+$("btnAdEntrar").disabled=!cfgOk()||r>0;
+},500);
+
+$("btnAdEntrar").addEventListener("click",function(){
+if(!cfgOk()){refreshSupabaseUI();return}
+if(Date.now()<adLockUntil)return;
+var cpf=digits($("adCpf").value);var senha=$("adSenha").value;
+if(!cpfValido(cpf)){$("adAlert").textContent="CPF ou senha inválidos.";return}
+if(senha.length<6){$("adAlert").textContent="CPF ou senha inválidos.";return}
+$("adAlert").textContent="Validando...";
+adminLogin(cpf,senha).then(function(j){
+if(j.ok!==true){throw {msg:"CPF ou senha inválidos."}}
+adFails=0;
+adminSession={id:j.id,nome:j.nome,cpf:j.cpf||cpf,lastActivity:Date.now()};
+adminPasswordMem=senha;
+logAudit("Login administrativo aprovado",j.nome);
+$("adSenha").value="";$("adAlert").textContent="";
+go("menu-admin");
+}).catch(function(err){
+adFails++;
+logAudit("Login administrativo negado","tentativa "+adFails);
+if(adFails>=5){adLockUntil=Date.now()+120000;adFails=0}
+$("adAlert").textContent=(err.http===0)?err.msg:(err.msg||"CPF ou senha inválidos.");
+});
+});
+
+// Bootstrap check: when no admin exists the login screen sends to primeiro-admin
+function checkBootstrap(){
+if(!cfgOk())return;
+rpc("admin_listar",{p_cpf_ator:"",p_senha_ator:""}).then(function(j){
+if(j&&j.ok===false&&/nenhum|não há|nao ha/i.test(j.mensagem||"")){go("primeiro-admin")}
+}).catch(function(){});
+}
+
+// ================= PRIMEIRO ADMIN =================
+function forca(s){
+var sc=0;if(s.length>=6)sc++;if(s.length>=10)sc++;if(/[A-Z]/.test(s)&&/[a-z]/.test(s))sc++;if(/\d/.test(s))sc++;if(/[^A-Za-z0-9]/.test(s))sc++;
+return sc<=2?"fraca":sc<=3?"média":"forte";
+}
+$("paSenha").addEventListener("input",function(){var f=forca(this.value);$("paForca").textContent=this.value?"Força: "+f:"";$("paForca").style.color=f==="fraca"?"#dc2626":f==="média"?"#d97706":"#16a34a"});
+$("btnPaCriar").addEventListener("click",function(){
+var nome=$("paNome").value.trim(),cpf=digits($("paCpf").value),s1=$("paSenha").value,s2=$("paSenha2").value;
+if(!nome){$("paAlert").textContent="Informe o nome.";return}
+if(!cpfValido(cpf)){$("paAlert").textContent="CPF inválido.";return}
+if(s1.length<6){$("paAlert").textContent="A senha precisa de no mínimo 6 caracteres.";return}
+if(s1!==s2){$("paAlert").textContent="As senhas não coincidem.";return}
+if(!cfgOk()){$("paAlert").textContent="Supabase não configurado neste aparelho.";return}
+rpc("admin_bootstrap",{p_cpf:cpf,p_senha:s1,p_nome:nome}).then(function(j){
+if(j.ok!==true){$("paAlert").textContent=j.mensagem||"Não foi possível criar.";if(/já existe/i.test(j.mensagem||""))setTimeout(function(){go("login-admin")},1200);return}
+adminSession={id:j.id||cpf,nome:nome,cpf:cpf,lastActivity:Date.now()};adminPasswordMem=s1;
+logAudit("Primeiro administrador criado",nome);
+go("menu-admin");
+}).catch(function(err){
+$("paAlert").textContent=err.msg||"Falha ao criar.";
+if(/já existe/i.test(err.msg||""))setTimeout(function(){go("login-admin")},1200);
+});
+});
+
+$("btnSairAdmin").addEventListener("click",function(){
+logAudit("Logout administrativo",adminSession.nome||"");
+adminSession={id:null,nome:null,cpf:null,lastActivity:0};adminPasswordMem=null;
+go("inicio");
+});
+
+// ================= CONFIRMACAO DE SENHA ADMIN =================
+var pendingAdminAction=null;
+function pedirSenhaAdmin(fn){
+pendingAdminAction=fn;
+$("dlgSenhaAdminInput").value="";$("dlgSenhaAdminAlert").textContent="";
+$("dlgSenhaAdmin").showModal();
+}
+$("dlgSenhaAdminOk").addEventListener("click",function(){
+var s=$("dlgSenhaAdminInput").value;
+if(!s){$("dlgSenhaAdminAlert").textContent="Digite a senha.";return}
+if(!adminAtivo()){$("dlgSenhaAdmin").close();go("login-admin");return}
+var fn=pendingAdminAction;
+$("dlgSenhaAdminOk").disabled=true;
+fn(s).then(function(){$("dlgSenhaAdmin").close()}).catch(function(err){$("dlgSenhaAdminAlert").textContent=err.msg||"Operação recusada."}).finally(function(){$("dlgSenhaAdminOk").disabled=false});
+});
+
+// ================= ADMINISTRADORES =================
+function loadAdmins(){
+return rpc("admin_listar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem}).then(function(j){
+if(j.ok!==true)throw {msg:j.mensagem||"Não foi possível listar."};
+adminCache=j.administradores||j.lista||j.data||[];
+return adminCache;
+});
+}
+function renderAdmins(){
+if(!adminAtivo()){go("login-admin");return}
+$("admListAlert").textContent="Carregando...";
+loadAdmins().then(function(lista){
+$("admListAlert").textContent="";
+if(!lista.length){$("listaAdmins").innerHTML='<div class="card small">Nenhum administrador cadastrado.</div>';return}
+$("listaAdmins").innerHTML=lista.map(function(a){
+var ativo=a.ativo!==false;
+var self=a.id===adminSession.id;
+return '<div class="item"><div class="row"><b>'+esc(a.nome)+'</b><span class="pill '+(ativo?"":"off")+'">'+(ativo?"Ativo":"Inativo")+'</span></div>'+
+'<div class="small">CPF '+esc(cpfMascarado(a.cpf))+'</div>'+
+'<div class="small">Cadastrado em '+esc(a.criado_em?fmtData(String(a.criado_em).slice(0,10)):"-")+'</div>'+
+'<div class="grid2">'+
+'<button class="btn btn-small" data-ad="editar" data-id="'+esc(a.id)+'">Editar</button>'+
+'<button class="btn btn-small" data-ad="senha" data-id="'+esc(a.id)+'">Redefinir senha</button>'+
+'<button class="btn btn-small" data-ad="ativo" data-id="'+esc(a.id)+'" data-v="'+(ativo?"0":"1")+'">'+(ativo?"Desativar":"Ativar")+'</button>'+
+'<button class="btn btn-small" data-ad="excluir" data-id="'+esc(a.id)+'"'+(self?' disabled title="Não é possível excluir o próprio administrador"':"")+'>Excluir</button>'+
+'</div></div>';
+}).join("");
+}).catch(function(err){$("admListAlert").textContent=err.msg||"Falha ao carregar."});
+}
+var adEditId=null,adReset=null,adExcl=null;
+$("listaAdmins").addEventListener("click",function(e){
+var b=e.target.closest("[data-ad]");if(!b||b.disabled)return;
+var id=b.getAttribute("data-id"),act=b.getAttribute("data-ad");
+var a=(adminCache||[]).find(function(x){return x.id===id});
+if(act==="editar"){adEditId=id;$("formAdminTitulo").textContent="Editar administrador";$("faNome").value=a.nome;$("faCpf").value=maskCpf(a.cpf);$("faCpf").dataset.locked="1";$("faCpf").disabled=true;$("faSenha").parentElement.classList.add("hidden");$("faSenha2").parentElement.classList.add("hidden");$("formAdmin").classList.remove("hidden");$("faAlert").innerHTML='<span class="small">Edição altera apenas o nome. O CPF não pode ser alterado.</span>';}
+if(act==="senha"){adReset=id;$("raNova").value="";$("raNova2").value="";$("raAlert").textContent="";$("dlgResetAdmin").showModal()}
+if(act==="ativo"){
+var ativar=b.getAttribute("data-v")==="1";
+var ativos=(adminCache||[]).filter(function(x){return x.ativo!==false}).length;
+if(!ativar&&a.ativo!==false&&ativos<=1){toast("Não é possível desativar o último administrador ativo.");return}
+pedirSenhaAdmin(function(s){return rpcResult("admin_atualizar",{p_cpf_ator:adminSession.cpf,p_senha_ator:s,p_id:id,p_nome:a.nome,p_ativo:ativar}).then(function(j){logAudit("Admin ativo/inativo",a.nome);toast(j.mensagem||"Atualizado.");renderAdmins()})});
+}
+if(act==="excluir"){
+if(id===adminSession.id){toast("Não é possível excluir o próprio administrador.");return}
+var ativos2=(adminCache||[]).filter(function(x){return x.ativo!==false}).length;
+if(a.ativo!==false&&ativos2<=1){toast("Não é possível excluir o último administrador ativo.");return}
+adExcl=id;$("dlgExcluirAdmin").showModal();
+}
+});
+$("btnNovoAdmin").addEventListener("click",function(){
+adEditId=null;$("formAdminTitulo").textContent="Novo administrador";
+["faNome","faCpf","faSenha","faSenha2"].forEach(function(i){$(i).value=""});
+$("faCpf").disabled=false;delete $("faCpf").dataset.locked;
+$("faSenha").parentElement.classList.remove("hidden");$("faSenha2").parentElement.classList.remove("hidden");
+$("faAlert").textContent="";$("formAdmin").classList.remove("hidden");
+});
+$("btnFaCancelar").addEventListener("click",function(){$("formAdmin").classList.add("hidden")});
+$("btnFaSalvar").addEventListener("click",function(){
+var nome=$("faNome").value.trim();
+if(!nome){$("faAlert").textContent="Informe o nome.";return}
+if(adEditId){
+var a=(adminCache||[]).find(function(x){return x.id===adEditId});
+pedirSenhaAdmin(function(s){return rpcResult("admin_atualizar",{p_cpf_ator:adminSession.cpf,p_senha_ator:s,p_id:adEditId,p_nome:nome,p_ativo:a.ativo!==false}).then(function(j){logAudit("Admin editado",nome);$("formAdmin").classList.add("hidden");toast(j.mensagem||"Salvo.");renderAdmins()})});
+return;
+}
+var cpf=digits($("faCpf").value);
+if(!cpfValido(cpf)){$("faAlert").textContent="CPF inválido.";return}
+if($("faSenha").value.length<6){$("faAlert").textContent="Senha com mínimo 6 caracteres.";return}
+if($("faSenha").value!==$("faSenha2").value){$("faAlert").textContent="As senhas não coincidem.";return}
+pedirSenhaAdmin(function(s){return rpcResult("admin_criar",{p_cpf_ator:adminSession.cpf,p_senha_ator:s,p_cpf_novo:cpf,p_nome_novo:nome,p_senha_nova:$("faSenha").value}).then(function(j){logAudit("Admin criado",nome);$("formAdmin").classList.add("hidden");toast(j.mensagem||"Criado.");renderAdmins()})});
+});
+$("raOk").addEventListener("click",function(){
+var s1=$("raNova").value,s2=$("raNova2").value;
+if(s1.length<6){$("raAlert").textContent="Senha com mínimo 6 caracteres.";return}
+if(s1!==s2){$("raAlert").textContent="As senhas não coincidem.";return}
+$("dlgResetAdmin").close();
+pedirSenhaAdmin(function(s){return rpcResult("admin_trocar_senha",{p_cpf_ator:adminSession.cpf,p_senha_ator:s,p_id:adReset,p_senha_nova:s1}).then(function(j){logAudit("Senha de admin redefinida",adReset);toast(j.mensagem||"Senha redefinida.")})});
+});
+$("exAdmOk").addEventListener("click",function(){
+var id=adExcl;$("dlgExcluirAdmin").close();
+pedirSenhaAdmin(function(s){return rpcResult("admin_excluir",{p_cpf_ator:adminSession.cpf,p_senha_ator:s,p_id:id}).then(function(j){logAudit("Admin excluído",id);toast(j.mensagem||"Excluído.");renderAdmins()})});
+});
+
+// ================= FUNCIONARIOS (admin) =================
+function renderFuncs(){
+$("listaFuncs").innerHTML=funcs.map(function(f){
+return '<div class="item"><b>'+esc(f.nome)+'</b><div class="mono">'+esc(f.id)+'</div><div class="small">'+esc(f.cargo)+' • Admissão '+esc(fmtData(f.adm))+'</div>'+
+'<div class="grid2"><button class="btn btn-small" data-fa="editar" data-id="'+esc(f.id)+'">Editar</button><button class="btn btn-small" data-fa="senha" data-id="'+esc(f.id)+'">Redefinir senha</button><button class="btn btn-small" data-fa="excluir" data-id="'+esc(f.id)+'">Excluir</button></div></div>';
+}).join("");
+}
+var editFuncId=null,resetFuncId=null,exFuncId=null;
+$("listaFuncs").addEventListener("click",function(e){
+var b=e.target.closest("[data-fa]");if(!b)return;
+var id=b.getAttribute("data-id"),act=b.getAttribute("data-fa");
+var f=funcs.find(function(x){return x.id===id});
+if(act==="editar"){editFuncId=id;$("formFuncTitulo").textContent="Editar funcionário";$("ffNome").value=f.nome;$("ffCargo").value=f.cargo;$("ffAdm").value=f.adm;$("ffSenha").value="";$("ffAlert").textContent="";atualizaPreviaFunc();$("formFunc").classList.remove("hidden")}
+if(act==="senha"){resetFuncId=id;$("rfNova").value="";$("rfNova2").value="";$("rfAlert").textContent="";$("dlgResetFunc").showModal()}
+if(act==="excluir"){exFuncId=id;$("exFuncTitulo").textContent="Excluir "+f.nome;$("dlgExcluirFunc").showModal()}
+});
+$("btnNovoFunc").addEventListener("click",function(){editFuncId=null;$("formFuncTitulo").textContent="Novo funcionário";["ffNome","ffCargo","ffAdm","ffSenha"].forEach(function(i){$(i).value=""});$("ffAlert").textContent="";atualizaPreviaFunc();$("formFunc").classList.remove("hidden")});
+$("btnFfCancelar").addEventListener("click",function(){$("formFunc").classList.add("hidden")});
+function atualizaPreviaFunc(){var id=normId($("ffNome").value);$("ffPreviaId").textContent=id||"-";$("ffPreviaArq").textContent=id?"FADA2W_Ponto_"+id+"_AAAA-MM.csv":"-"}
+$("ffNome").addEventListener("input",atualizaPreviaFunc);
+$("ffSenha").addEventListener("input",function(){this.value=digits(this.value).slice(0,6)});
+$("btnFfSalvar").addEventListener("click",function(){
+var nome=$("ffNome").value.trim(),cargo=$("ffCargo").value.trim(),adm=$("ffAdm").value,senha=$("ffSenha").value;
+if(!nome){$("ffAlert").textContent="Informe o nome.";return}
+var id=normId(nome);
+if(!id){$("ffAlert").textContent="Nome inválido.";return}
+if(!editFuncId&&funcs.some(function(x){return x.id===id})){$("ffAlert").textContent="Já existe funcionário com este ID.";return}
+if(!editFuncId&&!/^\d{4,6}$/.test(senha)){$("ffAlert").textContent="Senha com 4 a 6 dígitos.";return}
+var precisaSenha=!editFuncId||!!senha;
+if(precisaSenha&&!/^\d{4,6}$/.test(senha)){$("ffAlert").textContent="Senha com 4 a 6 dígitos.";return}
+function salvarLocal(){
+if(editFuncId){var f=funcs.find(function(x){return x.id===editFuncId});f.nome=nome;f.cargo=cargo;f.adm=adm}
+else funcs.push({id:id,nome:nome,cargo:cargo,adm:adm});
+persistAll();logAudit("Cadastro de funcionário",nome);
+$("ffAlert").textContent="";$("formFunc").classList.add("hidden");renderFuncs();toast("Funcionário salvo.");
+}
+if(!precisaSenha){salvarLocal();return}
+if(!cfgOk()){$("ffAlert").textContent="Supabase não configurado neste aparelho.";return}
+$("ffAlert").textContent="Salvando...";
+rpc("func_senha",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:id,p_senha_nova:senha}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível salvar."};
+salvarLocal();
+}).catch(function(err){$("ffAlert").textContent=err.msg||"Falha ao salvar.";});
+});
+$("rfOk").addEventListener("click",function(){
+var a=$("rfNova").value,b=$("rfNova2").value;
+if(!/^\d{4,6}$/.test(a)){$("rfAlert").textContent="Senha com 4 a 6 dígitos.";return}
+if(a!==b){$("rfAlert").textContent="As senhas não coincidem.";return}
+if(!cfgOk()){$("rfAlert").textContent="Supabase não configurado neste aparelho.";return}
+$("rfAlert").textContent="Salvando...";
+rpc("func_senha",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:resetFuncId,p_senha_nova:a}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível redefinir."};
+var f=funcs.find(function(x){return x.id===resetFuncId});
+logAudit("Senha de funcionário redefinida",f.nome);
+$("rfAlert").textContent="";$("dlgResetFunc").close();toast("Senha redefinida.");
+}).catch(function(err){$("rfAlert").textContent=err.msg||"Falha ao redefinir.";});
+});
+$("exFuncOk").addEventListener("click",function(){
+var f=funcs.find(function(x){return x.id===exFuncId});
+funcs=funcs.filter(function(x){return x.id!==exFuncId});persistAll();logAudit("Funcionário excluído",f.nome);
+$("dlgExcluirFunc").close();renderFuncs();toast("Funcionário excluído.");
+});
+
+// ================= RELATORIOS =================
+var MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+function fillSelectors(){
+$("repFunc").innerHTML='<option value="ALL">Todos</option>'+funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome)+'</option>'}).join("");
+if(!$("repMes").options.length)$("repMes").innerHTML=MESES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join("");
+if(!$("repAno").options.length){var y=new Date().getFullYear();var h="";for(var i=y-2;i<=y+1;i++)h+='<option value="'+i+'">'+i+'</option>';$("repAno").innerHTML=h}
+var d=new Date();$("repMes").value=d.getMonth()+1;$("repAno").value=d.getFullYear();
+}
+function renderRelatorios(){
+fillSelectors();
+var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
+var ano=+$("repAno").value,mes=+$("repMes").value;
+var n=new Date(ano,mes,0).getDate();
+var diasM=0,minTot=0,incomp=0,saldo=0,rows="";
+var hs=holidays.map(function(h){return h.d});
+for(var d=1;d<=n;d++){
+var dt=new Date(ano,mes-1,d);var iso=ano+"-"+pad(mes)+"-"+pad(d);
+var m=diaMarks(fid,iso);var has=ORDEM.some(function(t){return m[t]});
+var dd=pad(d)+"/"+pad(mes);
+var hol=hs.indexOf(dd)>=0;var wk=dt.getDay()===0||dt.getDay()===6;
+var cls="day";
+var comp=has&&!(m.entrada&&m.saida&&(m.saidaIntervalo?m.retornoIntervalo:true));
+if(has){diasM++;var t=calcTotal(m);minTot+=t;saldo+=t-jornadaPrevista();if(comp){incomp++;cls+=" incomplete"}}
+if(wk)cls+=" weekend";if(hol)cls+=" holiday";
+rows+='<div class="'+cls+'"><span>'+dd+' '+DIAS_SEM[dt.getDay()]+'</span><span>'+ORDEM.map(function(t){return esc(m[t]?m[t].slice(0,5):"--:--")}).join(" · ")+'</span></div>';
+}
+$("stDias").textContent=diasM;$("stHoras").textContent=hm(minTot);$("stSaldo").textContent=signHm(saldo);$("stIncomp").textContent=incomp;
+$("repCaminho").textContent=caminhoObj(fid,ano,mes);
+$("repLista").innerHTML=rows;
+}
+["repFunc","repMes","repAno"].forEach(function(i){$(i).addEventListener("change",renderRelatorios)});
+function downloadBlob(name,txt){
+var blob=new Blob([txt],{type:"text/csv;charset=utf-8"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+$("btnCsvMes").addEventListener("click",function(){
+var fid=$("repFunc").value==="ALL"?funcs[0].id:$("repFunc").value;
+var ano=+$("repAno").value,mes=+$("repMes").value;
+downloadBlob(nomeArquivo(fid,ano,mes),csvMes(fid,ano,mes));toast("CSV baixado.");
+});
+$("btnCsvTodos").addEventListener("click",function(){
+var ano=+$("repAno").value,mes=+$("repMes").value;
+funcs.forEach(function(f,i){setTimeout(function(){downloadBlob(nomeArquivo(f.id,ano,mes),csvMes(f.id,ano,mes))},i*300)});
+toast("Baixando CSVs do mês.");
+});
+$("btnConsolidado").addEventListener("click",function(){
+var ano=+$("repAno").value,mes=+$("repMes").value;
+var lin=["Funcionario;Data;DiaSemana;Entrada;Intervalo;Retorno;Saida"];
+funcs.forEach(function(f){
+var n=new Date(ano,mes,0).getDate();
+for(var d=1;d<=n;d++){var iso=ano+"-"+pad(mes)+"-"+pad(d);var m=diaMarks(f.id,iso);
+lin.push([f.nome,pad(d)+"/"+pad(mes)+"/"+ano,DIAS_SEM[new Date(ano,mes-1,d).getDay()],m.entrada||"",m.saidaIntervalo||"",m.retornoIntervalo||"",m.saida||""].join(";"));}
+});
+downloadBlob("FADA2W_Ponto_Consolidado_"+ano+"-"+pad(mes)+".csv","\uFEFF"+lin.join("\r\n"));toast("Consolidado baixado.");
+});
+$("btnDownServidor").addEventListener("click",function(){
+if(!cfgOk()){toast("Supabase não configurado.");return}
+var fid=$("repFunc").value==="ALL"?funcs[0].id:$("repFunc").value;
+var ano=+$("repAno").value,mes=+$("repMes").value;
+downloadObj(caminhoObj(fid,ano,mes)).then(function(t){downloadBlob(nomeArquivo(fid,ano,mes),t);toast("Arquivo do servidor baixado.")}).catch(function(err){toast(err.msg||"Falha.")});
+});
+
+// ================= CONFIGURACOES (cartoes) =================
+function cartaoSupabase(pref){
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px">'+
+'<h3 class="h-card">Supabase</h3><p class="small" style="margin:0">Endereço, chave pública e bucket de armazenamento.</p>'+
+'<div class="field"><label>URL do projeto</label><input class="input" id="'+pref+'Url" value="'+esc(cfg.url)+'" placeholder="https://xxxx.supabase.co"></div>'+
+'<div class="field"><label>Chave pública</label><div class="row" style="gap:8px"><input class="input" id="'+pref+'Key" type="password" value="'+esc(cfg.key)+'" style="flex:1"><button class="btn btn-small" data-mostra="'+pref+'Key" type="button">Mostrar</button></div></div>'+
+'<div class="field"><label>Nome do bucket</label><input class="input" id="'+pref+'Bucket" value="'+esc(cfg.bucket)+'"><span class="small">A chave fica visível no código. Proteja o acesso pelas políticas RLS.</span></div>'+
+'<div class="alert" id="'+pref+'Teste"></div>'+
+'<div class="grid2"><button class="btn btn-small" data-testar="'+pref+'">Testar conexão</button><button class="btn btn-small" data-salvar-sb="'+pref+'">Salvar</button></div>'+
+'</div>';
+}
+function cartaoSessao(pref){
+var estado="sem sessão";
+if(authDev&&authDev.access)estado="ativa até "+pad(new Date(authDev.expires_at).getHours())+":"+pad(new Date(authDev.expires_at).getMinutes());
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px">'+
+'<h3 class="h-card">Sessão do aparelho</h3><p class="small" style="margin:0">Conta usada para gravar os CSVs no Storage.</p>'+
+'<div class="field"><label>E-mail</label><input class="input" id="'+pref+'Email" type="email" autocomplete="username" value="'+esc(cfg.email)+'"></div>'+
+'<div class="field"><label>Senha</label><input class="input" id="'+pref+'Senha" type="password" autocomplete="current-password" value="'+esc(cfg.senha)+'"></div>'+
+'<div class="small">Estado: '+esc(estado)+'</div>'+
+'<div class="grid2"><button class="btn btn-small" data-entrar-dev="'+pref+'">Entrar no aparelho</button><button class="btn btn-small" data-sair-dev="'+pref+'">Sair do aparelho</button></div>'+
+'<div class="alert" id="'+pref+'SessMsg"></div></div>';
+}
+function cartaoJornada(){
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Jornada padrão</h3><p class="small" style="margin:0">Carga horária prevista para o saldo.</p>'+
+'<div class="field"><label>Modo</label><select class="input" id="jdModo"><option value="horarios"'+(jornada.modo==="horarios"?" selected":"")+'>Horários (08:00–12:00 e 13:00–17:00)</option><option value="total"'+(jornada.modo==="total"?" selected":"")+'>Total em minutos</option></select></div>'+
+'<div class="field"><label>Minutos</label><input class="input" id="jdMin" inputmode="numeric" value="'+jornada.minutos+'"></div>'+
+'<button class="btn btn-small" id="jdSalvar">Salvar</button></div>';
+}
+function cartaoFeriados(){
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Feriados</h3><p class="small" style="margin:0">Dias destacados nos relatórios.</p>'+
+'<div class="grid2"><input class="input" id="hData" type="date"><input class="input" id="hNome" placeholder="Nome"></div>'+
+'<button class="btn btn-small" id="hAdd">Adicionar</button>'+
+'<div class="list">'+holidays.map(function(h,i){return '<div class="row small"><span>'+esc(h.d)+' - '+esc(h.n)+'</span><button class="btn btn-small" data-hrem="'+i+'">Remover</button></div>'}).join("")+'</div></div>';
+}
+function cartaoAjuste(){
+var opts=funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome)+'</option>'}).join("");
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Ajuste manual de marcações</h3><p class="small" style="margin:0">Corrige uma marcação do dia. Registrado no log.</p>'+
+'<div class="field"><label>Funcionário</label><select class="input" id="ajFunc">'+opts+'</select></div>'+
+'<div class="field"><label>Data</label><input class="input" id="ajData" type="date"></div>'+
+'<div class="field"><label>Tipo</label><select class="input" id="ajTipo"><option value="entrada">Entrada</option><option value="saidaIntervalo">Saída intervalo</option><option value="retornoIntervalo">Retorno intervalo</option><option value="saida">Saída</option></select></div>'+
+'<div class="field"><label>Horário</label><input class="input" id="ajHora" placeholder="HH:MM"></div>'+
+'<button class="btn btn-small" id="ajAplicar">Aplicar</button></div>';
+}
+function cartaoAuditoria(){
+var linhas=audit.slice(0,200).map(function(a){return '<tr><td>'+esc(a.data)+'</td><td>'+esc(a.resp)+'</td><td>'+esc(a.acao)+'</td><td>'+esc(a.detalhe)+'</td></tr>'}).join("");
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Log de auditoria</h3><p class="small" style="margin:0">Últimos registros, até 200 linhas.</p>'+
+'<div class="field"><label>Filtro</label><input class="input" id="auFiltro" placeholder="Digite parte da ação"></div>'+
+'<button class="btn btn-small" id="auExp">Exportar CSV</button>'+
+'<div style="overflow-x:auto"><table class="lite"><tbody id="auBody">'+linhas+'</tbody></table></div></div>';
+}
+function cartaoRisco(){
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Zona de risco</h3><p class="small" style="margin:0">Remove todos os dados deste aparelho.</p>'+
+'<button class="btn btn-danger" id="riscoBtn">Apagar todos os dados</button></div>';
+}
+function renderConfig(modo){
+if(modo==="instal"){
+$("cfgCartoesInstal").innerHTML=cartaoSupabase("ins")+cartaoSessao("ins");
+return;
+}
+$("cfgCartoesAdmin").innerHTML=cartaoSupabase("adm")+cartaoSessao("adm")+cartaoJornada()+cartaoFeriados()+cartaoAjuste()+cartaoAuditoria()+cartaoRisco();
+}
+document.addEventListener("click",function(e){
+var t=e.target;
+var m=t.closest("[data-mostra]");if(m){var i=$(m.getAttribute("data-mostra"));i.type=i.type==="password"?"text":"password";m.textContent=i.type==="password"?"Mostrar":"Ocultar";return}
+var tb=t.closest("[data-testar]");if(tb){testarConexao(tb.getAttribute("data-testar"));return}
+var sb=t.closest("[data-salvar-sb]");if(sb){salvarSupabase(sb.getAttribute("data-salvar-sb"));return}
+var ed=t.closest("[data-entrar-dev]");if(ed){entrarDev(ed.getAttribute("data-entrar-dev"));return}
+var sd=t.closest("[data-sair-dev]");if(sd){authDev=null;saveJSON(K.authDev,null);toast("Sessão do aparelho encerrada.");renderConfig(currentConfigMode());return}
+var hr=t.closest("[data-hrem]");if(hr){holidays.splice(+hr.getAttribute("data-hrem"),1);persistAll();renderConfig("admin");return}
+});
+function currentConfigMode(){return $("configuracao-inicial").classList.contains("on")?"instal":"admin"}
+document.addEventListener("click",function(e){
+var t=e.target;
+if(t.id==="hAdd"){var d=$("hData").value,n=$("hNome").value.trim();if(!d||!n){toast("Informe data e nome.");return}var p=d.split("-");holidays.push({d:p[2]+"/"+p[1],n:n});persistAll();renderConfig("admin");toast("Feriado adicionado.")}
+if(t.id==="jdSalvar"){jornada.modo=$("jdModo").value;jornada.minutos=+$("jdMin").value||480;persistAll();toast("Jornada salva.")}
+if(t.id==="ajAplicar"){
+var fid=$("ajFunc").value,iso=$("ajData").value,tipo=$("ajTipo").value,hora=$("ajHora").value.trim();
+if(!iso||!/^\d{2}:\d{2}$/.test(hora)){toast("Informe data e horário HH:MM.");return}
+marks[fid]=marks[fid]||{};marks[fid][iso]=marks[fid][iso]||{};marks[fid][iso][tipo]=hora;persistAll();
+logAudit("Ajuste manual",fid+" "+iso+" "+tipo+" "+hora);enfileirarMes(fid,iso.slice(0,7));toast("Ajuste aplicado.");
+}
+if(t.id==="auExp"){
+var lin=["Data;Responsavel;Acao;Detalhe"].concat(audit.map(function(a){return [a.data,a.resp,a.acao,a.detalhe].join(";")}));
+downloadBlob("FADA2W_Auditoria.csv","\uFEFF"+lin.join("\r\n"));
+}
+if(t.id==="riscoBtn"){$("riscoInput").value="";$("dlgRiscoConfirm").showModal()}
+if(t.id==="btnSalvarContinuar"){
+if(!cfgOk()){toast("Preencha URL, chave e bucket.");return}
+go("inicio");
+}
+});
+document.addEventListener("input",function(e){
+if(e.target.id==="auFiltro"){
+var f=e.target.value.toLowerCase();
+$("auBody").innerHTML=audit.filter(function(a){return !f||(a.acao+" "+a.detalhe).toLowerCase().indexOf(f)>=0}).slice(0,200).map(function(a){return '<tr><td>'+esc(a.data)+'</td><td>'+esc(a.resp)+'</td><td>'+esc(a.acao)+'</td><td>'+esc(a.detalhe)+'</td></tr>'}).join("");
+}
+});
+$("riscoOk").addEventListener("click",function(){
+if($("riscoInput").value!=="APAGAR"){toast("Digite APAGAR para confirmar.");return}
+localStorage.clear();location.reload();
+});
+
+function lerFormSb(pref){return {url:$(pref+"Url").value.trim().replace(/\/+$/,""),key:$(pref+"Key").value.trim(),bucket:$(pref+"Bucket").value.trim()}}
+function salvarSupabase(pref){
+var v=lerFormSb(pref);
+if(!v.url||!v.key||!v.bucket){toast("Preencha URL, chave e bucket.");return}
+if(!/^https:\/\//i.test(v.url)){toast("A URL precisa começar com https.");return}
+cfg.url=v.url;cfg.key=v.key;cfg.bucket=v.bucket;
+if($(pref+"Email"))cfg.email=$(pref+"Email").value.trim();
+if($(pref+"Senha"))cfg.senha=$(pref+"Senha").value;
+persistAll();logAudit("Configuração alterada","Supabase");refreshSupabaseUI();toast("Configuração salva.");
+}
+function entrarDev(pref){
+if(!cfgOk()){toast("Salve a configuração do Supabase primeiro.");return}
+cfg.email=$(pref+"Email").value.trim();cfg.senha=$(pref+"Senha").value;persistAll();
+var msg=$(pref+"SessMsg");msg.textContent="Entrando...";
+deviceLogin().then(function(){msg.textContent="Sessão ativa.";logAudit("Sessão do aparelho","entrou");renderConfig(currentConfigMode())}).catch(function(err){msg.textContent=err.message||"Falha no login.";logAudit("Sessão do aparelho","falha")});
+}
+function setStep(id,ok,txt){var el=$(id);if(!el)return;el.innerHTML='<div class="step"><span>'+txt+'</span><span class="'+(ok?"ok":"bad")+'">'+(ok?"OK":"Falha")+'</span></div>'}
+function testarConexao(pref){
+var v=lerFormSb(pref);var box=$(pref+"Teste");
+var lines=[];
+function put(){box.innerHTML='<div class="stepbox">'+lines.join("")+'</div>'}
+function line(txt,ok,det){lines.push('<div class="step"><span>'+txt+'</span><span class="'+(ok?"ok":"bad")+'">'+(ok?"OK":"Falha")+'</span></div>'+(det?'<div class="small">'+esc(det)+'</div>':""));put()}
+if(!v.url||!v.key||!v.bucket){line("1. Configuração",false,"Preencha URL, chave e bucket.");return}
+if(!/^https:\/\//i.test(v.url)){line("1. Configuração",false,"URL precisa ser https.");return}
+line("1. Configuração",true);
+cfg.url=v.url;cfg.key=v.key;cfg.bucket=v.bucket;
+if($(pref+"Email"))cfg.email=$(pref+"Email").value.trim();
+if($(pref+"Senha"))cfg.senha=$(pref+"Senha").value;
+persistAll();
+ensureToken().then(function(){
+line("2. Sessão do aparelho",true);
+var bom="\uFEFF";var csv=bom+"teste;"+nowStamp()+"\r\n";
+return uploadObj("Ponto_FADA2W/_diagnostico/conexao.csv",csv).then(function(){
+line("3. Escrita",true);
+return downloadObj("Ponto_FADA2W/_diagnostico/conexao.csv").then(function(t){
+line("4. Leitura",t.indexOf("teste")>=0,t.indexOf("teste")>=0?"Conteúdo confirmado.":"Conteúdo inesperado.");
+}).catch(function(e){line("4. Leitura",false,e.msg)});
+}).catch(function(e){line("3. Escrita",false,e.msg)});
+}).then(function(){
+return rpc("admin_login",{p_cpf:"00000000000",p_senha:"x"}).then(function(){line("5. Administradores",true,"Resposta recebida.")}).catch(function(e){
+if(e.http===404)line("5. Administradores",false,"SQL dos administradores não executado.");
+else line("5. Administradores",true,"Servidor respondeu.");
+});
+}).catch(function(e){
+if(e.pendente)line("2. Sessão do aparelho",false,e.msg);
+else if(!lines.some(function(l){return l.indexOf("2. Sessão")>=0}))line("2. Sessão do aparelho",false,e.message||e.msg||"Falha no login.");
+});
+}
+
+// ================= INIT =================
+document.addEventListener("DOMContentLoaded",function(){
+refreshSupabaseUI();
+renderSyncLine();
+renderIdentificacao();
+if(sessFunc){var f=funcs.find(function(x){return x.id===sessFunc.id});if(f){currentFunc=f;go("registro")}}
+if(cfgOk())checkBootstrap();
+if(cfgOk())tentarFila();
+});
+refreshSupabaseUI();
 })();
+</script>
+<script>
+// Nota: o relógio e a fila usam apenas dados locais; a tela inicial aparece sem login.
 </script>
 </body>
 </html>

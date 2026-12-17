@@ -2334,8 +2334,7 @@ toast("Arquivo do servidor baixado.");
 // ================= CONFIGURACOES (cartoes) =================
 function cartaoJornada(){
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Jornada padrão</h3><p class="small" style="margin:0">Carga horária prevista para o saldo.</p>'+
-'<div class="field"><label>Modo</label><select class="input" id="jdModo"><option value="horarios"'+(jornada.modo==="horarios"?" selected":"")+'>Horários fixos
-</option><option value="total"'+(jornada.modo==="total"?" selected":"")+'>Total em minutos</option></select></div>'+
+'<div class="field"><label>Modo</label><select class="input" id="jdModo"><option value="horarios"'+(jornada.modo==="horarios"?" selected":"")+'>Horários fixos</option><option value="total"'+(jornada.modo==="total"?" selected":"")+'>Total em minutos</option></select></div>'+
 '<div class="field"><label>Minutos</label><input class="input" id="jdMin" inputmode="numeric" value="'+jornada.minutos+'"></div>'+
 '<div class="field"><label>Entrada padrão</label><input class="input" id="jdEnt" type="time" value="'+esc(horariosPadrao.entrada||"")+'"></div>'+
 '<div class="field"><label>Saída intervalo padrão</label><input class="input" id="jdSi" type="time" value="'+esc(horariosPadrao.saidaIntervalo||"")+'"></div>'+

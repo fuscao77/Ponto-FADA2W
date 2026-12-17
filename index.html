@@ -2073,6 +2073,7 @@ var ativo=f.ativo!==false;
 var extra=f.tem_senha===false?" • sem senha":"";
 return '<div class="item"><b>'+esc(f.nome||f.id)+'</b><div class="mono">'+esc(f.id)+'</div>'+
 '<div class="small">'+esc(f.cargo||"—")+' • Admissão '+esc(f.adm?fmtData(f.adm):"—")+' • '+(ativo?"Ativo":"Inativo")+extra+'</div>'+
+'<div class="small">Jornada: '+esc(rotuloJornada(f))+' · '+esc(horariosDe(f).entrada||"--:--")+' às '+esc(horariosDe(f).saida||"--:--")+'</div>'+
 '<div class="grid2"><button class="btn btn-small" data-fa="editar" data-id="'+esc(f.id)+'">Editar</button>'+
 '<button class="btn btn-small" data-fa="senha" data-id="'+esc(f.id)+'">Redefinir senha</button>'+
 '<button class="btn btn-small" data-fa="excluir" data-id="'+esc(f.id)+'">Excluir</button></div></div>';
@@ -2231,6 +2232,8 @@ var mapa={};
 (linhas||[]).forEach(function(l){mapa[l.data]=l});
 var n=new Date(ano,mes,0).getDate();
 var diasM=0,minTot=0,incomp=0,saldo=0,rows="";
+var fobj=(funcs||[]).filter(function(x){return x.id===fid})[0]||{};
+var prev=jornadaDe(fobj);
 var hs=holidays.map(function(h){return h.d});
 for(var d=1;d<=n;d++){
 var dt=new Date(ano,mes-1,d);
@@ -2241,7 +2244,7 @@ var dd=pad(d)+"/"+pad(mes);
 var hol=hs.indexOf(dd)>=0;var wk=dt.getDay()===0||dt.getDay()===6;
 var cls="day";
 var comp=has&&!(m.entrada&&m.saida&&(m.saidaIntervalo?m.retornoIntervalo:true));
-if(has){diasM++;var t=calcTotal(m);minTot+=t;saldo+=t-jornadaPrevista();if(comp){incomp++;cls+=" incomplete"}}
+if(has){diasM++;var t=calcTotal(m);minTot+=t;saldo+=t-prev;if(comp){incomp++;cls+=" incomplete"}}
 if(wk)cls+=" weekend";if(hol)cls+=" holiday";
 rows+='<div class="'+cls+'"><span>'+dd+' '+DIAS_SEM[dt.getDay()]+'</span><span>'+ORDEM.map(function(t){return esc(m[t]?m[t].slice(0,5):"--:--")}).join(" · ")+'</span></div>';
 }
@@ -2327,6 +2330,10 @@ function cartaoJornada(){
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Jornada padrão</h3><p class="small" style="margin:0">Carga horária prevista para o saldo.</p>'+
 '<div class="field"><label>Modo</label><select class="input" id="jdModo"><option value="horarios"'+(jornada.modo==="horarios"?" selected":"")+'>Horários (08:00–12:00 e 13:00–17:00)</option><option value="total"'+(jornada.modo==="total"?" selected":"")+'>Total em minutos</option></select></div>'+
 '<div class="field"><label>Minutos</label><input class="input" id="jdMin" inputmode="numeric" value="'+jornada.minutos+'"></div>'+
+'<div class="field"><label>Entrada padrão</label><input class="input" id="jdEnt" type="time" value="'+esc(horariosPadrao.entrada||"")+'"></div>'+
+'<div class="field"><label>Saída intervalo padrão</label><input class="input" id="jdSi" type="time" value="'+esc(horariosPadrao.saidaIntervalo||"")+'"></div>'+
+'<div class="field"><label>Retorno intervalo padrão</label><input class="input" id="jdRi" type="time" value="'+esc(horariosPadrao.retornoIntervalo||"")+'"></div>'+
+'<div class="field"><label>Saída padrão</label><input class="input" id="jdSa" type="time" value="'+esc(horariosPadrao.saida||"")+'"></div>'+
 '<button class="btn btn-small" id="jdSalvar">Salvar</button></div>';
 }
 
@@ -2423,10 +2430,16 @@ toast("Feriado adicionado.");
 }
 if(t.id==="jdSalvar"){
 var nova={modo:$("jdModo").value,minutos:+$("jdMin").value||480};
+var hor={entrada:$("jdEnt").value,saidaIntervalo:$("jdSi").value,retornoIntervalo:$("jdRi").value,saida:$("jdSa").value};
 rpc("cfg_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_chave:"jornada",p_valor:nova}).then(function(j){
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao salvar."};
 jornada=nova;
+return rpc("cfg_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_chave:"horarios_padrao",p_valor:hor});
+}).then(function(j){
+if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao salvar os horários."};
+horariosPadrao=hor;
 logAudit("Jornada alterada",nova.modo+" "+nova.minutos);
+carregarBase().then(function(){renderConfig("admin")});
 toast("Jornada salva.");
 }).catch(function(err){toast(err.msg||"Falha ao salvar.")});
 }

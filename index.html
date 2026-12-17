@@ -1567,15 +1567,13 @@ if(ri!=null&&s!=null)t+=s-ri;
 if(e!=null&&s!=null&&si==null&&ri==null)t=s-e;
 return t;
 }
-function jornadaDe(f){
-var modo=(f&&f.jornadaModo)||jornada.modo;
-if(modo==="total")return (f&&f.jornadaMinutos)||jornada.minutos||480;
-var h=horariosDe(f);
-var e=toMin(h.entrada),si=toMin(h.saidaIntervalo),ri=toMin(h.retornoIntervalo),s=toMin(h.saida);
-var t=0;
-if(e!=null&&si!=null)t+=si-e;
-if(ri!=null&&s!=null)t+=s-ri;
-return t>0?t:480;
+function rotuloJornada(f){
+var proprio=!!((f&&f.prevEntrada)||(f&&f.prevSaida));
+var m=jornadaDe(f);
+if(f&&f.jornadaModo==="total")return hm(m)+" (total definido)";
+if(proprio)return hm(m)+" (horários próprios)";
+if(f&&f.jornadaModo==="horarios")return hm(m)+" (horários fixos)";
+return hm(m)+" (padrão do sistema)";
 }
 function jornadaPrevista(){return jornadaDe(currentFunc)}
 function rotuloJornada(f){

@@ -1256,7 +1256,8 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 <div class="field"><label for="ffCargo">Cargo</label><input class="input" id="ffCargo"></div>
 <div class="field"><label for="ffAdm">Data de admissão</label><input class="input" id="ffAdm" type="date"></div>
 <div class="field"><label>Jornada</label><select class="input" id="ffJorModo"><option value="">Usar jornada padrão</option><option value="horarios">Horários fixos (8h)</option><option value="total">Total em minutos</option></select></div>
-<div class="field"><label>Minutos por dia</label><input class="input" id="ffJorMin" inputmode="numeric" placeholder="Ex.: 360"></div>
+<div class="field"><label>Minutos por dia (só no modo Total)
+</label><input class="input" id="ffJorMin" inputmode="numeric" placeholder="Ex.: 360"></div>
 <div class="field"><label>Previsto entrada</label><input class="input" id="ffPrevEnt" type="time"></div>
 <div class="field"><label>Previsto saída intervalo</label><input class="input" id="ffPrevSi" type="time"></div>
 <div class="field"><label>Previsto retorno intervalo</label><input class="input" id="ffPrevRi" type="time"></div>
@@ -1570,7 +1571,12 @@ return t;
 function jornadaDe(f){
 var modo=(f&&f.jornadaModo)||jornada.modo;
 if(modo==="total")return (f&&f.jornadaMinutos)||jornada.minutos||480;
-return 480;
+var h=horariosDe(f);
+var e=toMin(h.entrada),si=toMin(h.saidaIntervalo),ri=toMin(h.retornoIntervalo),s=toMin(h.saida);
+var t=0;
+if(e!=null&&si!=null)t+=si-e;
+if(ri!=null&&s!=null)t+=s-ri;
+return t>0?t:480;
 }
 function jornadaPrevista(){return jornadaDe(currentFunc)}
 function rotuloJornada(f){
@@ -2328,7 +2334,8 @@ toast("Arquivo do servidor baixado.");
 // ================= CONFIGURACOES (cartoes) =================
 function cartaoJornada(){
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Jornada padrão</h3><p class="small" style="margin:0">Carga horária prevista para o saldo.</p>'+
-'<div class="field"><label>Modo</label><select class="input" id="jdModo"><option value="horarios"'+(jornada.modo==="horarios"?" selected":"")+'>Horários (08:00–12:00 e 13:00–17:00)</option><option value="total"'+(jornada.modo==="total"?" selected":"")+'>Total em minutos</option></select></div>'+
+'<div class="field"><label>Modo</label><select class="input" id="jdModo"><option value="horarios"'+(jornada.modo==="horarios"?" selected":"")+'>Horários fixos
+</option><option value="total"'+(jornada.modo==="total"?" selected":"")+'>Total em minutos</option></select></div>'+
 '<div class="field"><label>Minutos</label><input class="input" id="jdMin" inputmode="numeric" value="'+jornada.minutos+'"></div>'+
 '<div class="field"><label>Entrada padrão</label><input class="input" id="jdEnt" type="time" value="'+esc(horariosPadrao.entrada||"")+'"></div>'+
 '<div class="field"><label>Saída intervalo padrão</label><input class="input" id="jdSi" type="time" value="'+esc(horariosPadrao.saidaIntervalo||"")+'"></div>'+

@@ -1393,6 +1393,26 @@ var pinFails=0;
 var adFails=0,adLockUntil=0;
 var syncState={status:"nao",msg:"Nao verificado"};
 
+var srv={off:0,at:0,data:null,hora:null};
+function agora(){
+var d=new Date(Date.now()+(srv.off||0));
+return d;
+}
+function sincronizarAgora(){
+return rpc("agora_sp",{}).then(function(j){
+if(j&&j.data&&j.hora){
+srv.data=j.data;
+srv.hora=j.hora;
+if(j.epoch)srv.off=(+j.epoch)-Date.now();
+}
+srv.at=Date.now();
+return srv;
+}).catch(function(){
+srv.at=Date.now();
+return srv;
+});
+}
+
 function logAudit(acao,detalhe){
 var resp=adminSession.nome?adminSession.nome:(currentFunc?currentFunc.nome:"Sistema");
 audit.unshift({data:nowStamp(),resp:resp,acao:acao,detalhe:String(detalhe||"")});
@@ -1472,7 +1492,7 @@ if(id==="fila")renderFila();
 
 // ================= RELOGIO =================
 function tick(){
-var d=new Date();
+var d=agora();
 $("clockBig").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
 $("regHora").textContent=pad(d.getHours())+":"+pad(d.getMinutes());
 var dias=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
@@ -1532,8 +1552,8 @@ var ROTULO={entrada:"Entrada",saidaIntervalo:"Saída intervalo",retornoIntervalo
 var TIPO_SQL={entrada:"entrada",saidaIntervalo:"saida_intervalo",retornoIntervalo:"retorno_intervalo",saida:"saida"};
 var diaCarregado={};
 
-function hojeIso(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())}
+function hojeIso(){var d=agora();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function nowHM(){var d=agora();return pad(d.getHours())+":"+pad(d.getMinutes())}
 function diaMarks(fid,iso){return (marks[fid]&&marks[fid][iso])||{}}
 function renderResumoPrev(m,prev){
 var g=$("marcasDia");
@@ -1874,6 +1894,7 @@ toast("Reprocessando tudo.");
 });
 
 setInterval(function(){if(fila.filter(function(x){return x.status!=="ok"}).length)tentarFila()},60000);
+setInterval(sincronizarAgora,300000);
 window.addEventListener("online",function(){tentarFila()});
 window.addEventListener("offline",function(){syncState={status:"off",msg:"Sem conexão"};renderSyncLine()});
 
@@ -2484,6 +2505,7 @@ location.reload();
 document.addEventListener("DOMContentLoaded",function(){
 refreshSupabaseUI();
 renderSyncLine();
+sincronizarAgora();
 carregarBase().then(function(){
 renderIdentificacao();
 if(cfgOk())checkBootstrap();

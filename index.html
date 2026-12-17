@@ -1256,8 +1256,7 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 <div class="field"><label for="ffCargo">Cargo</label><input class="input" id="ffCargo"></div>
 <div class="field"><label for="ffAdm">Data de admissão</label><input class="input" id="ffAdm" type="date"></div>
 <div class="field"><label>Jornada</label><select class="input" id="ffJorModo"><option value="">Usar jornada padrão</option><option value="horarios">Horários fixos (8h)</option><option value="total">Total em minutos</option></select></div>
-<div class="field"><label>Minutos por dia (só no modo Total)
-</label><input class="input" id="ffJorMin" inputmode="numeric" placeholder="Ex.: 360"></div>
+<div class="field"><label>Minutos por dia (só no modo Total)</label><input class="input" id="ffJorMin" inputmode="numeric" placeholder="Ex.: 360"></div>
 <div class="field"><label>Previsto entrada</label><input class="input" id="ffPrevEnt" type="time"></div>
 <div class="field"><label>Previsto saída intervalo</label><input class="input" id="ffPrevSi" type="time"></div>
 <div class="field"><label>Previsto retorno intervalo</label><input class="input" id="ffPrevRi" type="time"></div>
@@ -1580,8 +1579,12 @@ return t>0?t:480;
 }
 function jornadaPrevista(){return jornadaDe(currentFunc)}
 function rotuloJornada(f){
-if(!f||!f.jornadaModo)return "padrão do sistema";
-return f.jornadaModo==="total"?(hm(jornadaDe(f))):"horários fixos";
+if(f&&f.jornadaModo==="total")return hm(jornadaDe(f));
+var h=horariosDe(f);
+var proprio=!!((f&&f.prevEntrada)||(f&&f.prevSaida));
+if(proprio)return hm(jornadaDe(f))+" nos horários próprios";
+if(f&&f.jornadaModo==="horarios")return "horários fixos";
+return "padrão do sistema";
 }
 function horariosDe(f){
 var d=(typeof horariosPadrao!=="undefined"&&horariosPadrao)||{};

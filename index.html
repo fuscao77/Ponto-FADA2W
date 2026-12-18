@@ -2246,15 +2246,17 @@ var d=new Date();$("repMes").value=d.getMonth()+1;$("repAno").value=d.getFullYea
 }
 function renderRelatorios(){
 fillSelectors();
-var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
+var sel=$("repFunc").value;
 var ano=+$("repAno").value,mes=+$("repMes").value;
-if(!fid){
+if(!funcs.length){
 $("repLista").innerHTML='<div class="small">Nenhum funcionário cadastrado.</div>';
 $("stDias").textContent="0";$("stHoras").textContent="0h00";
 $("stSaldo").textContent="0h00";$("stIncomp").textContent="0";
 $("repCaminho").textContent="";
 return;
 }
+if(sel==="ALL"){renderConsolidado(ano,mes);return;}
+var fid=sel;
 $("repLista").innerHTML='<div class="small">Carregando...</div>';
 $("repCaminho").textContent=caminhoObj(fid,ano,mes);
 rpc("ponto_mes",{p_id:fid,p_ano:ano,p_mes:mes}).then(function(linhas){
@@ -2285,6 +2287,42 @@ $("repLista").innerHTML=rows;
 $("repLista").innerHTML='<div class="small">'+esc(err.msg||"Falha ao carregar.")+'</div>';
 });
 }
+function renderConsolidado(ano,mes){
+$("repLista").innerHTML='<div class="small">Carregando...</div>';
+$("repCaminho").textContent="Todos os funcionários · "+ano+"-"+pad(mes);
+var n=new Date(ano,mes,0).getDate();
+var totDias=0,totMin=0,totSaldo=0,totIncomp=0,rows="";
+var seq=Promise.resolve();
+funcs.forEach(function(f){
+seq=seq.then(function(){
+return rpc("ponto_mes",{p_id:f.id,p_ano:ano,p_mes:mes}).then(function(linhas){
+var mapa={};
+(linhas||[]).forEach(function(l){mapa[l.data]=l});
+var prev=jornadaDe(f);
+var fd=0,fm=0,fs=0,fi=0;
+for(var d=1;d<=n;d++){
+var iso=ano+"-"+pad(mes)+"-"+pad(d);
+var m=mapa[iso]||{};
+if(!ORDEM.some(function(t){return m[t]}))continue;
+var t=calcTotal(m);
+var comp=!(m.entrada&&m.saida&&(m.saidaIntervalo?m.retornoIntervalo:true));
+fd++;fm+=t;fs+=t-prev;if(comp)fi++;
+}
+totDias+=fd;totMin+=fm;totSaldo+=fs;totIncomp+=fi;
+rows+='<div class="day"><span>'+esc(f.nome||f.id)+'</span><span>'+fd+' dia(s) · '+hm(fm)+' · '+signHm(fs)+(fi?" · "+fi+" incompleto(s)":"")+'</span></div>';
+});
+});
+});
+seq.then(function(){
+$("stDias").textContent=totDias;
+$("stHoras").textContent=hm(totMin);
+$("stSaldo").textContent=signHm(totSaldo);
+$("stIncomp").textContent=totIncomp;
+$("repLista").innerHTML=rows||'<div class="small">Nenhuma marcação no mês.</div>';
+}).catch(function(err){
+$("repLista").innerHTML='<div class="small">'+esc(err.msg||"Falha ao carregar.")+'</div>';
+});
+}
 ["repFunc","repMes","repAno"].forEach(function(i){$(i).addEventListener("change",renderRelatorios)});
 function downloadBlob(name,txt){
 var blob=new Blob([txt],{type:"text/csv;charset=utf-8"});
@@ -2292,7 +2330,8 @@ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=na
 setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
 }
 $("btnCsvMes").addEventListener("click",function(){
-var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
+var fid=$("repFunc").value;
+if(fid==="ALL"){toast("Selecione um funcionário. Para todos, use Baixar todos os CSVs do mês.");return}
 if(!fid){toast("Nenhum funcionário cadastrado.");return}
 var ano=+$("repAno").value,mes=+$("repMes").value;
 toast("Gerando CSV...");
@@ -2346,7 +2385,8 @@ toast("Consolidado baixado.");
 
 $("btnDownServidor").addEventListener("click",function(){
 if(!cfgOk()){toast("Sem conexão com o servidor.");return}
-var fid=$("repFunc").value==="ALL"?(funcs[0]&&funcs[0].id):$("repFunc").value;
+var fid=$("repFunc").value;
+if(fid==="ALL"){toast("Selecione um funcionário. Arquivos do servidor são individuais.");return}
 if(!fid){toast("Nenhum funcionário cadastrado.");return}
 var ano=+$("repAno").value,mes=+$("repMes").value;
 downloadObj(caminhoObj(fid,ano,mes)).then(function(t){

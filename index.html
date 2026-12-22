@@ -2524,7 +2524,20 @@ toast("Jornada salva.");
 if(t.id==="ajAplicar"){
 var fid=$("ajFunc").value,iso=$("ajData").value,tipo=$("ajTipo").value,hora=$("ajHora").value.trim();
 if(!iso||!/^\d{2}:\d{2}$/.test(hora)){toast("Informe data e horário HH:MM.");return}
-rpc("admin_ajuste",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:fid,p_data:iso,p_tipo:tipo,p_hora:hora}).then(function(j){
+var enviarAjuste=function(forcar){
+return rpc("admin_ajuste",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_id:fid,p_data:iso,p_tipo:tipo,p_hora:hora,p_forcar:forcar});
+};
+enviarAjuste(false).then(function(j){
+if(j&&j.ok!==true&&j.conflito){
+if(!confirm(j.mensagem+"\n\nGravar mesmo assim? A excecao ficara registrada na auditoria.")){toast("Ajuste não gravado.");return;}
+return enviarAjuste(true).then(function(k){
+if(!k||k.ok!==true)throw {msg:(k&&k.mensagem)||"Falha no ajuste."};
+diaCarregado={};
+logAudit("Ajuste manual com exceção",fid+" "+iso+" "+tipo+" "+hora);
+enfileirarMes(fid,iso.slice(0,7));
+toast("Ajuste aplicado com exceção.");
+});
+}
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha no ajuste."};
 diaCarregado={};
 logAudit("Ajuste manual",fid+" "+iso+" "+tipo+" "+hora);

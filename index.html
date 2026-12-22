@@ -1149,8 +1149,8 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 </div>
 <div class="btn-stack" id="botoesPonto">
 <button class="btn btn-primary" style="min-height:64px" data-tipo="entrada">Entrada</button>
-<button class="btn btn-secondary" style="min-height:64px" data-tipo="saidaIntervalo">Saída intervalo</button>
-<button class="btn btn-secondary" style="min-height:64px" data-tipo="retornoIntervalo">Retorno intervalo</button>
+<button class="btn btn-secondary" style="min-height:64px" data-tipo="saidaIntervalo">Saída para o Intervalo</button>
+<button class="btn btn-secondary" style="min-height:64px" data-tipo="retornoIntervalo">Retorno do Intervalo</button>
 <button class="btn btn-secondary" style="min-height:64px" data-tipo="saida">Saída</button>
 </div>
 <div class="small" id="motivoBloqueio"></div>
@@ -1562,7 +1562,7 @@ $("pinFunc").addEventListener("input",function(){this.value=digits(this.value).s
 
 // ================= REGISTRO DE PONTO =================
 var ORDEM=["entrada","saidaIntervalo","retornoIntervalo","saida"];
-var ROTULO={entrada:"Entrada",saidaIntervalo:"Saída intervalo",retornoIntervalo:"Retorno intervalo",saida:"Saída"};
+var ROTULO={entrada:"Entrada",saidaIntervalo:"Saída para o Intervalo",retornoIntervalo:"Retorno do Intervalo",saida:"Saída"};
 var TIPO_SQL={entrada:"entrada",saidaIntervalo:"saida_intervalo",retornoIntervalo:"retorno_intervalo",saida:"saida"};
 var diaCarregado={};
 
@@ -1693,11 +1693,11 @@ saida:(j.dia&&j.dia.saida)||""
 logAudit("Batida de ponto",currentFunc.nome+" - "+ROTULO[tipo]+" "+hora);
 var msg=ROTULO[tipo]+" às "+hora;
 var aviso="";
-if(atraso!=null&&atraso>0){aviso="Atraso de "+atraso+" minuto"+(atraso===1?"":"s")+" na entrada (previsto "+prev.entrada+")";}
+if(atraso!=null&&atraso>0){aviso="Atraso de "+atraso+" minuto"+(atraso===1?"":"s")+" na entrada";}
 if(tipo==="retornoIntervalo"){
 var si=j.dia&&j.dia.saidaIntervalo;
 var dur=difMin(si,hora);
-if(dur!=null&&dur>60){aviso="Intervalo de "+hm(dur)+" (acima de 60 min)";}
+if(dur!=null&&dur>60){aviso="Intervalo de "+hm(dur);}
 }
 renderRegistro();
 enfileirarMes(currentFunc.id,iso.slice(0,7));

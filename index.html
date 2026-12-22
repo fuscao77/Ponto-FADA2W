@@ -1691,7 +1691,7 @@ retornoIntervalo:(j.dia&&j.dia.retornoIntervalo)||"",
 saida:(j.dia&&j.dia.saida)||""
 };
 logAudit("Batida de ponto",currentFunc.nome+" - "+ROTULO[tipo]+" "+hora);
-var msg=ROTULO[tipo]+" registrado às "+hora;
+var msg=ROTULO[tipo]+" às "+hora;
 var aviso="";
 if(atraso!=null&&atraso>0){aviso="Atraso de "+atraso+" minuto"+(atraso===1?"":"s")+" na entrada (previsto "+prev.entrada+")";}
 if(tipo==="retornoIntervalo"){

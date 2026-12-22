@@ -1363,13 +1363,21 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function pad(n){return String(n).padStart(2,"0")}
 function nowStamp(){var d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
 function toast(msg,dur){var t=$("toastEl");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},dur||2600)}
+var popupFila=[],popupRodando=false;
 function popupPonto(msg,tipo){
+popupFila.push({msg:msg,tipo:tipo});
+if(!popupRodando)popupProximo();
+}
+function popupProximo(){
+if(!popupFila.length){popupRodando=false;return}
+popupRodando=true;
+var it=popupFila.shift();
 var el=document.createElement("div");
-el.className="ponto-pop "+(tipo==="erro"?"erro":"ok");
-el.textContent=msg;
+el.className="ponto-pop "+(it.tipo==="erro"?"erro":"ok");
+el.textContent=it.msg;
 document.body.appendChild(el);
 requestAnimationFrame(function(){el.classList.add("on")});
-setTimeout(function(){el.classList.remove("on");setTimeout(function(){el.remove()},350)},2000);
+setTimeout(function(){el.classList.remove("on");setTimeout(function(){el.remove();popupProximo()},350)},2000);
 }
 function hm(min){var s=min<0?"-":"";min=Math.abs(min);return s+Math.floor(min/60)+"h"+pad(min%60)}
 function signHm(min){return (min<0?"-":"+")+hm(Math.abs(min))}
@@ -1693,7 +1701,8 @@ if(dur!=null&&dur>60){aviso="Intervalo de "+hm(dur)+" (acima de 60 min)";}
 }
 renderRegistro();
 enfileirarMes(currentFunc.id,iso.slice(0,7));
-popupPonto(aviso||msg,aviso?"erro":"ok");
+popupPonto(msg,"ok");
+if(aviso)popupPonto(aviso,"erro");
 }).catch(function(err){toast(err.msg||"Falha ao registrar.")});
 }
 
@@ -2595,4 +2604,4 @@ refreshSupabaseUI();
 // Nota: a tela inicial aparece sem login; os dados vêm do Supabase.
 </script>
 </body>
-</html>
+</html>   

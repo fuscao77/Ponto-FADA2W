@@ -2270,7 +2270,7 @@ rpc("ponto_mes",{p_id:fid,p_ano:ano,p_mes:mes}).then(function(linhas){
 var mapa={};
 (linhas||[]).forEach(function(l){mapa[l.data]=l});
 var n=new Date(ano,mes,0).getDate();
-var diasM=0,minTot=0,incomp=0,saldo=0,rows="";
+var minTot=0,incomp=0,saldo=0,rows="";
 var fobj=(funcs||[]).filter(function(x){return x.id===fid})[0]||{};
 var prev=jornadaDe(fobj);
 var hs=holidays.map(function(h){return h.d});
@@ -2283,7 +2283,7 @@ var dd=pad(d)+"/"+pad(mes);
 var hol=hs.indexOf(dd)>=0;var wk=dt.getDay()===0||dt.getDay()===6;
 var cls="day";
 var comp=has&&!(m.entrada&&m.saida&&(m.saidaIntervalo?m.retornoIntervalo:true));
-if(has){diasM++;var t=calcTotal(m);minTot+=t;saldo+=t-prev;if(comp){incomp++;cls+=" incomplete"}}
+if(has){var t=calcTotal(m);minTot+=t;saldo+=t-prev;if(comp){incomp++;cls+=" incomplete"}}
 if(wk)cls+=" weekend";if(hol)cls+=" holiday";
 rows+='<div class="'+cls+'"><span>'+dd+' '+DIAS_SEM[dt.getDay()]+'</span><span>'+ORDEM.map(function(t){return esc(m[t]?m[t].slice(0,5):"--:--")}).join(" · ")+'</span></div>';
 }
@@ -2298,7 +2298,7 @@ function renderConsolidado(ano,mes){
 $("repLista").innerHTML='<div class="small">Carregando...</div>';
 $("repCaminho").textContent="Todos os funcionários · "+ano+"-"+pad(mes);
 var n=new Date(ano,mes,0).getDate();
-var totDias=0,totMin=0,totSaldo=0,totIncomp=0,rows="";
+var totMin=0,totSaldo=0,totIncomp=0,rows="";
 var seq=Promise.resolve();
 funcs.forEach(function(f){
 seq=seq.then(function(){
@@ -2315,7 +2315,7 @@ var t=calcTotal(m);
 var comp=!(m.entrada&&m.saida&&(m.saidaIntervalo?m.retornoIntervalo:true));
 fd++;fm+=t;fs+=t-prev;if(comp)fi++;
 }
-totDias+=fd;totMin+=fm;totSaldo+=fs;totIncomp+=fi;
+totMin+=fm;totSaldo+=fs;totIncomp+=fi;
 rows+='<div class="day"><span>'+esc(f.nome||f.id)+'</span><span>'+fd+' dia(s) · '+hm(fm)+' · '+signHm(fs)+(fi?" · "+fi+" incompleto(s)":"")+'</span></div>';
 });
 });

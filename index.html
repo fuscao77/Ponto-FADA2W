@@ -2584,6 +2584,23 @@ if($("riscoInput").value!=="APAGAR"){toast("Digite APAGAR para confirmar.");retu
 location.reload();
 });
 
+var PROXIMO={adCpf:"adSenha",paNome:"paCpf",paCpf:"paSenha",paSenha:"paSenha2",faNome:"faCpf",faCpf:"faSenha",faSenha:"faSenha2",selFunc:"pinFunc",ffNome:"ffCargo",ffCargo:"ffAdm",ffAdm:"ffJorModo",ffJorModo:"ffJorMin",ffJorMin:"ffPrevEnt",ffPrevEnt:"ffPrevSi",ffPrevSi:"ffPrevRi",ffPrevRi:"ffPrevSa",ffPrevSa:"ffSenha"};
+
+var ENTER_MAP={selFunc:"btnEntrarFunc",pinFunc:"btnEntrarFunc",adCpf:"btnAdEntrar",adSenha:"btnAdEntrar",paNome:"btnPaCriar",paCpf:"btnPaCriar",paSenha:"btnPaCriar",paSenha2:"btnPaCriar",faNome:"btnFaSalvar",faCpf:"btnFaSalvar",faSenha:"btnFaSalvar",faSenha2:"btnFaSalvar",ffNome:"btnFfSalvar",ffCargo:"btnFfSalvar",ffAdm:"btnFfSalvar",ffJorModo:"btnFfSalvar",ffJorMin:"btnFfSalvar",ffPrevEnt:"btnFfSalvar",ffPrevSi:"btnFfSalvar",ffPrevRi:"btnFfSalvar",ffPrevSa:"btnFfSalvar",ffSenha:"btnFfSalvar",dlgSenhaAdminInput:"dlgSenhaAdminOk",rfNova:"rfOk",rfNova2:"rfOk",raNova:"raOk",raNova2:"raOk",riscoInput:"riscoOk",hData:"hAdd",hNome:"hAdd",ajHora:"ajAplicar",ajData:"ajAplicar"};
+document.addEventListener("keydown",function(e){
+if(e.key!=="Enter")return;
+var t=e.target;
+if(!t||!t.id)return;
+var prox=PROXIMO[t.id];
+if(prox){var p=$(prox);if(p&&!p.disabled&&p.offsetParent!==null){e.preventDefault();p.focus();return}}
+var id=ENTER_MAP[t.id];
+if(!id)return;
+var b=$(id);
+if(!b)return;
+e.preventDefault();
+b.click();
+});
+
 // ================= INIT =================
 document.addEventListener("DOMContentLoaded",function(){
 refreshSupabaseUI();

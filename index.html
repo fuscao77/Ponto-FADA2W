@@ -1392,7 +1392,7 @@ var pinFails=0;
 var adFails=0,adLockUntil=0;
 var syncState={status:"nao",msg:"Nao verificado"};
 
-var srv={off:0,at:0,data:null,hora:null};
+var srv={off:0};
 function agora(){
 var d=new Date(Date.now()+(srv.off||0));
 return d;
@@ -1400,14 +1400,10 @@ return d;
 function sincronizarAgora(){
 return rpc("agora_sp",{}).then(function(j){
 if(j&&j.data&&j.hora){
-srv.data=j.data;
-srv.hora=j.hora;
 if(j.epoch)srv.off=(+j.epoch)-Date.now();
 }
-srv.at=Date.now();
 return srv;
 }).catch(function(){
-srv.at=Date.now();
 return srv;
 });
 }

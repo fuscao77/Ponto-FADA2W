@@ -1231,7 +1231,6 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 <div class="field"><label for="repAno">Ano</label><select class="input" id="repAno"></select></div>
 </div>
 <div class="grid2">
-<div class="stat"><b>Dias com marcação</b><span id="stDias">0</span></div>
 <div class="stat"><b>Horas trabalhadas</b><span id="stHoras">0h00</span></div>
 <div class="stat"><b>Saldo</b><span id="stSaldo">0h00</span></div>
 <div class="stat"><b>Dias incompletos</b><span id="stIncomp">0</span></div>
@@ -2258,7 +2257,7 @@ var sel=$("repFunc").value;
 var ano=+$("repAno").value,mes=+$("repMes").value;
 if(!funcs.length){
 $("repLista").innerHTML='<div class="small">Nenhum funcionário cadastrado.</div>';
-$("stDias").textContent="0";$("stHoras").textContent="0h00";
+$("stHoras").textContent="0h00";
 $("stSaldo").textContent="0h00";$("stIncomp").textContent="0";
 $("repCaminho").textContent="";
 return;
@@ -2288,7 +2287,7 @@ if(has){diasM++;var t=calcTotal(m);minTot+=t;saldo+=t-prev;if(comp){incomp++;cls
 if(wk)cls+=" weekend";if(hol)cls+=" holiday";
 rows+='<div class="'+cls+'"><span>'+dd+' '+DIAS_SEM[dt.getDay()]+'</span><span>'+ORDEM.map(function(t){return esc(m[t]?m[t].slice(0,5):"--:--")}).join(" · ")+'</span></div>';
 }
-$("stDias").textContent=diasM;$("stHoras").textContent=hm(minTot);
+$("stHoras").textContent=hm(minTot);
 $("stSaldo").textContent=signHm(saldo);$("stIncomp").textContent=incomp;
 $("repLista").innerHTML=rows;
 }).catch(function(err){
@@ -2322,7 +2321,6 @@ rows+='<div class="day"><span>'+esc(f.nome||f.id)+'</span><span>'+fd+' dia(s) ·
 });
 });
 seq.then(function(){
-$("stDias").textContent=totDias;
 $("stHoras").textContent=hm(totMin);
 $("stSaldo").textContent=signHm(totSaldo);
 $("stIncomp").textContent=totIncomp;

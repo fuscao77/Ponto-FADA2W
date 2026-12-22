@@ -1660,6 +1660,8 @@ if(!currentFunc||!currentFuncPin){toast("Entre novamente.");go("identificacao");
 var iso=hojeIso();var hora=nowHM();
 var m=diaMarks(currentFunc.id,iso);
 if(proximoPasso(m)!==tipo){toast("Marcação fora da ordem.");return}
+var prev=horariosDe(currentFunc);
+var atraso=(tipo==="entrada")?difMin(prev.entrada,hora):null;
 rpc("ponto_marcar",{p_id:currentFunc.id,p_senha:currentFuncPin,p_data:iso,p_tipo:TIPO_SQL[tipo],p_hora:hora}).then(function(j){
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Não foi possível registrar."};
 marks[currentFunc.id]=marks[currentFunc.id]||{};
@@ -1670,7 +1672,14 @@ retornoIntervalo:(j.dia&&j.dia.retornoIntervalo)||"",
 saida:(j.dia&&j.dia.saida)||""
 };
 logAudit("Batida de ponto",currentFunc.nome+" - "+ROTULO[tipo]+" "+hora);
-var faixa=$("faixaOk");faixa.textContent=ROTULO[tipo]+" registrada às "+hora;faixa.classList.remove("hidden");
+var msg=ROTULO[tipo]+" registrada às "+hora;
+if(atraso!=null&&atraso>0){msg+=" — "+atraso+" minuto"+(atraso===1?"":"s")+" de atraso (previsto "+prev.entrada+")";}
+if(tipo==="retornoIntervalo"){
+var si=j.dia&&j.dia.saidaIntervalo;
+var dur=difMin(si,hora);
+if(dur!=null&&dur>60){msg+=" — intervalo de "+hm(dur)+" (acima de 60 min)";}
+}
+var faixa=$("faixaOk");faixa.textContent=msg;faixa.classList.remove("hidden");
 setTimeout(function(){faixa.classList.add("hidden")},4000);
 renderRegistro();
 enfileirarMes(currentFunc.id,iso.slice(0,7));

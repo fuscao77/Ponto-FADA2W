@@ -1359,7 +1359,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
 function pad(n){return String(n).padStart(2,"0")}
 function nowStamp(){var d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
-function toast(msg){var t=$("toastEl");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},2600)}
+function toast(msg,dur){var t=$("toastEl");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},dur||2600)}
 function hm(min){var s=min<0?"-":"";min=Math.abs(min);return s+Math.floor(min/60)+"h"+pad(min%60)}
 function signHm(min){return (min<0?"-":"+")+hm(Math.abs(min))}
 function removeAcentos(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ç/gi,function(m){return m==="Ç"?"C":"c"})}
@@ -1673,17 +1673,19 @@ saida:(j.dia&&j.dia.saida)||""
 };
 logAudit("Batida de ponto",currentFunc.nome+" - "+ROTULO[tipo]+" "+hora);
 var msg=ROTULO[tipo]+" registrada às "+hora;
-if(atraso!=null&&atraso>0){msg+=" — "+atraso+" minuto"+(atraso===1?"":"s")+" de atraso (previsto "+prev.entrada+")";}
+var aviso="";
+if(atraso!=null&&atraso>0){aviso="Atraso de "+atraso+" minuto"+(atraso===1?"":"s")+" na entrada (previsto "+prev.entrada+")";}
 if(tipo==="retornoIntervalo"){
 var si=j.dia&&j.dia.saidaIntervalo;
 var dur=difMin(si,hora);
-if(dur!=null&&dur>60){msg+=" — intervalo de "+hm(dur)+" (acima de 60 min)";}
+if(dur!=null&&dur>60){aviso="Intervalo de "+hm(dur)+" (acima de 60 min)";}
 }
 var faixa=$("faixaOk");faixa.textContent=msg;faixa.classList.remove("hidden");
 setTimeout(function(){faixa.classList.add("hidden")},4000);
 renderRegistro();
 enfileirarMes(currentFunc.id,iso.slice(0,7));
 toast("Ponto registrado.");
+if(aviso)toast(aviso,1000);
 }).catch(function(err){toast(err.msg||"Falha ao registrar.")});
 }
 

@@ -5,16 +5,9 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.net.Uri;
 import android.widget.RemoteViews;
 
-import java.util.List;
-
 public class PontoWidget extends AppWidgetProvider {
-
-    private static final String URL = "https://ponto.fada2w.com.br/";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
@@ -26,28 +19,9 @@ public class PontoWidget extends AppWidgetProvider {
     }
 
     private PendingIntent abrir(Context context) {
-        Intent alvo = intentoDoApp(context);
+        Intent alvo = new Intent(context, MainActivity.class);
+        alvo.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(context, 0, alvo,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
-    private Intent intentoDoApp(Context context) {
-        Intent ver = new Intent(Intent.ACTION_VIEW, Uri.parse(URL));
-        try {
-            PackageManager pm = context.getPackageManager();
-            List<ResolveInfo> lista = pm.queryIntentActivities(ver, 0);
-            for (ResolveInfo ri : lista) {
-                String pkg = ri.activityInfo.packageName;
-                if (pkg != null && pkg.startsWith("org.chromium.webapk")) {
-                    Intent app = pm.getLaunchIntentForPackage(pkg);
-                    if (app != null) {
-                        return app;
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // se a busca falhar, cai no abre pelo endereco
-        }
-        return ver;
     }
 }

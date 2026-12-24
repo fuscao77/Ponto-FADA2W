@@ -1703,7 +1703,7 @@ renderRegistro();
 enfileirarMes(currentFunc.id,iso.slice(0,7));
 popupPonto(msg,"ok");
 if(aviso)popupPonto(aviso,"erro");
-}).catch(function(err){var m=err.msg||"Falha ao registrar.";if(/5\s*min|cinco|aguarde|intervalo|já registr|já efetuad|repetid/i.test(m)){popupPonto("Registro de "+ROTULO[tipo]+" já efetuado.","erro")}else{popupPonto(m,"erro")}});
+}).catch(function(err){var m=err.msg||"Falha ao registrar.";if(/5\s*min|cinco|aguarde|intervalo|já registr|já efetuad|repetid/i.test(m)){var i=ORDEM.indexOf(tipo);var ant=i>0?ROTULO[ORDEM[i-1]]:ROTULO[tipo];popupPonto("Registro de "+ant+" já efetuado.","erro")}else{popupPonto(m,"erro")}});
 }
 
 // ================= CSV =================

@@ -14,7 +14,7 @@ import java.util.List;
 
 public class PontoWidget extends AppWidgetProvider {
 
-    private static final String URL = "https://COLE-AQUI-O-ENDERECO-DO-SEU-APP/";
+    private static final String URL = "https://ponto.fada2w.com.br/";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {

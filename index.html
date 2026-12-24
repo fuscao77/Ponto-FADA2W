@@ -1129,8 +1129,8 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 <div class="clock" id="clockBig">00:00:00</div>
 <button class="btn btn-primary" data-go="identificacao">Registrar Ponto</button>
 <button class="btn btn-secondary" data-go="login-admin">Login</button>
-<button class="btn btn-link hidden" id="btnConfigurar" data-go="configuracao-inicial">Configurar</button>
-<div class="foot">Dados gravados no servidor.</div>
+<button class="btn btn-secondary" id="btnAtualizarInicio">Atualizar</button>
+<button class="btn btn-link hidden" id="btnConfigurar" data-go="configuracao-inicial">Configurar</button><div class="foot">Dados gravados no servidor.</div>
 </section>
 
 <!-- IDENTIFICACAO -->
@@ -1573,6 +1573,7 @@ try{localStorage.setItem("pontoUltimaAtualizacao",String(Date.now()))}catch(e){}
 location.replace(location.pathname+"?t="+Date.now());
 }
 $("btnAtualizar").addEventListener("click",function(){recarregarForcado()});
+$("btnAtualizarInicio").addEventListener("click",function(){recarregarForcado()});
 $("btnSairFunc").addEventListener("click",function(){currentFunc=null;currentFuncPin=null;diaCarregado={};go("inicio")});
 $("pinFunc").addEventListener("input",function(){this.value=digits(this.value).slice(0,6)});
 

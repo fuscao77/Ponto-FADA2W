@@ -9,8 +9,8 @@
     android:padding="8dp">
 
     <ImageView
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
         android:src="@drawable/ponto_logo"
         android:contentDescription="@string/widget_label" />
 
@@ -20,7 +20,7 @@
         android:layout_marginTop="4dp"
         android:text="@string/widget_texto"
         android:textColor="#FFFFFF"
-        android:textSize="14sp"
+        android:textSize="18sp"
         android:textStyle="bold" />
 
 </LinearLayout>

@@ -1064,7 +1064,10 @@ body{min-height:100vh;overflow-x:hidden}
 .btn.btn-ghost:hover,.btn.btn-link:hover,.btn.btn-secondary:hover,.btn.btn-small:hover{background:#e2e8f0;color:#1e3a5f;border-color:#cbd5e1}
 .btn.btn-danger:hover{background:#b91c1c;color:#fff}
 .btn .prev{margin-left:auto;font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
-.resumo-prev{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.resumo-prev{margin-top:10px;display:flex;flex-direction:column;gap:12px}
+.resumo-item{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid #e2e8f0}
+.resumo-item:first-child{padding-top:0;border-top:none}
+.resumo-titulo{font-weight:600}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;font-weight:600;color:#1e293b}
 .input{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1e293b}
@@ -1585,17 +1588,23 @@ box.id="resumoPrev";
 box.className="resumo-prev";
 g.parentNode.insertBefore(box,g.nextSibling);
 }
-var lin=ORDEM.map(function(t){
+var blocos=ORDEM.map(function(t){
 var d=difMin(prev[t],m[t]);
-var txt;
-if(!prev[t])txt="sem previsão";
-else if(d==null)txt="pendente";
-else if(d===0)txt="no horário";
-else if(d>0)txt=hm(d)+" de atraso";
-else txt=hm(Math.abs(d))+" de antecedência";
-return '<div class="row small"><span>'+ROTULO[t]+'</span><span>prev. '+esc(prev[t]||"--:--")+' · real. '+esc(m[t]||"--:--")+' · '+esc(txt)+'</span></div>';
+var atraso;
+if(!prev[t])atraso="sem previsão";
+else if(d==null)atraso="pendente";
+else if(d>0)atraso=d+" min";
+else atraso="0 min";
+var pv=prev[t]?prev[t]+"h":"--:--";
+var rl=m[t]?m[t]+"h":"--:--";
+return '<div class="resumo-item">'
++'<div class="resumo-titulo muted">'+ROTULO[t]+'</div>'
++'<div class="small">Previsto: '+esc(pv)+'</div>'
++'<div class="small">Realizado: '+esc(rl)+'</div>'
++'<div class="small">Atraso: '+esc(atraso)+'</div>'
++'</div>';
 }).join("");
-box.innerHTML='<div class="small" style="font-weight:600">Previsto x realizado</div>'+lin;
+box.innerHTML=blocos;
 }
 function proximoPasso(m){for(var i=0;i<ORDEM.length;i++){if(!m[ORDEM[i]])return ORDEM[i]}return null}
 function toMin(h){if(!h)return null;var p=h.split(":");return +p[0]*60+ +p[1]}

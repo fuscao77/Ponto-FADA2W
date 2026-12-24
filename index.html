@@ -1703,7 +1703,7 @@ renderRegistro();
 enfileirarMes(currentFunc.id,iso.slice(0,7));
 popupPonto(msg,"ok");
 if(aviso)popupPonto(aviso,"erro");
-}).catch(function(err){toast(err.msg||"Falha ao registrar.")});
+}).catch(function(err){popupPonto(err.msg||"Falha ao registrar.","erro")});
 }
 
 // ================= CSV =================

@@ -27,12 +27,12 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setAllowFileAccess(true);
 
-        // Linha 1: desliga o cache HTTP do WebView
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // Cache ligado: usa o cache normalmente durante a sessao
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         web.setWebViewClient(new WebViewClient());
 
-        // Linha 2: apaga o cache que ja existia no aparelho
+        // Apaga o cache que ja existia no aparelho a cada abertura
         web.clearCache(true);
 
         setContentView(web);

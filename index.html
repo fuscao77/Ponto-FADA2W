@@ -1150,9 +1150,11 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 <section class="screen" id="registro">
 <div class="row">
 <div><div class="h-card" id="regNome">-</div><div class="small" id="regId"></div></div>
+<div class="row-start">
+<button class="btn btn-small" id="btnAtualizar">Atualizar</button>
 <button class="btn btn-small" id="btnSairFunc">Sair</button>
 </div>
-<div class="row">
+</div><div class="row">
 <span class="muted" style="font-size:13px;font-variant-numeric:tabular-nums" id="regHora">00:00</span>
 <span class="muted" style="font-size:13px" id="regData"></span>
 </div>
@@ -1566,6 +1568,11 @@ $("pinAlert").textContent=pinFails>=5?"Bloqueado nesta sessão após 5 tentativa
 });
 });
 
+function recarregarForcado(){
+try{localStorage.setItem("pontoUltimaAtualizacao",String(Date.now()))}catch(e){}
+location.replace(location.pathname+"?t="+Date.now());
+}
+$("btnAtualizar").addEventListener("click",function(){recarregarForcado()});
 $("btnSairFunc").addEventListener("click",function(){currentFunc=null;currentFuncPin=null;diaCarregado={};go("inicio")});
 $("pinFunc").addEventListener("input",function(){this.value=digits(this.value).slice(0,6)});
 

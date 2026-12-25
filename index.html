@@ -1471,18 +1471,21 @@ return parseFeriadosCsv(t);
 feriadosArquivoErro=(err&&err.msg)||"Falha ao ler o arquivo";
 return [];
 });
-}function parseFeriadosCsv(txt){
+}
+
+function parseFeriadosCsv(txt){
 var out=[];
-String(txt||"").replace(/^\uFEFF/,"").split(/\r?\n/).forEach(function(lin){
+String(txt||"").replace(/\u0000/g,"").replace(/[\uFEFF\uFFFD]/g,"").split(/\r?\n/).forEach(function(lin){
 var l=lin.trim();
 if(!l||l.charAt(0)==="#")return;
 var p=l.split(/[;,\t]/);
-var d=(p[0]||"").trim();
+var d=limparCampoCsv(p[0]);
 if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
-out.push({d:d,n:(p[1]||"").trim()||"Feriado"});
+out.push({d:d,n:limparCampoCsv(p[1])||"Feriado"});
 });
 return out;
 }
+
 function chaveFeriado(h){
 var s=String((h&&h.d)||"").trim();
 if(s.length>=10)return s.slice(0,10);
@@ -1521,16 +1524,27 @@ var nk=normId(k);
 for(var j=0;j<funcs.length;j++){if(normId(funcs[j].nome||"")===nk)return funcs[j];}
 return null;
 }
-function baixarFeriasArquivo(){
-if(!cfgOk())return Promise.resolve([]);
-return downloadObj(FERIAS_ARQ).then(function(t){
-feriasArquivoErro=null;
-return parseFeriasCsv(t);
-}).catch(function(err){
-feriasArquivoErro=(err&&err.msg)||"Falha ao ler o arquivo";
-return [];
-});
+
+function limparCampoCsv(x){
+return String(x==null?"":x).replace(/\u0000/g,"").replace(/[\uFEFF\uFFFD]/g,"").replace(/^["'\s]+|["'\s]+$/g,"").trim();
 }
+function parseFeriasCsv(txt){
+var out=[];
+feriasAvisos=[];
+String(txt||"").replace(/\u0000/g,"").replace(/[\uFEFF\uFFFD]/g,"").split(/\r?\n/).forEach(function(lin,num){
+var l=lin.trim();
+if(!l||l.charAt(0)==="#")return;
+var p=l.split(/[;,\t]/);
+var chave=limparCampoCsv(p[0]);
+var ini=dataIsoValida(limparCampoCsv(p[1]));
+var fim=dataIsoValida(limparCampoCsv(p[2]));
+if(!chave||!ini||!fim){feriasAvisos.push("Linha "+(num+1)+": formato inválido.");return;}
+if(fim<ini){feriasAvisos.push("Linha "+(num+1)+": fim anterior ao início.");return;}
+out.push({chave:chave,inicio:ini,fim:fim});
+});
+return out;
+}
+
 function parseFeriasCsv(txt){
 var out=[];
 feriasAvisos=[];

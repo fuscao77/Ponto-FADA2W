@@ -1422,6 +1422,11 @@ var holidaysCfg=[];
 var feriadosArquivo=[];
 var FERIADOS_ARQ="config/feriados.csv";
 var feriadosArquivoErro=null;
+var feriasArquivo=[];
+var feriasPeriodos=[];
+var feriasAvisos=[];
+var FERIAS_ARQ="config/ferias.csv";
+var feriasArquivoErro=null;
 var abonos=[];
 var ROTULO_ABONO={falta:"Falta justificada",atestado:"Atestado",ferias:"Férias",abono:"Abono"};
 var jornada={modo:"horarios",minutos:480};
@@ -1500,6 +1505,67 @@ add(arq,"arquivo");
 add(cfgLista,"config");
 return out;
 }
+
+function dataIsoValida(s){
+var t=String(s||"").trim();
+if(/^\d{4}-\d{2}-\d{2}$/.test(t))return t;
+var p=t.split("/");
+if(p.length===3&&/^\d{2}$/.test(p[0])&&/^\d{2}$/.test(p[1])&&/^\d{4}$/.test(p[2]))return p[2]+"-"+p[1]+"-"+p[0];
+return null;
+}
+function acharFuncionarioPorChave(chave){
+var k=String(chave||"").trim();
+if(!k)return null;
+for(var i=0;i<funcs.length;i++){if(funcs[i].id===k)return funcs[i];}
+var nk=normId(k);
+for(var j=0;j<funcs.length;j++){if(normId(funcs[j].nome||"")===nk)return funcs[j];}
+return null;
+}
+function baixarFeriasArquivo(){
+if(!cfgOk())return Promise.resolve([]);
+return downloadObj(FERIAS_ARQ).then(function(t){
+feriasArquivoErro=null;
+return parseFeriasCsv(t);
+}).catch(function(err){
+feriasArquivoErro=(err&&err.msg)||"Falha ao ler o arquivo";
+return [];
+});
+}
+function parseFeriasCsv(txt){
+var out=[];
+feriasAvisos=[];
+String(txt||"").replace(/^\uFEFF/,"").split(/\r?\n/).forEach(function(lin,num){
+var l=lin.trim();
+if(!l||l.charAt(0)==="#")return;
+var p=l.split(/[;,\t]/);
+var chave=(p[0]||"").trim();
+var ini=dataIsoValida(p[1]);
+var fim=dataIsoValida(p[2]);
+if(!chave||!ini||!fim){feriasAvisos.push("Linha "+(num+1)+": formato inválido.");return;}
+if(fim<ini){feriasAvisos.push("Linha "+(num+1)+": fim anterior ao início.");return;}
+out.push({chave:chave,inicio:ini,fim:fim});
+});
+return out;
+}
+function expandirFerias(periodos){
+var dias=[],usados={};
+(periodos||[]).forEach(function(p){
+var f=acharFuncionarioPorChave(p.chave);
+if(!f){feriasAvisos.push("Funcionário não encontrado: "+p.chave);return;}
+var ini=p.inicio,fim=p.fim;
+var d=new Date(+ini.slice(0,4),+ini.slice(5,7)-1,+ini.slice(8,10));
+var guarda=0;
+while(guarda<400){
+var iso=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+if(iso>fim)break;
+var k=f.id+"|"+iso;
+if(!usados[k]){usados[k]=true;dias.push({funcId:f.id,data:iso});}
+d.setDate(d.getDate()+1);
+guarda++;
+}
+});
+return dias;
+}
 function carregarBase(){
 return Promise.all([
 rpc("func_listar",{}),
@@ -1507,7 +1573,6 @@ rpc("cfg_publico",{}),
 rpc("cfg_horarios",{}),
 rpc("abono_listar",{})
 ]).then(function(r){
-return baixarFeriadosArquivo().then(function(arq){
 var lista=r[0]||[];
 funcs=lista.map(function(f){return {
 id:f.id,nome:f.nome,adm:f.adm||null,
@@ -1517,11 +1582,14 @@ prevRetornoIntervalo:f.prevRetornoIntervalo||null,prevSaida:f.prevSaida||null
 }});
 var c=r[1]||{};
 if(c.jornada)jornada=c.jornada;
-feriadosArquivo=arq;
 holidaysCfg=c.feriados||[];
-holidays=juntarFeriados(feriadosArquivo,holidaysCfg);
 if(r[2])horariosPadrao=r[2];
 abonos=Array.isArray(r[3])?r[3]:[];
+return Promise.all([baixarFeriadosArquivo(),baixarFeriasArquivo()]).then(function(arqs){
+feriadosArquivo=arqs[0];
+holidays=juntarFeriados(feriadosArquivo,holidaysCfg);
+feriasPeriodos=arqs[1];
+feriasArquivo=expandirFerias(feriasPeriodos);
 });
 });
 }
@@ -1553,10 +1621,13 @@ else if(h.d===dd)return h.n||"Feriado";
 }
 return null;
 }
+
 function abonoDoDia(fid,iso){
 for(var i=0;i<abonos.length;i++){var a=abonos[i];if(a&&a.funcId===fid&&a.data===iso)return a}
+for(var j=0;j<feriasArquivo.length;j++){var fe=feriasArquivo[j];if(fe&&fe.funcId===fid&&fe.data===iso)return {funcId:fid,data:iso,minutos:null,tipo:"ferias",motivo:"Férias (arquivo)",origem:"arquivo"}}
 return null;
 }
+
 function diaUtil(iso){
 var p=iso.split("-");var wd=new Date(+p[0],+p[1]-1,+p[2]).getDay();
 return wd!==0&&wd!==6&&!feriadoDe(iso);
@@ -2606,6 +2677,21 @@ return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h
 '<div class="list">'+(linhas||'<div class="small">Nenhum feriado cadastrado.</div>')+'</div></div>';
 }
 
+function cartaoFerias(){
+var linhas="";
+feriasPeriodos.forEach(function(p){
+var f=acharFuncionarioPorChave(p.chave);
+var nome=f?(f.nome||f.id):p.chave;
+linhas+='<div class="row small"><span>'+esc(fmtData(p.inicio))+' a '+esc(fmtData(p.fim))+' · '+esc(nome)+' <span class="pill">arquivo</span></span></div>';
+});
+var avisos=feriasAvisos.slice(0,5).map(function(a){return '<p class="small" style="margin:0;color:#991b1b">'+esc(a)+'</p>'}).join("");
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Férias</h3>'+
+'<p class="small" style="margin:0">Lidos de '+esc(FERIAS_ARQ)+' no bucket. Cada período abona os dias do intervalo para o funcionário indicado, como um lançamento do tipo Férias no cartão de abonos.</p>'+
+(feriasArquivoErro?'<p class="small" style="margin:0;color:#991b1b">Arquivo não lido: '+esc(feriasArquivoErro)+'</p>':'')+
+avisos+
+'<div class="list">'+(linhas||'<div class="small">Nenhum período de férias no arquivo.</div>')+'</div></div>';
+}
+
 function cartaoAbono(){
 var opts=funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome||f.id)+'</option>'}).join("");
 var lista=abonos.slice().sort(function(a,b){return String(b.data||"").localeCompare(String(a.data||""))}).slice(0,80).map(function(a){
@@ -2662,7 +2748,7 @@ if(modo==="instal"){
 $("cfgCartoesInstal").innerHTML='<div class="card small">O endereço do servidor está definido no código da página. Não há o que configurar neste aparelho.</div>';
 return;
 }
-$("cfgCartoesAdmin").innerHTML=cartaoJornada()+cartaoFeriados()+cartaoAbono()+cartaoAjuste()+cartaoAuditoria()+cartaoRisco();
+$("cfgCartoesAdmin").innerHTML=cartaoJornada()+cartaoFeriados()+cartaoFerias()+cartaoAbono()+cartaoAjuste()+cartaoAuditoria()+cartaoRisco();
 carregarAuditoria();
 }
 

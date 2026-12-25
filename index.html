@@ -1421,6 +1421,7 @@ var holidays=[];
 var holidaysCfg=[];
 var feriadosArquivo=[];
 var FERIADOS_ARQ="config/feriados.csv";
+var feriadosArquivoErro=null;
 var abonos=[];
 var ROTULO_ABONO={falta:"Falta justificada",atestado:"Atestado",ferias:"Férias",abono:"Abono"};
 var jornada={modo:"horarios",minutos:480};
@@ -1458,9 +1459,14 @@ rpc("audit_adicionar",{p_resp:resp,p_acao:acao,p_detalhe:String(detalhe||"")}).c
 
 function baixarFeriadosArquivo(){
 if(!cfgOk())return Promise.resolve([]);
-return downloadObj(FERIADOS_ARQ).then(parseFeriadosCsv).catch(function(){return []});
-}
-function parseFeriadosCsv(txt){
+return downloadObj(FERIADOS_ARQ).then(function(t){
+feriadosArquivoErro=null;
+return parseFeriadosCsv(t);
+}).catch(function(err){
+feriadosArquivoErro=(err&&err.msg)||"Falha ao ler o arquivo";
+return [];
+});
+}function parseFeriadosCsv(txt){
 var out=[];
 String(txt||"").replace(/^\uFEFF/,"").split(/\r?\n/).forEach(function(lin){
 var l=lin.trim();
@@ -1916,6 +1922,7 @@ function downloadObj(caminho){
 if(!cfgOk())return Promise.reject({msg:"Configuração do Supabase incompleta."});
 var url=cfg.url.replace(/\/+$/,"")+"/storage/v1/object/"+encodeURIComponent(cfg.bucket).replace(/%2F/g,"/")+"/"+caminho;
 return fetch(url,{
+cache:"no-store",
 headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}
 }).then(function(r){
 if(!r.ok){
@@ -2593,6 +2600,7 @@ linhas+='<div class="row small"><span>'+esc(fmtData(h.d))+' - '+esc(h.n)+' <span
 });
 return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Feriados</h3>'+
 '<p class="small" style="margin:0">Lidos de '+esc(FERIADOS_ARQ)+' no bucket e do cadastro abaixo. Feriado abona o dia no saldo.</p>'+
+(feriadosArquivoErro?'<p class="small" style="margin:0;color:#991b1b">Arquivo não lido: '+esc(feriadosArquivoErro)+'</p>':'')+
 '<div class="grid2"><input class="input" id="hData" type="date"><input class="input" id="hNome" placeholder="Nome"></div>'+
 '<button class="btn btn-small" id="hAdd">Adicionar</button>'+
 '<div class="list">'+(linhas||'<div class="small">Nenhum feriado cadastrado.</div>')+'</div></div>';

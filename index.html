@@ -1418,6 +1418,9 @@ var marks={};
 var fila=[];
 var audit=[];
 var holidays=[];
+var holidaysCfg=[];
+var feriadosArquivo=[];
+var FERIADOS_ARQ="config/feriados.csv";
 var abonos=[];
 var ROTULO_ABONO={falta:"Falta justificada",atestado:"Atestado",ferias:"Férias",abono:"Abono"};
 var jornada={modo:"horarios",minutos:480};
@@ -1453,6 +1456,44 @@ if(audit.length>1000)audit.length=1000;
 rpc("audit_adicionar",{p_resp:resp,p_acao:acao,p_detalhe:String(detalhe||"")}).catch(function(){});
 }
 
+function baixarFeriadosArquivo(){
+if(!cfgOk())return Promise.resolve([]);
+return downloadObj(FERIADOS_ARQ).then(parseFeriadosCsv).catch(function(){return []});
+}
+function parseFeriadosCsv(txt){
+var out=[];
+String(txt||"").replace(/^\uFEFF/,"").split(/\r?\n/).forEach(function(lin){
+var l=lin.trim();
+if(!l||l.charAt(0)==="#")return;
+var p=l.split(/[;,\t]/);
+var d=(p[0]||"").trim();
+if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+out.push({d:d,n:(p[1]||"").trim()||"Feriado"});
+});
+return out;
+}
+function chaveFeriado(h){
+var s=String((h&&h.d)||"").trim();
+if(s.length>=10)return s.slice(0,10);
+var p=s.split("/");
+if(p.length===2)return "MM/"+p[0]+"/"+p[1];
+return s;
+}
+function juntarFeriados(arq,cfgLista){
+var vistos={},out=[];
+function add(lista,origem){
+(lista||[]).forEach(function(h){
+if(!h||!h.d)return;
+var k=chaveFeriado(h);
+if(vistos[k])return;
+vistos[k]=true;
+out.push({d:h.d,n:h.n||"Feriado",origem:origem});
+});
+}
+add(arq,"arquivo");
+add(cfgLista,"config");
+return out;
+}
 function carregarBase(){
 return Promise.all([
 rpc("func_listar",{}),
@@ -1460,6 +1501,7 @@ rpc("cfg_publico",{}),
 rpc("cfg_horarios",{}),
 rpc("abono_listar",{})
 ]).then(function(r){
+return baixarFeriadosArquivo().then(function(arq){
 var lista=r[0]||[];
 funcs=lista.map(function(f){return {
 id:f.id,nome:f.nome,adm:f.adm||null,
@@ -1469,9 +1511,12 @@ prevRetornoIntervalo:f.prevRetornoIntervalo||null,prevSaida:f.prevSaida||null
 }});
 var c=r[1]||{};
 if(c.jornada)jornada=c.jornada;
-holidays=c.feriados||[];
+feriadosArquivo=arq;
+holidaysCfg=c.feriados||[];
+holidays=juntarFeriados(feriadosArquivo,holidaysCfg);
 if(r[2])horariosPadrao=r[2];
 abonos=Array.isArray(r[3])?r[3]:[];
+});
 });
 }
 
@@ -2539,10 +2584,18 @@ return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h
 }
 
 function cartaoFeriados(){
-return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Feriados</h3><p class="small" style="margin:0">Dias abonados no cálculo do saldo e destacados nos relatórios.</p>'+
+var linhas="";
+holidaysCfg.forEach(function(h,i){
+linhas+='<div class="row small"><span>'+esc(String(h.d).length>=10?fmtData(h.d):h.d)+' - '+esc(h.n)+'</span><button class="btn btn-small" data-hrem="'+i+'">Remover</button></div>';
+});
+feriadosArquivo.forEach(function(h){
+linhas+='<div class="row small"><span>'+esc(fmtData(h.d))+' - '+esc(h.n)+' <span class="pill">arquivo</span></span></div>';
+});
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Feriados</h3>'+
+'<p class="small" style="margin:0">Lidos de '+esc(FERIADOS_ARQ)+' no bucket e do cadastro abaixo. Feriado abona o dia no saldo.</p>'+
 '<div class="grid2"><input class="input" id="hData" type="date"><input class="input" id="hNome" placeholder="Nome"></div>'+
 '<button class="btn btn-small" id="hAdd">Adicionar</button>'+
-'<div class="list">'+holidays.map(function(h,i){return '<div class="row small"><span>'+esc(String(h.d).length>=10?fmtData(h.d):h.d)+' - '+esc(h.n)+'</span><button class="btn btn-small" data-hrem="'+i+'">Remover</button></div>'}).join("")+'</div></div>';
+'<div class="list">'+(linhas||'<div class="small">Nenhum feriado cadastrado.</div>')+'</div></div>';
 }
 
 function cartaoAbono(){
@@ -2632,11 +2685,12 @@ document.addEventListener("click",function(e){
 var hr=e.target.closest("[data-hrem]");
 if(!hr)return;
 var i=+hr.getAttribute("data-hrem");
-var novo=holidays.slice();
+var novo=holidaysCfg.slice();
 novo.splice(i,1);
 rpc("cfg_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_chave:"feriados",p_valor:novo}).then(function(j){
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao salvar."};
-holidays=novo;
+holidaysCfg=novo;
+holidays=juntarFeriados(feriadosArquivo,holidaysCfg);
 logAudit("Feriado removido","");
 renderConfig("admin");
 toast("Feriado removido.");
@@ -2648,11 +2702,11 @@ var t=e.target;
 if(t.id==="hAdd"){
 var d=$("hData").value,n=$("hNome").value.trim();
 if(!d||!n){toast("Informe data e nome.");return}
-var p=d.split("-");
-var novo=holidays.concat([{d:d,n:n}]);
+var novo=holidaysCfg.concat([{d:d,n:n}]);
 rpc("cfg_salvar",{p_cpf_ator:adminSession.cpf,p_senha_ator:adminPasswordMem,p_chave:"feriados",p_valor:novo}).then(function(j){
 if(!j||j.ok!==true)throw {msg:(j&&j.mensagem)||"Falha ao salvar."};
-holidays=novo;
+holidaysCfg=novo;
+holidays=juntarFeriados(feriadosArquivo,holidaysCfg);
 logAudit("Feriado adicionado",n);
 renderConfig("admin");
 toast("Feriado adicionado.");

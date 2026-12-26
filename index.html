@@ -1473,6 +1473,17 @@ return [];
 });
 }
 
+function baixarFeriasArquivo(){
+if(!cfgOk())return Promise.resolve([]);
+return downloadObj(FERIAS_ARQ).then(function(t){
+feriasArquivoErro=null;
+return parseFeriasCsv(t);
+}).catch(function(err){
+feriasArquivoErro=(err&&err.msg)||"Falha ao ler o arquivo";
+return [];
+});
+}
+
 function parseFeriadosCsv(txt){
 var out=[];
 String(txt||"").replace(/\u0000/g,"").replace(/[\uFEFF\uFFFD]/g,"").split(/\r?\n/).forEach(function(lin){
@@ -1545,22 +1556,6 @@ out.push({chave:chave,inicio:ini,fim:fim});
 return out;
 }
 
-function parseFeriasCsv(txt){
-var out=[];
-feriasAvisos=[];
-String(txt||"").replace(/^\uFEFF/,"").split(/\r?\n/).forEach(function(lin,num){
-var l=lin.trim();
-if(!l||l.charAt(0)==="#")return;
-var p=l.split(/[;,\t]/);
-var chave=(p[0]||"").trim();
-var ini=dataIsoValida(p[1]);
-var fim=dataIsoValida(p[2]);
-if(!chave||!ini||!fim){feriasAvisos.push("Linha "+(num+1)+": formato inválido.");return;}
-if(fim<ini){feriasAvisos.push("Linha "+(num+1)+": fim anterior ao início.");return;}
-out.push({chave:chave,inicio:ini,fim:fim});
-});
-return out;
-}
 function expandirFerias(periodos){
 var dias=[],usados={};
 (periodos||[]).forEach(function(p){

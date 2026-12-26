@@ -2753,7 +2753,7 @@ return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h
 }
 
 function cartaoAuditoria(){
-return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Log de auditoria</h3><p class="small" style="margin:0">Últimos registros, até 200 linhas.</p>'+
+return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 class="h-card">Log de auditoria</h3><p '<p class="small" style="margin:0">Últimas 10 alterações. Logins e logouts não aparecem aqui.</p>'+
 '<div class="field"><label>Filtro</label><input class="input" id="auFiltro" placeholder="Digite parte da ação"></div>'+
 '<button class="btn btn-small" id="auExp">Exportar CSV</button>'+
 '<div style="overflow-x:auto"><table class="lite"><tbody id="auBody"><tr><td class="small">Carregando...</td></tr></tbody></table></div></div>';
@@ -2769,7 +2769,7 @@ if(modo==="instal"){
 $("cfgCartoesInstal").innerHTML='<div class="card small">O endereço do servidor está definido no código da página. Não há o que configurar neste aparelho.</div>';
 return;
 }
-$("cfgCartoesAdmin").innerHTML=cartaoJornada()+cartaoFeriados()+cartaoFerias()+cartaoAbono()+cartaoAjuste()+cartaoAuditoria()+cartaoRisco();
+$("cfgCartoesAdmin").innerHTML=cartaoAuditoria()+cartaoJornada()+cartaoFeriados()+cartaoFerias()+cartaoAbono()+cartaoAjuste()+cartaoRisco();
 carregarAuditoria();
 }
 
@@ -2785,12 +2785,17 @@ if(b)b.innerHTML='<tr><td class="small">'+esc(err.msg||"Falha ao carregar.")+'</
 });
 }
 
+function ehLoginLogout(a){
+var t=String((a&&a.acao)||"").toLowerCase();
+return t.indexOf("login")>=0||t.indexOf("logout")>=0;
+}
 function desenharAuditoria(filtro){
 var b=$("auBody");if(!b)return;
 var f=(filtro||"").toLowerCase();
 var linhas=audit.filter(function(a){
+if(ehLoginLogout(a))return false;
 return !f||((a.acao||"")+" "+(a.detalhe||"")).toLowerCase().indexOf(f)>=0;
-}).slice(0,200).map(function(a){
+}).slice(0,10).map(function(a){
 return '<tr><td>'+esc(a.data)+'</td><td>'+esc(a.resp)+'</td><td>'+esc(a.acao)+'</td><td>'+esc(a.detalhe)+'</td></tr>';
 }).join("");
 b.innerHTML=linhas||'<tr><td class="small">Nenhum registro.</td></tr>';

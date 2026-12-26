@@ -1174,6 +1174,7 @@ table.lite td,table.lite th{border-bottom:1px solid #f1f5f9;padding:6px 4px;text
 </div>
 <div class="card" id="resumoMesCard">
 <h3 class="h-card">Resumo do mês</h3>
+<div class="small" id="resumoMesAte"></div>
 <div class="grid2" id="resumoMesGrid"></div>
 </div>
 <div class="status"><span class="dot" id="dotSync" style="background:#2563eb"></span><span id="txtSync">Não verificado</span></div>
@@ -1641,14 +1642,14 @@ function diaUtil(iso){
 var p=iso.split("-");var wd=new Date(+p[0],+p[1]-1,+p[2]).getDay();
 return wd!==0&&wd!==6&&!feriadoDe(iso);
 }
-function resumoMes(f,mapa,ano,mes){
+function resumoMes(f,mapa,ano,mes,corte){
 var n=new Date(ano,mes,0).getDate();
 var prev=jornadaDe(f);
-var hoje=hojeIso();
+var limite=corte||hojeIso();
 var trabalhado=0,previsto=0,abonado=0,faltas=0,incompletos=0,diasAbonados=0,diasTrabalhados=0;
 for(var d=1;d<=n;d++){
 var iso=ano+"-"+pad(mes)+"-"+pad(d);
-if(iso>hoje)continue;
+if(iso>limite)continue;
 if(f&&f.adm&&iso<f.adm)continue;
 var m=mapa[iso]||{};
 var has=ORDEM.some(function(t){return m[t]});
@@ -1884,10 +1885,19 @@ renderResumoMesReg();
 renderSyncLine();
 }
 
+function ontemIso(){
+var d=agora();
+d.setDate(d.getDate()-1);
+return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
 function renderResumoMesReg(){
 var g=$("resumoMesGrid");if(!g||!currentFunc)return;
-var iso=hojeIso();
-var r=resumoMes(currentFunc,marks[currentFunc.id]||{},+iso.slice(0,4),+iso.slice(5,7));
+var hoje=hojeIso();
+var iso=ontemIso();
+var mesmoMes=(iso.slice(0,7)===hoje.slice(0,7));
+if($("resumoMesAte"))$("resumoMesAte").textContent=mesmoMes?("Atualizado até "+fmtData(iso)):"Nenhum dia fechado neste mês ainda.";
+if(!mesmoMes){g.innerHTML='<div class="small">O mês começa hoje. O resumo aparece a partir de amanhã.</div>';return;}
+var r=resumoMes(currentFunc,marks[currentFunc.id]||{},+hoje.slice(0,4),+hoje.slice(5,7),iso);
 g.innerHTML='<div class="mark"><b>Trabalhado</b><span>'+hm(r.trabalhado)+'</span></div>'+
 '<div class="mark"><b>Previsto</b><span>'+hm(r.previsto)+'</span></div>'+
 '<div class="mark"><b>Abonado</b><span>'+hm(r.abonado)+'</span></div>'+

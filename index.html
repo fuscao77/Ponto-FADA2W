@@ -2360,13 +2360,15 @@ return funcCache;
 
 function renderFuncs(){
 if(!adminAtivo()){go("login-admin");return}
+var _form=$("formFunc");
+if(_form&&_form.parentNode!==$("funcionarios"))$("funcionarios").appendChild(_form);
 $("listaFuncs").innerHTML='<div class="card small">Carregando...</div>';
 carregarFuncsAdmin().then(function(lista){
 if(!lista.length){$("listaFuncs").innerHTML='<div class="card small">Nenhum funcionário cadastrado.</div>';return}
 $("listaFuncs").innerHTML=lista.map(function(f){
 var ativo=f.ativo!==false;
 var extra=f.tem_senha===false?" • sem senha":"";
-return '<div class="item"><b>'+esc(f.nome||f.id)+'</b><div class="mono">'+esc(f.id)+'</div>'+
+return '<div class="item"><b>'+esc(f.nome||f.id)+'</b>'+
 '<div class="small">'+esc(f.cargo||"—")+' • Admissão '+esc(f.adm?fmtData(f.adm):"—")+' • '+(ativo?"Ativo":"Inativo")+extra+'</div>'+
 '<div class="small">Jornada: '+esc(rotuloJornada(f))+' · '+esc(horariosDe(f).entrada||"--:--")+' às '+esc(horariosDe(f).saida||"--:--")+'</div>'+
 '<div class="grid2"><button class="btn btn-small" data-fa="editar" data-id="'+esc(f.id)+'">Editar</button>'+
@@ -2407,6 +2409,24 @@ exFuncId=id;
 $("exFuncTitulo").textContent="Excluir "+(f&&f.nome?f.nome:id);
 $("dlgExcluirFunc").showModal();
 }
+});
+
+$("listaFuncs").addEventListener("click",function(e){
+var b=e.target.closest('[data-fa="editar"]');
+if(!b)return;
+var item=b.closest(".item");
+var form=$("formFunc");
+if(!item||!form)return;
+item.insertAdjacentElement("afterend",form);
+try{form.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(err){}
+});
+$("btnNovoFunc").addEventListener("click",function(){
+var form=$("formFunc");
+if(form&&form.parentNode!==$("funcionarios"))$("funcionarios").appendChild(form);
+});
+$("btnFfCancelar").addEventListener("click",function(){
+var form=$("formFunc");
+if(form&&form.parentNode!==$("funcionarios"))$("funcionarios").appendChild(form);
 });
 
 $("btnNovoFunc").addEventListener("click",function(){

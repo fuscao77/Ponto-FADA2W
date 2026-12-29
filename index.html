@@ -2717,7 +2717,7 @@ function cartaoAbono(){
 var opts=funcs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.nome||f.id)+'</option>'}).join("");
 var lista=abonos.slice().sort(function(a,b){return String(b.data||"").localeCompare(String(a.data||""))}).slice(0,80).map(function(a){
 var ff=(funcs||[]).filter(function(x){return x.id===a.funcId})[0]||{};
-var q=(a.minutos==null||a.minutos==="")?"dia inteiro":hm(+a.minutos);
+var q=(a.minutos==null||a.minutos==="")?"dia inteiro":((a.inicio&&a.fim)?(a.inicio+" às "+a.fim+" ("+hm(+a.minutos)+")"):hm(+a.minutos));
 return '<div class="row small"><span>'+esc(a.data)+' · '+esc(ff.nome||a.funcId)+' · '+esc(ROTULO_ABONO[a.tipo]||a.tipo)+' · '+esc(q)+(a.motivo?' · '+esc(a.motivo):'')+'</span>'+
 '<button class="btn btn-small" data-abrem="'+esc(a.funcId)+'|'+esc(a.data)+'">Remover</button></div>';
 }).join("");
@@ -2730,7 +2730,9 @@ return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h
 '<option value="ferias">Férias</option><option value="abono">Abono</option></select></div>'+
 '<div class="field"><label>Abono</label><select class="input" id="abModo">'+
 '<option value="dia">Dia inteiro</option><option value="horas">Período em horas</option></select></div>'+
-'<div class="field"><label>Minutos (só no período em horas)</label><input class="input" id="abMin" inputmode="numeric" placeholder="Ex.: 120"></div>'+
+'<div class="field"><label>Início do abono (só no período em horas)</label><input class="input" id="abIni" type="time"></div>'+
+'<div class="field"><label>Fim do abono (só no período em horas)</label><input class="input" id="abFim" type="time"></div>'+
+'<div class="small" id="abDur"></div>'+
 '<div class="field"><label>Justificativa</label><input class="input" id="abMotivo" placeholder="Ex.: atestado médico 2 dias"></div>'+
 '<button class="btn btn-small" id="abAdd">Adicionar abono</button>'+
 '<div class="list">'+(lista||'<div class="small">Nenhum abono lançado.</div>')+'</div></div>';
@@ -2879,6 +2881,14 @@ if(t.id==="btnSalvarContinuar"){go("inicio")}
 document.addEventListener("input",function(e){
 if(e.target.id==="auFiltro")desenharAuditoria(e.target.value);
 });
+document.addEventListener("input",function(e){
+if(e.target.id!=="abIni"&&e.target.id!=="abFim")return;
+var d=$("abDur");if(!d)return;
+var a=$("abIni").value,b=$("abFim").value;
+if(!/^\d{2}:\d{2}$/.test(a)||!/^\d{2}:\d{2}$/.test(b)){d.textContent="";return}
+var m=toMin(b)-toMin(a);if(m<0)m+=1440;
+d.textContent=m>0?("Total do abono: "+hm(m)):"";
+});
 
 $("riscoOk").addEventListener("click",function(){
 if($("riscoInput").value!=="APAGAR"){toast("Digite APAGAR para confirmar.");return}
@@ -2906,10 +2916,16 @@ var t=e.target;
 if(t.id==="abAdd"){
 var fid=$("abFunc").value,dt=$("abData").value,tp=$("abTipo").value,md=$("abModo").value;
 if(!fid||!dt){toast("Informe funcionário e data.");return}
-var min=null;
-if(md==="horas"){min=parseInt(digits($("abMin").value),10);if(!min||min<1||min>1440){toast("Minutos inválidos.");return}}
+var min=null,ini="",fim="";
+if(md==="horas"){
+ini=$("abIni").value;fim=$("abFim").value;
+if(!/^\d{2}:\d{2}$/.test(ini)||!/^\d{2}:\d{2}$/.test(fim)){toast("Informe os horários de início e fim.");return}
+min=toMin(fim)-toMin(ini);
+if(min<0)min+=1440;
+if(min===0){toast("O horário final é igual ao inicial. Use dia inteiro ou um período diferente.");return}
+}
 var novo=abonos.filter(function(a){return !(a.funcId===fid&&a.data===dt)});
-novo.push({funcId:fid,data:dt,minutos:min,tipo:tp,motivo:$("abMotivo").value.trim()});
+novo.push({funcId:fid,data:dt,minutos:min,tipo:tp,motivo:$("abMotivo").value.trim(),inicio:ini,fim:fim});
 salvarAbonos(novo);
 }
 });
